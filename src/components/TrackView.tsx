@@ -9,6 +9,34 @@ interface TrackViewProps {
   onOpenFullMap: () => void;
 }
 
+export interface SectionPosition {
+  unitNumber: number;
+  top: number;
+}
+
+export function findActiveUnitNumber(
+  sections: SectionPosition[],
+  options: {
+    thresholdTop: number;
+    atBottom: boolean;
+  }
+): number | null {
+  if (sections.length === 0) return null;
+  if (options.atBottom) {
+    return sections[sections.length - 1].unitNumber;
+  }
+
+  let active = sections[0].unitNumber;
+  for (const section of sections) {
+    if (section.top <= options.thresholdTop) {
+      active = section.unitNumber;
+    } else {
+      break;
+    }
+  }
+  return active;
+}
+
 export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullMap }) => {
   const { progress } = useProgress();
   const detailsRef = useRef<HTMLDetailsElement | null>(null);
@@ -23,29 +51,57 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
   const missedCount = Object.keys(progress.missedQueue).length;
 
   useEffect(() => {
-    const sections = ALL_UNITS.map((u) => document.getElementById(`part-${u.number}`)).filter(
-      (el): el is HTMLElement => el !== null
-    );
-    if (sections.length === 0 || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) {
-          const num = Number(visible[0].target.id.replace('part-', ''));
-          const unit = ALL_UNITS.find((u) => u.number === num);
-          if (unit) {
-            setCurrentPartTitle(`Part ${unit.number}: ${unit.title}`);
-          }
-        }
-      },
-      { rootMargin: '-15% 0px -70% 0px' }
+    const sections = ALL_UNITS.map((u) => ({
+      unit: u,
+      el: document.getElementById(`part-${u.number}`),
+    })).filter(
+      (item): item is { unit: (typeof ALL_UNITS)[number]; el: HTMLElement } =>
+        item.el !== null
     );
 
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+    if (sections.length === 0) return;
+
+    let rafId = 0;
+
+    const updateActivePart = () => {
+      rafId = 0;
+      const thresholdTop = Math.min(Math.max(140, Math.round(window.innerHeight * 0.25)), 240);
+      const docHeight = document.documentElement.scrollHeight;
+      const canScroll = docHeight > window.innerHeight + 4;
+      const atBottom =
+        canScroll && window.innerHeight + window.scrollY >= docHeight - 4;
+
+      const activeNumber = findActiveUnitNumber(
+        sections.map(({ unit, el }) => ({
+          unitNumber: unit.number,
+          top: el.getBoundingClientRect().top,
+        })),
+        { thresholdTop, atBottom }
+      );
+
+      const activeUnit = ALL_UNITS.find((u) => u.number === activeNumber);
+      if (activeUnit) {
+        const nextTitle = `Part ${activeUnit.number}: ${activeUnit.title}`;
+        setCurrentPartTitle((prev) => (prev === nextTitle ? prev : nextTitle));
+      }
+    };
+
+    const onScrollOrResize = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateActivePart);
+    };
+
+    updateActivePart();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    return () => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
   }, []);
 
   const scrollToPart = (unitNumber: number, title: string) => {

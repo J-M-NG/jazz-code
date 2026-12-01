@@ -202,3 +202,43 @@ describe('SparkNote Interactive Sandbox', () => {
     expect(res.latencyMs).toBeLessThan(200);
   });
 });
+
+import { findActiveUnitNumber } from '../components/TrackView';
+
+describe('TrackView TOC Scroll-Spy', () => {
+  const sampleSections = [
+    { unitNumber: 1, top: 320 },
+    { unitNumber: 2, top: 760 },
+    { unitNumber: 3, top: 1200 },
+    { unitNumber: 4, top: 1640 },
+    { unitNumber: 5, top: 2080 },
+    { unitNumber: 6, top: 2520 },
+    { unitNumber: 7, top: 2960 },
+  ];
+
+  it('defaults to Part 1 when at the top of the page', () => {
+    expect(
+      findActiveUnitNumber(sampleSections, { thresholdTop: 200, atBottom: false })
+    ).toBe(1);
+  });
+
+  it('selects the last section that has crossed thresholdTop', () => {
+    const scrolledToPart6 = sampleSections.map((s) => ({
+      ...s,
+      top: s.top - 2400,
+    }));
+    expect(
+      findActiveUnitNumber(scrolledToPart6, { thresholdTop: 200, atBottom: false })
+    ).toBe(6);
+  });
+
+  it('selects Part 7 when scrolled to the bottom even if Part 7 is below thresholdTop', () => {
+    const stuckBeforeThreshold = [
+      { unitNumber: 6, top: 80 },
+      { unitNumber: 7, top: 440 },
+    ];
+    expect(
+      findActiveUnitNumber(stuckBeforeThreshold, { thresholdTop: 200, atBottom: true })
+    ).toBe(7);
+  });
+});

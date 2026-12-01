@@ -80,7 +80,7 @@ export const unit1: Unit = {
             ],
             caption: 'Select any box or step through the flow to inspect what crosses each boundary.',
           },
-          takeaway: 'Every extra box adds deployment and debugging surface area. Add a backend and database only when you need secret keys, logins, or multi-device sync.',
+          takeaway: 'Every extra box adds things to deploy and debug. Add a backend and database only when you need secret keys, logins, or multi-device sync.',
         },
         {
           type: 'ai-prompt',
@@ -88,7 +88,7 @@ export const unit1: Unit = {
           title: 'Keep v1 frontend-only',
           explanation: 'Constrain your AI up front so it does not scaffold servers and auth before you have tested your core idea.',
           promptText:
-            'Build SparkNote v1 as a static frontend-only React and TypeScript app with no backend server or external database yet. Persist notes in browser localStorage behind a clean storage helper module so we can swap in an API later.',
+            'Build SparkNote v1 as a static frontend-only React and TypeScript app with no backend server or external database yet. Save notes in browser localStorage behind a clean storage helper module so we can swap in an API later.',
           antiPattern: 'Asking for "a production-ready full-stack SaaS" on prompt one when you just want to test a note editor.',
         },
       ],

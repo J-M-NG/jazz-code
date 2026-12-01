@@ -3,12 +3,14 @@ import { ArrowRight } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
 import { ALL_LESSONS, ALL_UNITS } from '../data/units';
 import { useProgress } from '../state/ProgressContext';
+import { SparkNoteMap } from './SparkNoteMap';
 
 interface TrackViewProps {
   onStartLesson: (lesson: Lesson) => void;
+  onOpenFullMap: () => void;
 }
 
-export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson }) => {
+export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullMap }) => {
   const { progress } = useProgress();
   const detailsRef = useRef<HTMLDetailsElement | null>(null);
   const [currentPartTitle, setCurrentPartTitle] = useState<string>(
@@ -90,6 +92,14 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson }) => {
             Read Chapter {nextUnreadLesson.dayNumber}{' '}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
+        </div>
+
+        <div style={{ marginTop: 'var(--jm-space-6)' }}>
+          <SparkNoteMap
+            compact
+            onOpenLesson={onStartLesson}
+            onOpenFullMap={onOpenFullMap}
+          />
         </div>
       </div>
 

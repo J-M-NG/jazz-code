@@ -37,7 +37,7 @@ export const unit5: Unit = {
             {
               name: 'Serverless functions (Vercel / Netlify / Cloudflare Workers)',
               whenToUse: 'Full-stack apps with short request/response APIs and managed Postgres.',
-              watchOut: 'Execution timeouts (10–60s), ephemeral filesystem, stateless memory across requests.',
+              watchOut: 'Execution timeouts (10–60s), temporary disk that wipes on restart, stateless memory across requests.',
             },
             {
               name: 'Always-on server (Railway / Render / Fly.io)',

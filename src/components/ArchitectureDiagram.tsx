@@ -12,16 +12,100 @@ const KIND_ROLE: Record<DiagramNodeKind, string> = {
   cdn: 'Global edge network serving static files from a city near the user.',
   queue: 'Holds slow background tasks so web requests can finish immediately.',
   user: 'The person interacting with your app from their phone or laptop.',
-  secret: 'Private credential or environment configuration that must stay off GitHub and browsers.',
+  secret: 'Private key or environment setting that must stay off GitHub and browsers.',
   external: 'Third-party service outside your app communicating over the network.',
 };
 
-const NODE_W = 140;
-const NODE_H = 54;
-const COL_STEP = 236;
-const ROW_STEP = 108;
+const PUBLIC_KINDS = new Set<DiagramNodeKind>(['browser', 'user']);
+const PRIVATE_KINDS = new Set<DiagramNodeKind>(['server', 'database', 'secret', 'queue']);
+
+const NODE_W = 152;
+const NODE_H = 60;
+const COL_STEP = 248;
+const ROW_STEP = 114;
 const PAD_X = 36;
-const PAD_Y = 28;
+const PAD_Y = 36;
+
+function NodeKindIcon({ kind }: { kind: DiagramNodeKind }) {
+  const stroke = 'currentColor';
+  switch (kind) {
+    case 'browser':
+      return (
+        <g transform="translate(10, 10)" stroke={stroke} strokeWidth="1.4" fill="none">
+          <rect x="0" y="0" width="14" height="11" rx="2" />
+          <line x1="0" y1="3.5" x2="14" y2="3.5" />
+          <circle cx="2.5" cy="1.8" r="0.6" fill={stroke} stroke="none" />
+          <circle cx="5" cy="1.8" r="0.6" fill={stroke} stroke="none" />
+        </g>
+      );
+    case 'database':
+      return (
+        <g transform="translate(10, 9)" stroke={stroke} strokeWidth="1.4" fill="none">
+          <ellipse cx="6.5" cy="2.5" rx="5.5" ry="2.2" />
+          <path d="M1 2.5 v7 c0 1.2 2.5 2.2 5.5 2.2 s5.5-1 5.5-2.2 v-7" />
+          <path d="M1 6 c0 1.2 2.5 2.2 5.5 2.2 s5.5-1 5.5-2.2" />
+        </g>
+      );
+    case 'server':
+      return (
+        <g transform="translate(10, 9)" stroke={stroke} strokeWidth="1.4" fill="none">
+          <rect x="0.5" y="0.5" width="13" height="5" rx="1.2" />
+          <rect x="0.5" y="7" width="13" height="5" rx="1.2" />
+          <circle cx="3" cy="3" r="0.7" fill={stroke} stroke="none" />
+          <circle cx="3" cy="9.5" r="0.7" fill={stroke} stroke="none" />
+        </g>
+      );
+    case 'ai':
+      return (
+        <g transform="translate(10, 9)" stroke={stroke} strokeWidth="1.4" fill="none">
+          <path d="M7 0.5 L8.6 5.2 L13.5 6.8 L8.6 8.4 L7 13 L5.4 8.4 L0.5 6.8 L5.4 5.2 Z" />
+        </g>
+      );
+    case 'cache':
+      return (
+        <g transform="translate(10, 9)" stroke={stroke} strokeWidth="1.4" fill="none">
+          <path d="M7.5 0.5 L2 7.5 H7 L6 13 L12 5.8 H7 Z" />
+        </g>
+      );
+    case 'cdn':
+      return (
+        <g transform="translate(10, 9)" stroke={stroke} strokeWidth="1.4" fill="none">
+          <circle cx="6.5" cy="6.5" r="5.5" />
+          <ellipse cx="6.5" cy="6.5" rx="2.6" ry="5.5" />
+          <line x1="1" y1="6.5" x2="12" y2="6.5" />
+        </g>
+      );
+    case 'queue':
+      return (
+        <g transform="translate(10, 10)" stroke={stroke} strokeWidth="1.4" fill="none">
+          <line x1="1" y1="2" x2="13" y2="2" />
+          <line x1="1" y1="6" x2="13" y2="6" />
+          <line x1="1" y1="10" x2="9" y2="10" />
+        </g>
+      );
+    case 'secret':
+      return (
+        <g transform="translate(10, 9)" stroke={stroke} strokeWidth="1.4" fill="none">
+          <rect x="2" y="5.5" width="9" height="6.5" rx="1.5" />
+          <path d="M4 5.5 V3.5 a2.5 2.5 0 0 1 5 0 v2" />
+        </g>
+      );
+    case 'user':
+      return (
+        <g transform="translate(10, 9)" stroke={stroke} strokeWidth="1.4" fill="none">
+          <circle cx="6.5" cy="3.5" r="2.5" />
+          <path d="M1.5 12 c0.8-2.8 2.6-4 5-4 s4.2 1.2 5 4" />
+        </g>
+      );
+    default:
+      return (
+        <g transform="translate(10, 9)" stroke={stroke} strokeWidth="1.4" fill="none">
+          <rect x="1" y="2.5" width="11" height="9" rx="1.5" />
+          <path d="M7 2.5 V0.5 H12.5 V6" />
+        </g>
+      );
+  }
+}
 
 function getEdgeEndpoints(
   x1: number,
@@ -64,9 +148,13 @@ function describeNode(node: DiagramNode): string {
 
 interface ArchitectureDiagramProps {
   spec: DiagramSpec;
+  hideCaptionInspector?: boolean;
 }
 
-export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }) => {
+export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
+  spec,
+  hideCaptionInspector = false,
+}) => {
   const [stepIndex, setStepIndex] = useState<number | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
@@ -90,6 +178,20 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
     x: PAD_X + NODE_W / 2 + (node.col - minCol) * COL_STEP,
     y: PAD_Y + NODE_H / 2 + (node.row - minRow) * ROW_STEP,
   });
+
+  // Compute optional Public (Browser) | Private (Server) trust boundary line
+  const publicNodes = spec.nodes.filter((n) => PUBLIC_KINDS.has(n.kind));
+  const privateNodes = spec.nodes.filter((n) => PRIVATE_KINDS.has(n.kind));
+  let boundaryX: number | null = null;
+  if (publicNodes.length > 0 && privateNodes.length > 0) {
+    const maxPubCol = Math.max(...publicNodes.map((n) => n.col));
+    const minPrivCol = Math.min(...privateNodes.map((n) => n.col));
+    if (maxPubCol < minPrivCol) {
+      const pubRight = PAD_X + NODE_W + (maxPubCol - minCol) * COL_STEP;
+      const privLeft = PAD_X + (minPrivCol - minCol) * COL_STEP;
+      boundaryX = (pubRight + privLeft) / 2;
+    }
+  }
 
   const activeEdge =
     stepIndex !== null && stepIndex >= 0 && stepIndex < totalSteps
@@ -248,7 +350,42 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
             </marker>
           </defs>
 
-          {/* Pass 1: edge lines & arrowheads */}
+          {/* Subtle Public vs Private trust boundary when both sides exist */}
+          {boundaryX !== null && (
+            <g aria-hidden="true">
+              <line
+                x1={boundaryX}
+                y1={8}
+                x2={boundaryX}
+                y2={viewHeight - 8}
+                stroke="var(--jm-colour-border)"
+                strokeWidth="1.25"
+                strokeDasharray="4 4"
+              />
+              <text
+                x={boundaryX - 8}
+                y={17}
+                textAnchor="end"
+                fontSize="9.5"
+                fontWeight="600"
+                fill="var(--jm-colour-text-secondary)"
+              >
+                Public (browser)
+              </text>
+              <text
+                x={boundaryX + 8}
+                y={17}
+                textAnchor="start"
+                fontSize="9.5"
+                fontWeight="600"
+                fill="var(--jm-colour-text-secondary)"
+              >
+                Private (server)
+              </text>
+            </g>
+          )}
+
+          {/* Pass 1: edge lines, arrowheads, and active flow pulse */}
           {spec.edges.map((edge, idx) => {
             const fromNode = nodeMap.get(edge.from);
             const toNode = nodeMap.get(edge.to);
@@ -277,23 +414,37 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
             }
 
             return (
-              <line
-                key={`line-${edge.from}-${edge.to}-${idx}`}
-                x1={sx}
-                y1={sy}
-                x2={ex}
-                y2={ey}
-                stroke={stroke}
-                strokeWidth={strokeWidth}
-                strokeDasharray={edge.dashed ? '5 4' : undefined}
-                markerEnd={markerEnd}
-                style={{ cursor: 'pointer' }}
-                onClick={() => handleStep(idx)}
-              />
+              <g key={`line-${edge.from}-${edge.to}-${idx}`}>
+                <line
+                  x1={sx}
+                  y1={sy}
+                  x2={ex}
+                  y2={ey}
+                  stroke={stroke}
+                  strokeWidth={strokeWidth}
+                  strokeDasharray={edge.dashed ? '5 4' : undefined}
+                  markerEnd={markerEnd}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => handleStep(idx)}
+                />
+                {isStepActive && (
+                  <circle
+                    r="4"
+                    fill={edge.danger ? 'var(--jm-colour-error)' : 'var(--jm-colour-accent)'}
+                    className="jm-diagram__pulse"
+                  >
+                    <animateMotion
+                      dur="1.4s"
+                      repeatCount="indefinite"
+                      path={`M ${sx} ${sy} L ${ex} ${ey}`}
+                    />
+                  </circle>
+                )}
+              </g>
             );
           })}
 
-          {/* Pass 2: node boxes */}
+          {/* Pass 2: node boxes with distinct silhouettes */}
           {spec.nodes.map((node) => {
             const { x, y } = getNodeCenter(node);
             const isSelected = selectedNodeId === node.id;
@@ -303,6 +454,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
 
             let stroke = 'var(--jm-colour-border-strong)';
             let fill = 'var(--jm-colour-surface)';
+            let iconColor = 'var(--jm-colour-text-secondary)';
             let strokeWidth = 1.5;
 
             if (isSelected || isInActiveStep) {
@@ -314,11 +466,17 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
                 node.highlight === 'danger'
                   ? 'var(--jm-colour-error-background)'
                   : 'var(--jm-colour-accent-container)';
+              iconColor =
+                node.highlight === 'danger'
+                  ? 'var(--jm-colour-error-text)'
+                  : 'var(--jm-colour-on-accent-container)';
               strokeWidth = 2.25;
             } else if (node.highlight === 'danger') {
               stroke = 'var(--jm-colour-error)';
+              iconColor = 'var(--jm-colour-error-text)';
             } else if (node.highlight === 'good') {
               stroke = 'var(--jm-colour-success)';
+              iconColor = 'var(--jm-colour-success-text)';
             }
 
             return (
@@ -346,12 +504,15 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
                   stroke={stroke}
                   strokeWidth={strokeWidth}
                 />
+                <g style={{ color: iconColor }}>
+                  <NodeKindIcon kind={node.kind} />
+                </g>
                 <text
-                  x={NODE_W / 2}
-                  y={node.sublabel ? 20 : 27}
+                  x={NODE_W / 2 + 6}
+                  y={node.sublabel ? 22 : 30}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fontSize="13"
+                  fontSize="12.5"
                   fontWeight="700"
                   fill="var(--jm-colour-text)"
                 >
@@ -359,11 +520,11 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
                 </text>
                 {node.sublabel && (
                   <text
-                    x={NODE_W / 2}
-                    y={37}
+                    x={NODE_W / 2 + 6}
+                    y={41}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize="11"
+                    fontSize="10.5"
                     fill="var(--jm-colour-text-secondary)"
                   >
                     {node.sublabel}
@@ -373,7 +534,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
             );
           })}
 
-          {/* Pass 3: edge label pills rendered on top so they are never covered by nodes */}
+          {/* Pass 3: edge label pills rendered on top */}
           {spec.edges.map((edge, idx) => {
             if (!edge.label) return null;
             const fromNode = nodeMap.get(edge.from);
@@ -438,16 +599,18 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
         </svg>
       </div>
 
-      <div className="jm-diagram__inspector" aria-live="polite">
-        {inspectorTitle && (
-          <div style={{ fontWeight: 'var(--jm-font-weight-semibold)', marginBottom: '2px' }}>
-            {inspectorTitle}
-          </div>
-        )}
-        <p style={{ margin: 0, color: 'var(--jm-colour-text-secondary)' }}>
-          {renderInlineCode(inspectorBody)}
-        </p>
-      </div>
+      {(!hideCaptionInspector || inspectorTitle) && (
+        <div className="jm-diagram__inspector" aria-live="polite">
+          {inspectorTitle && (
+            <div style={{ fontWeight: 'var(--jm-font-weight-semibold)', marginBottom: '2px' }}>
+              {inspectorTitle}
+            </div>
+          )}
+          <p style={{ margin: 0, color: 'var(--jm-colour-text-secondary)' }}>
+            {renderInlineCode(inspectorBody)}
+          </p>
+        </div>
+      )}
     </figure>
   );
 };

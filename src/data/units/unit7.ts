@@ -141,7 +141,7 @@ export const unit7: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Web servers scale out easily; databases need a bouncer',
-          body: 'When SparkNote hits the front page of Hacker News, horizontal scaling spins up 200 stateless API containers in seconds. Then your app crashes anyway with `FATAL: remaining connection slots are reserved`! Why? Postgres handles ~100 direct TCP connections cleanly, and 200 serverless instances just tried opening 200 direct connections. Using your DB host’s Connection Pooler URL (PgBouncer / Supavisor, usually port `6543`) multiplexes thousands of serverless requests safely.',
+          body: 'When SparkNote hits the front page of Hacker News, horizontal scaling spins up 200 stateless API containers in seconds. Then your app crashes anyway with `FATAL: remaining connection slots are reserved`! Why? Postgres handles ~100 direct TCP connections cleanly, and 200 serverless instances just tried opening 200 direct connections. Using your DB host’s Connection Pooler URL (PgBouncer / Supavisor, usually port `6543`) shares a small pool of database connections safely across thousands of requests.',
           analogy: {
             label: 'Analogy',
             text: 'Horizontal API scaling opens 200 ticket booths; a connection pooler makes sure all 200 booths share 20 orderly phone lines into the vault instead of jamming the switchboard.',
@@ -188,7 +188,7 @@ export const unit7: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'Direct Postgres connections are heavy OS processes. A transaction pooler sits in front of Postgres and shares a small fixed pool of real DB connections across hundreds of ephemeral serverless functions.',
+            'Direct Postgres connections are heavy OS processes. A transaction pooler sits in front of Postgres and shares a small fixed pool of real DB connections across hundreds of temporary serverless functions.',
         },
       ],
     },
@@ -449,7 +449,7 @@ export const unit7: Unit = {
           topicTag: 'Disciplined vibecoding',
           prompt: 'Order the workflow for shipping a new database-backed feature safely on a live app:',
           correctOrder: [
-            { id: '1', text: 'Review the schema + RLS policies first, and apply an additive migration after confirming backups' },
+            { id: '1', text: 'Review the schema + RLS policies first, and apply a safe migration that adds a column after confirming backups' },
             { id: '2', text: 'Implement stateless, authenticated, rate-limited API routes and verify `tsc`, tests, and `npm run build` locally' },
             { id: '3', text: 'Configure any new server environment variables in the host dashboard and deploy' },
             { id: '4', text: 'Verify live behaviour via Network tab and Server Logs' },

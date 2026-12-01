@@ -4,6 +4,7 @@ import { ALL_LESSONS, LESSON_BY_ID } from './data/units';
 import { ProgressProvider } from './state/ProgressContext';
 import { HeaderHUD, type AppTab } from './components/HeaderHUD';
 import { TrackView } from './components/TrackView';
+import { SparkNoteMap } from './components/SparkNoteMap';
 import { DailyView } from './components/DailyView';
 import { ReviewView } from './components/ReviewView';
 import { PromptsView } from './components/PromptsView';
@@ -18,7 +19,7 @@ function parseHash(): { tab: AppTab; lessonId: string | null } {
       return { tab: 'contents', lessonId: id };
     }
   }
-  if (raw === 'daily' || raw === 'review' || raw === 'prompts') {
+  if (raw === 'map' || raw === 'daily' || raw === 'review' || raw === 'prompts') {
     return { tab: raw, lessonId: null };
   }
   return { tab: 'contents', lessonId: null };
@@ -91,7 +92,17 @@ const AppShell: React.FC = () => {
         />
       ) : (
         <>
-          {activeTab === 'contents' && <TrackView onStartLesson={openLesson} />}
+          {activeTab === 'contents' && (
+            <TrackView
+              onStartLesson={openLesson}
+              onOpenFullMap={() => navigateTab('map')}
+            />
+          )}
+          {activeTab === 'map' && (
+            <main id="main" className="jm-container" style={{ padding: 'var(--jm-space-6) var(--jm-space-4) var(--jm-space-9)' }}>
+              <SparkNoteMap onOpenLesson={openLesson} />
+            </main>
+          )}
           {activeTab === 'daily' && <DailyView />}
           {activeTab === 'review' && <ReviewView onOpenLesson={openLesson} />}
           {activeTab === 'prompts' && <PromptsView onOpenLesson={openLesson} />}

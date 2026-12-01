@@ -98,7 +98,7 @@ export const unit4: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'Prompt wording alone is probabilistic. Native Structured Outputs constrain token sampling to your exact JSON schema at the API level.',
+            'Prompt wording alone is not guaranteed. Native Structured Outputs constrain token sampling to your exact JSON schema at the API level.',
         },
       ],
     },
@@ -217,7 +217,7 @@ export const unit4: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'HMAC signatures hash the exact raw byte stream Stripe sent. Always pass the untouched raw body (`req.text()` or raw buffer) into `constructEvent`, and note that Stripe servers do not carry user login cookies.',
+            'Webhook signatures check the exact raw byte stream Stripe sent. Always pass the untouched raw body (`req.text()` or raw buffer) into `constructEvent`, and note that Stripe servers do not carry user login cookies.',
         },
       ],
     },

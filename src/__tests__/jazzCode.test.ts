@@ -160,3 +160,45 @@ describe('Storage & JSON Backup', () => {
     expect(bad.ok).toBe(false);
   });
 });
+
+import { evaluateSparkNote } from '../components/SparkNoteMap';
+
+describe('SparkNote Interactive Sandbox', () => {
+  it('flags exposed AI key when AI summaries are on without backend proxy', () => {
+    const res = evaluateSparkNote({
+      traffic: 'growing',
+      cloudDb: true,
+      auth: true,
+      aiSummaries: true,
+      stripeBilling: false,
+      pdfExports: false,
+      backendProxy: false,
+      rls: true,
+      rateLimits: true,
+      cacheAndIndex: true,
+      dbPooler: true,
+      bgQueue: true,
+    });
+    expect(res.alerts.some((a) => a.id === 'leaked-ai-key')).toBe(true);
+    expect(res.spec.nodes.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('reports zero risks when all active features have matching guardrails', () => {
+    const res = evaluateSparkNote({
+      traffic: 'viral',
+      cloudDb: true,
+      auth: true,
+      aiSummaries: true,
+      stripeBilling: true,
+      pdfExports: true,
+      backendProxy: true,
+      rls: true,
+      rateLimits: true,
+      cacheAndIndex: true,
+      dbPooler: true,
+      bgQueue: true,
+    });
+    expect(res.alerts).toHaveLength(0);
+    expect(res.latencyMs).toBeLessThan(200);
+  });
+});

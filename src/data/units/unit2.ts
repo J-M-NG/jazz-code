@@ -22,7 +22,7 @@ export const unit2: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Why your notes vanished on refresh',
-          body: 'When your AI writes `const [notes, setNotes] = useState([])`, those notes live in browser RAM. Hitting Refresh tears down the JavaScript memory space and starts fresh from the initial empty array. Ephemeral UI state (which dropdown is open, what is typed in a search box) belongs in RAM; user work (notes, settings, drafts) must be written to storage.',
+          body: 'When your AI writes `const [notes, setNotes] = useState([])`, those notes live in browser RAM. Hitting Refresh tears down the JavaScript memory space and starts fresh from the initial empty array. temporary UI state (which dropdown is open, what is typed in a search box) belongs in RAM; user work (notes, settings, drafts) must be written to storage.',
           analogy: {
             label: 'Analogy',
             text: 'React state is a whiteboard wiped clean every time someone closes the door. Persistent storage is a bound ledger.',
@@ -71,7 +71,7 @@ export const unit2: Unit = {
                 from: 'ram',
                 to: 'ls',
                 label: 'JSON.stringify',
-                detail: 'Serialises state into a versioned localStorage key on change.',
+                detail: 'Converts state into a versioned localStorage key on change.',
               },
               {
                 from: 'ram',
@@ -217,7 +217,7 @@ export const unit2: Unit = {
           title: 'Pick Postgres for serverless deployments',
           explanation: 'Tell your AI both your host and your database so they do not clash.',
           promptText:
-            'We are deploying SparkNote on Vercel serverless functions. Use managed Postgres (via DATABASE_URL) rather than a local SQLite file so data persists across deployments and function cold starts.',
+            'We are deploying SparkNote on Vercel serverless functions. Use managed Postgres (via DATABASE_URL) rather than a local SQLite file so data stays saved across deployments and function cold starts.',
           antiPattern: 'Letting an AI scaffold Prisma + `file:./dev.db` SQLite and deploying straight to Vercel.',
         },
       ],
@@ -236,7 +236,7 @@ export const unit2: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'Serverless functions spin up and tear down ephemeral containers on demand. Unless you use a networked database (like Postgres or hosted LibSQL/Turso), disk writes disappear.',
+            'Serverless functions spin up and tear down temporary containers on demand. Unless you use a networked database (like Postgres or hosted LibSQL/Turso), disk writes disappear.',
         },
       ],
     },
@@ -365,7 +365,7 @@ export const unit2: Unit = {
               },
               {
                 id: 'mig',
-                label: '2. Additive SQL',
+                label: '2. Safe SQL',
                 sublabel: 'ADD COLUMN + default',
                 detail: 'Adds the new nullable or defaulted column so both old and new app code continue working.',
                 kind: 'server',
@@ -407,7 +407,7 @@ export const unit2: Unit = {
           title: 'Forbid destructive DB resets',
           explanation: 'State clearly that production rows exist whenever asking for schema edits.',
           promptText:
-            'Write an additive SQL migration to add `is_pinned boolean NOT NULL DEFAULT false` to `notes`. Production data exists: do NOT use DROP TABLE, TRUNCATE, or prisma migrate reset.',
+            'Write an safe SQL migration that adds a column without deleting rows to add `is_pinned boolean NOT NULL DEFAULT false` to `notes`. Production data exists: do NOT use DROP TABLE, TRUNCATE, or prisma migrate reset.',
           antiPattern: 'Approving a terminal command from an AI agent that contains `--force-reset` or `--accept-data-loss` against a prod URL.',
         },
       ],
@@ -459,7 +459,7 @@ export const unit2: Unit = {
             { id: 's3', left: 'Managed Postgres', right: 'Multi-device workspace with accounts and shared links' },
           ],
           explanation:
-            'Match persistence to lifespan: memory for ephemeral UI, localStorage for solo browser tools, Postgres for shared/multi-device records.',
+            'Match persistence to lifespan: memory for temporary UI, localStorage for solo browser tools, Postgres for shared/multi-device records.',
         },
         {
           id: 'u2-l6-q2',
@@ -468,7 +468,7 @@ export const unit2: Unit = {
           prompt: 'Order the steps to add a new column to a live production app without 500 errors:',
           correctOrder: [
             { id: '1', text: 'Confirm a recent database snapshot/backup exists' },
-            { id: '2', text: 'Run an additive migration adding the nullable or defaulted column' },
+            { id: '2', text: 'Run a safe migration that adds a column adding the nullable or defaulted column' },
             { id: '3', text: 'Deploy the updated API and frontend code that uses the new column' },
           ],
           explanation:

@@ -122,7 +122,7 @@ export const DAILY_QUESTIONS: Question[] = [
     ],
     correctChoiceId: 'a',
     explanation:
-      'Cryptographic HMAC verification requires the untouched raw payload bytes (`express.raw({ type: "application/json" })`) before any JSON body parser runs.',
+      'Signature verification requires the untouched raw payload bytes (`express.raw({ type: "application/json" })`) before any JSON body parser runs.',
   },
   {
     id: 'dq-09',
@@ -292,7 +292,7 @@ export const DAILY_QUESTIONS: Question[] = [
     ],
     correctChoiceId: 'a',
     explanation:
-      'Connection poolers (PgBouncer / Supavisor) multiplex hundreds of short-lived serverless invocations across a small pool of persistent Postgres connections.',
+      'Connection poolers (PgBouncer / Supavisor) share a small pool of database connections across hundreds of requests across a small pool of persistent Postgres connections.',
   },
   {
     id: 'dq-20',

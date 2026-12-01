@@ -542,6 +542,7 @@ dialog.jm-dialog {
   font: inherit;
   color: inherit;
   cursor: help;
+  touch-action: manipulation;
   text-decoration: underline;
   text-decoration-style: dotted;
   text-decoration-color: var(--jm-colour-border-strong);

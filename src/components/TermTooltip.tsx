@@ -19,6 +19,7 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({ term, label }) => {
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const popoverRef = useRef<HTMLSpanElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const pointerDownRef = useRef(false);
   const popoverId = useId();
 
   const cancelClose = () => {
@@ -113,17 +114,29 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({ term, label }) => {
         className="jc-term-trigger"
         aria-expanded={open}
         aria-controls={open ? popoverId : undefined}
-        onMouseEnter={() => {
+        onPointerEnter={(e) => {
+          if (e.pointerType !== 'mouse') return;
           cancelClose();
           setOpen(true);
         }}
-        onMouseLeave={scheduleClose}
+        onPointerLeave={(e) => {
+          if (e.pointerType !== 'mouse') return;
+          scheduleClose();
+        }}
+        onPointerDown={() => {
+          pointerDownRef.current = true;
+        }}
         onFocus={() => {
+          if (pointerDownRef.current) return;
           cancelClose();
           setOpen(true);
         }}
         onBlur={handleBlur}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          pointerDownRef.current = false;
+          cancelClose();
+          setOpen((prev) => !prev);
+        }}
       >
         {label}
       </button>
@@ -135,7 +148,7 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({ term, label }) => {
             ref={popoverRef}
             id={popoverId}
             role="tooltip"
-            className="jm-popover jm-popover--fixed"
+            className="jm-popover"
             style={
               coords
                 ? {
@@ -145,8 +158,14 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({ term, label }) => {
                   }
                 : { visibility: 'hidden' }
             }
-            onMouseEnter={cancelClose}
-            onMouseLeave={scheduleClose}
+            onPointerEnter={(e) => {
+              if (e.pointerType !== 'mouse') return;
+              cancelClose();
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType !== 'mouse') return;
+              scheduleClose();
+            }}
             onBlur={handleBlur}
           >
             <span className="jm-popover__header">

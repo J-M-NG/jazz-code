@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2 } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
 import { DAILY_QUESTIONS } from '../data/dailyQuestions';
 import { LESSON_BY_ID, QUESTION_BY_ID } from '../data/units';
@@ -41,64 +41,61 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
     : undefined;
 
   return (
-    <div className="jm-stack">
-      <div>
+    <main id="main" className="jc-page-narrow">
+      <div className="jc-chapter__header">
         <h1>Review queue</h1>
-        <p className="jm-secondary-text" style={{ marginTop: 'var(--jm-space-1)' }}>
-          Questions you missed appear here. Answer one right to graduate it and earn +10 XP.
+        <p className="jc-chapter__deck">
+          Any question you miss in a chapter or Daily tradeoff lands here until you answer it
+          cleanly.
         </p>
       </div>
 
       {queueItems.length === 0 ? (
-        <div className="jm-panel jm-empty">
-          <CheckCircle2
-            size={28}
-            aria-hidden="true"
-            style={{ color: 'var(--jm-colour-success-text)', marginBottom: 'var(--jm-space-2)' }}
-          />
-          <p className="jm-empty__title">Nothing left to review</p>
-          <p className="jm-secondary-text">
-            No missed questions waiting. Keep going on the Track or try today&apos;s Daily tradeoff.
-          </p>
-        </div>
+        <p className="jc-prose" style={{ color: 'var(--jm-colour-text-secondary)' }}>
+          Your review queue is clear. Read a chapter from the Contents page or try today&apos;s
+          Daily tradeoff.
+        </p>
       ) : (
-        <article className="jm-card">
-          <div className="jm-card__header">
-            <div className="jm-cluster" style={{ justifyContent: 'space-between', width: '100%' }}>
-              <span className="jm-tag jm-tag--warning jm-num">
-                {queueItems.length} {queueItems.length === 1 ? 'item' : 'items'} left
-              </span>
-              <div className="jm-cluster">
-                <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
-                  Missed {currentItem.record.wrongCount}x
-                </span>
-                {sourceLesson && (
-                  <button
-                    type="button"
-                    className="jm-button jm-button--ghost"
-                    onClick={() => onOpenLesson(sourceLesson)}
-                    style={{ padding: 'var(--jm-space-1) var(--jm-space-2)', fontSize: 'var(--jm-font-size-xs)' }}
-                  >
-                    <BookOpen size={14} aria-hidden="true" />
-                    Review Day {sourceLesson.dayNumber}
-                  </button>
-                )}
-              </div>
-            </div>
+        <div className="jm-stack">
+          <div
+            className="jm-cluster"
+            style={{
+              justifyContent: 'space-between',
+              paddingBottom: 'var(--jm-space-3)',
+              borderBottom: 'var(--jm-border-width) solid var(--jm-colour-border)',
+            }}
+          >
+            <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-sm)' }}>
+              {queueItems.length} {queueItems.length === 1 ? 'question' : 'questions'} in queue ·
+              Missed {currentItem.record.wrongCount}x
+            </span>
+            {sourceLesson && (
+              <button
+                type="button"
+                className="jm-button jm-button--ghost"
+                onClick={() => onOpenLesson(sourceLesson)}
+                style={{
+                  padding: 'var(--jm-space-1) var(--jm-space-2)',
+                  fontSize: 'var(--jm-font-size-xs)',
+                }}
+              >
+                <BookOpen size={14} aria-hidden="true" /> Re-read Chapter{' '}
+                {sourceLesson.dayNumber}
+              </button>
+            )}
           </div>
 
-          <div className="jm-card__body">
-            <QuestionRunner
-              question={currentItem.question}
-              onAnswered={(ok) => {
-                recordAnswer(currentItem.question.id, ok, 'review');
-              }}
-              actionLabel={queueItems.length > 1 ? 'Next review item' : 'Done'}
-              onContinue={() => setSessionIndex((i) => i + 1)}
-            />
-          </div>
-        </article>
+          <QuestionRunner
+            question={currentItem.question}
+            primarySubmit
+            onAnswered={(ok) => {
+              recordAnswer(currentItem.question.id, ok, 'review');
+            }}
+            actionLabel={queueItems.length > 1 ? 'Next review question' : 'Finish review'}
+            onContinue={() => setSessionIndex((i) => i + 1)}
+          />
+        </div>
       )}
-    </div>
+    </main>
   );
 };

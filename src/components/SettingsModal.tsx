@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, Trash2, Upload } from 'lucide-react';
+import type { ThemePreference } from '../types/progress';
 import { useProgress } from '../state/ProgressContext';
 import { exportProgressJson, parseImportedProgress } from '../state/storage';
 
@@ -8,13 +9,7 @@ interface SettingsModalProps {
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
-  const {
-    progress,
-    toggleJumpAnywhere,
-    toggleTheme,
-    importProgress,
-    resetProgress,
-  } = useProgress();
+  const { progress, setTheme, importProgress, resetProgress } = useProgress();
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -49,7 +44,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
       const result = parseImportedProgress(text);
       if (result.ok) {
         importProgress(result.progress);
-        setStatusMsg({ kind: 'ok', text: 'Progress restored successfully.' });
+        setStatusMsg({ kind: 'ok', text: 'Progress restored.' });
       } else {
         setStatusMsg({ kind: 'err', text: result.error });
       }
@@ -73,7 +68,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
     >
       <div className="jm-dialog__header">
         <h2 id="jc-settings-title" className="jm-dialog__title">
-          Settings and backup
+          Backup and preferences
         </h2>
         <button type="button" className="jm-dialog__close" onClick={onClose}>
           Close
@@ -81,55 +76,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
       </div>
 
       <div className="jm-dialog__body jm-stack">
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 'var(--jm-space-3)',
-          }}
-        >
-          <div>
-            <strong>Jump anywhere</strong>
-            <div className="jm-secondary-text" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
-              Unlock all 40 lessons immediately
-            </div>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={progress.jumpAnywhereEnabled}
-            aria-label="Toggle jump anywhere"
-            className="jm-switch"
-            onClick={toggleJumpAnywhere}
+        <div className="jm-field">
+          <label className="jm-label" htmlFor="jc-theme-select">
+            Appearance
+          </label>
+          <select
+            id="jc-theme-select"
+            className="jm-select"
+            value={progress.theme}
+            onChange={(e) => setTheme(e.target.value as ThemePreference)}
           >
-            <span className="jm-switch__thumb" />
-          </button>
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 'var(--jm-space-3)',
-            paddingTop: 'var(--jm-space-3)',
-            borderTop: 'var(--jm-border-width) solid var(--jm-colour-border)',
-          }}
-        >
-          <div>
-            <strong>Appearance</strong>
-            <div className="jm-secondary-text" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
-              Current theme: {progress.theme === 'dark' ? 'Dark' : 'Light'}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="jm-button jm-button--secondary"
-            onClick={toggleTheme}
-          >
-            Switch to {progress.theme === 'dark' ? 'light' : 'dark'}
-          </button>
+            <option value="system">Follow system setting</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
         </div>
 
         <div
@@ -141,8 +101,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
         >
           <strong>Local backup (JSON)</strong>
           <p className="jm-secondary-text" style={{ fontSize: 'var(--jm-font-size-sm)', margin: 0 }}>
-            Jazz Code stores everything in your browser. Export a JSON file to move progress
-            to another device.
+            Jazz Code has no accounts or backend. Export a JSON file to back up or transfer
+            your reading history.
           </p>
           <div className="jm-cluster">
             <button
@@ -186,7 +146,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
             borderTop: 'var(--jm-border-width) solid var(--jm-colour-border)',
           }}
         >
-          <strong>Reset progress</strong>
+          <strong>Reset reading history</strong>
           {!confirmReset ? (
             <div>
               <button
@@ -194,13 +154,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
                 className="jm-button jm-button--warning"
                 onClick={() => setConfirmReset(true)}
               >
-                <Trash2 size={15} aria-hidden="true" /> Reset all progress
+                <Trash2 size={15} aria-hidden="true" /> Clear local history
               </button>
             </div>
           ) : (
             <div className="jm-cluster">
               <span style={{ fontSize: 'var(--jm-font-size-sm)', color: 'var(--jm-colour-error-text)' }}>
-                Clear XP, streak, and completed lessons?
+                Clear completed chapters, streak, and review queue?
               </span>
               <button
                 type="button"
@@ -208,10 +168,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
                 onClick={() => {
                   resetProgress();
                   setConfirmReset(false);
-                  setStatusMsg({ kind: 'ok', text: 'Progress reset.' });
+                  setStatusMsg({ kind: 'ok', text: 'History cleared.' });
                 }}
               >
-                Confirm reset
+                Confirm clear
               </button>
               <button
                 type="button"

@@ -16,6 +16,8 @@ export interface DiagramNode {
   id: string;
   label: string;
   sublabel?: string;
+  /** Plain-English inspector note shown when the reader selects this component */
+  detail?: string;
   kind: DiagramNodeKind;
   /** Grid column 0..3 */
   col: number;
@@ -28,6 +30,8 @@ export interface DiagramEdge {
   from: string;
   to: string;
   label?: string;
+  /** Plain-English step note shown when stepping through the flow */
+  detail?: string;
   dashed?: boolean;
   danger?: boolean;
 }

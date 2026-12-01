@@ -1,208 +1,195 @@
-import React, { useState } from 'react';
-import { Check, ChevronDown, ChevronRight, Lock, Play } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
 import { ALL_LESSONS, ALL_UNITS } from '../data/units';
 import { useProgress } from '../state/ProgressContext';
-import { getRankInfo } from '../state/gamification';
 
 interface TrackViewProps {
   onStartLesson: (lesson: Lesson) => void;
 }
 
 export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson }) => {
-  const { progress, toggleJumpAnywhere } = useProgress();
-  const { currentRank, nextRank, progressPercent, xpToNext } = getRankInfo(progress.xp);
+  const { progress } = useProgress();
+  const detailsRef = useRef<HTMLDetailsElement | null>(null);
+  const [currentPartTitle, setCurrentPartTitle] = useState<string>(
+    `Part 1: ${ALL_UNITS[0].title}`
+  );
 
-  const nextRecommendedLesson =
+  const nextUnreadLesson =
     ALL_LESSONS.find((l) => !progress.completedLessonIds.includes(l.id)) ?? ALL_LESSONS[0];
 
-  const [expandedUnits, setExpandedUnits] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    for (const unit of ALL_UNITS) {
-      initial[unit.id] = unit.id === nextRecommendedLesson.unitId;
+  const readCount = progress.completedLessonIds.length;
+  const missedCount = Object.keys(progress.missedQueue).length;
+
+  useEffect(() => {
+    const sections = ALL_UNITS.map((u) => document.getElementById(`part-${u.number}`)).filter(
+      (el): el is HTMLElement => el !== null
+    );
+    if (sections.length === 0 || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) {
+          const num = Number(visible[0].target.id.replace('part-', ''));
+          const unit = ALL_UNITS.find((u) => u.number === num);
+          if (unit) {
+            setCurrentPartTitle(`Part ${unit.number}: ${unit.title}`);
+          }
+        }
+      },
+      { rootMargin: '-15% 0px -70% 0px' }
+    );
+
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollToPart = (unitNumber: number, title: string) => {
+    const el = document.getElementById(`part-${unitNumber}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setCurrentPartTitle(`Part ${unitNumber}: ${title}`);
     }
-    return initial;
-  });
-
-  const isLessonUnlocked = (lesson: Lesson): boolean => {
-    if (progress.jumpAnywhereEnabled) return true;
-    if (lesson.dayNumber === 1) return true;
-    if (progress.completedLessonIds.includes(lesson.id)) return true;
-    const prev = ALL_LESSONS.find((l) => l.dayNumber === lesson.dayNumber - 1);
-    return prev ? progress.completedLessonIds.includes(prev.id) : true;
-  };
-
-  const toggleUnit = (unitId: string) => {
-    setExpandedUnits((prev) => ({ ...prev, [unitId]: !prev[unitId] }));
+    if (detailsRef.current) {
+      detailsRef.current.open = false;
+    }
   };
 
   return (
-    <div className="jm-stack">
-      <section className="jm-panel">
-        <div className="jm-panel__body jm-stack">
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 'var(--jm-space-3)',
-            }}
-          >
-            <div>
-              <h1 style={{ margin: 0 }}>
-                Level {currentRank.level}: {currentRank.title}
-              </h1>
-              <p className="jm-secondary-text jm-num" style={{ margin: 'var(--jm-space-1) 0 0' }}>
-                {nextRank
-                  ? `${xpToNext} XP to ${nextRank.title}. ${progress.completedLessonIds.length} of ${ALL_LESSONS.length} lessons complete.`
-                  : `Maximum rank reached. ${progress.completedLessonIds.length} of ${ALL_LESSONS.length} lessons complete.`}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="jm-button"
-              onClick={() => onStartLesson(nextRecommendedLesson)}
-            >
-              <Play size={16} aria-hidden="true" />
-              Continue Day {nextRecommendedLesson.dayNumber}
-            </button>
-          </div>
+    <main id="main" className="jm-container jm-with-toc" style={{ paddingBottom: 'var(--jm-space-8)' }}>
+      <div className="jm-with-toc__intro">
+        <h1>System design for vibecoders</h1>
+        <p className="jc-manual-lead">
+          Forty short chapters on how web apps work, where AI coding tools cut corners, and
+          what to tell your AI before you ship. Read in order, or jump straight to whatever
+          broke today.
+        </p>
 
-          <ul className="jm-bars" aria-label="Rank progress">
-            <li style={{ '--jm-bar': `${progressPercent}%` } as React.CSSProperties}>
-              <span>Rank progress</span>
-              <span className="jm-bars__track">
-                <span className="jm-bars__fill" />
-              </span>
-              <span className="jm-bars__value jm-num">{progressPercent}%</span>
-            </li>
-          </ul>
-
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 'var(--jm-space-3)',
-              paddingTop: 'var(--jm-space-3)',
-              borderTop: 'var(--jm-border-width) solid var(--jm-colour-border)',
-            }}
-          >
-            <div>
-              <strong>Jump anywhere</strong>
-              <div className="jm-secondary-text" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
-                Skip ahead to any topic when you hit it while vibecoding
-              </div>
+        <div className="jc-continue-strip">
+          <div>
+            <div style={{ fontWeight: 'var(--jm-font-weight-semibold)' }}>
+              {readCount === 0 ? 'Start at Chapter 1: ' : `Next unread, Chapter ${nextUnreadLesson.dayNumber}: `}
+              {nextUnreadLesson.title}
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={progress.jumpAnywhereEnabled}
-              aria-label="Toggle jump anywhere"
-              className="jm-switch"
-              onClick={toggleJumpAnywhere}
+            <div
+              className="jm-secondary-text jm-num"
+              style={{ fontSize: 'var(--jm-font-size-sm)', marginTop: '2px' }}
             >
-              <span className="jm-switch__thumb" />
-            </button>
+              {readCount} of {ALL_LESSONS.length} chapters read
+              {progress.streakCount > 0
+                ? ` · ${progress.streakCount}-day streak`
+                : ''}
+              {missedCount > 0
+                ? ` · ${missedCount} in review queue`
+                : ''}
+            </div>
           </div>
+          <button
+            type="button"
+            className="jm-button"
+            onClick={() => onStartLesson(nextUnreadLesson)}
+          >
+            Read Chapter {nextUnreadLesson.dayNumber}{' '}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
         </div>
-      </section>
+      </div>
 
-      <div className="jm-stack">
+      <nav className="jm-toc" aria-label="Parts">
+        <details ref={detailsRef} className="jm-toc__details">
+          <summary className="jm-toc__summary">
+            Parts <span className="jm-toc__current">{currentPartTitle}</span>
+          </summary>
+          <p className="jm-toc__title">Parts</p>
+          <ol className="jm-toc__list">
+            {ALL_UNITS.map((unit) => {
+              const label = `Part ${unit.number}: ${unit.title}`;
+              const isActive = currentPartTitle === label;
+              return (
+                <li key={unit.id}>
+                  <a
+                    href={`#part-${unit.number}`}
+                    aria-current={isActive ? 'true' : undefined}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToPart(unit.number, unit.title);
+                    }}
+                  >
+                    Part {unit.number}: {unit.title}
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </details>
+      </nav>
+
+      <div className="jm-with-toc__main">
         {ALL_UNITS.map((unit) => {
           const completedInUnit = unit.lessons.filter((l) =>
             progress.completedLessonIds.includes(l.id)
           ).length;
-          const isExpanded = Boolean(expandedUnits[unit.id]);
 
           return (
-            <section key={unit.id} className="jm-panel">
-              <button
-                type="button"
-                className="jc-unit-toggle"
-                aria-expanded={isExpanded}
-                onClick={() => toggleUnit(unit.id)}
-              >
-                <div>
-                  <h2 style={{ margin: 0 }}>
-                    Unit {unit.number}: {unit.title}
-                  </h2>
-                  <p className="jm-secondary-text" style={{ margin: 'var(--jm-space-1) 0 0' }}>
-                    {unit.description}
-                  </p>
-                </div>
-                <span className="jm-cluster jm-num" style={{ flexShrink: 0 }}>
-                  <span className="jm-secondary-text">
-                    {completedInUnit}/{unit.lessons.length}
-                  </span>
-                  {isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+            <section
+              key={unit.id}
+              id={`part-${unit.number}`}
+              className="jc-part-section"
+              style={{ scrollMarginTop: 'var(--jm-toc-offset)' }}
+            >
+              <div className="jc-part-header">
+                <h2 style={{ margin: 0 }}>
+                  Part {unit.number}: {unit.title}
+                </h2>
+                <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-sm)' }}>
+                  {completedInUnit} of {unit.lessons.length} read
                 </span>
-              </button>
+              </div>
+              <p className="jc-part-desc">{unit.description}</p>
 
-              {isExpanded && (
-                <ul className="jc-lesson-list">
-                  {unit.lessons.map((lesson) => {
-                    const completed = progress.completedLessonIds.includes(lesson.id);
-                    const unlocked = isLessonUnlocked(lesson);
-                    const isCurrent = lesson.id === nextRecommendedLesson.id;
+              <ol className="jc-chapter-index">
+                {unit.lessons.map((lesson) => {
+                  const completed = progress.completedLessonIds.includes(lesson.id);
+                  const isNext = lesson.id === nextUnreadLesson.id;
 
-                    let btnCls = 'jc-lesson-btn';
-                    if (completed) btnCls += ' jc-lesson-btn--done';
-                    else if (isCurrent) btnCls += ' jc-lesson-btn--current';
+                  return (
+                    <li key={lesson.id} className="jc-chapter-index__item">
+                      <button
+                        type="button"
+                        className={`jc-chapter-link ${isNext ? 'jc-chapter-link--next' : ''}`}
+                        onClick={() => onStartLesson(lesson)}
+                      >
+                        <span className="jc-chapter-num">{lesson.dayNumber}.</span>
 
-                    return (
-                      <li key={lesson.id} className="jc-lesson-list__item">
-                        <button
-                          type="button"
-                          className={btnCls}
-                          disabled={!unlocked}
-                          onClick={() => onStartLesson(lesson)}
-                        >
-                          <span className="jc-lesson-icon" aria-hidden="true">
-                            {completed ? (
-                              <Check size={15} />
-                            ) : !unlocked ? (
-                              <Lock size={14} />
-                            ) : (
-                              <Play size={14} />
-                            )}
-                          </span>
+                        <span>
+                          <span className="jc-chapter-title">{lesson.title}</span>
+                          <span className="jc-chapter-sub">{lesson.subtitle}</span>
+                        </span>
 
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div className="jm-cluster">
-                              <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
-                                Day {lesson.dayNumber}
-                              </span>
-                              <strong>{lesson.title}</strong>
-                              {lesson.kind === 'incident' && (
-                                <span className="jm-tag jm-tag--error">Incident</span>
-                              )}
-                              {lesson.kind === 'checkpoint' && (
-                                <span className="jm-tag jm-tag--warning">Checkpoint</span>
-                              )}
-                            </div>
-                            <div
-                              className="jm-secondary-text"
-                              style={{ fontSize: 'var(--jm-font-size-sm)', marginTop: 2 }}
-                            >
-                              {lesson.subtitle}
-                            </div>
-                          </div>
-
-                          <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
-                            {lesson.estimatedMinutes}m
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+                        <span className="jc-chapter-meta">
+                          {lesson.kind === 'incident' && (
+                            <span className="jm-tag jm-tag--error">Incident</span>
+                          )}
+                          {lesson.kind === 'checkpoint' && (
+                            <span className="jm-tag jm-tag--info">Checkpoint</span>
+                          )}
+                          {completed && (
+                            <span className="jm-tag jm-tag--success">Read</span>
+                          )}
+                          <span>{lesson.estimatedMinutes} min</span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
             </section>
           );
         })}
       </div>
-    </div>
+    </main>
   );
 };

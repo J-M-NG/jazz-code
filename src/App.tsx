@@ -2,13 +2,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 import type { Lesson } from './types/curriculum';
 import { ALL_LESSONS, LESSON_BY_ID } from './data/units';
 import { ProgressProvider } from './state/ProgressContext';
-import { HeaderHUD } from './components/HeaderHUD';
-import { BottomNav, type AppTab } from './components/BottomNav';
+import { HeaderHUD, type AppTab } from './components/HeaderHUD';
 import { TrackView } from './components/TrackView';
 import { DailyView } from './components/DailyView';
 import { ReviewView } from './components/ReviewView';
 import { PromptsView } from './components/PromptsView';
-import { ProgressView } from './components/ProgressView';
 import { LessonPlayer } from './components/LessonPlayer';
 import { SettingsModal } from './components/SettingsModal';
 
@@ -17,19 +15,13 @@ function parseHash(): { tab: AppTab; lessonId: string | null } {
   if (raw.startsWith('lesson/')) {
     const id = raw.slice('lesson/'.length);
     if (LESSON_BY_ID.has(id)) {
-      return { tab: 'track', lessonId: id };
+      return { tab: 'contents', lessonId: id };
     }
   }
-  if (
-    raw === 'track' ||
-    raw === 'daily' ||
-    raw === 'review' ||
-    raw === 'prompts' ||
-    raw === 'progress'
-  ) {
+  if (raw === 'daily' || raw === 'review' || raw === 'prompts') {
     return { tab: raw, lessonId: null };
   }
-  return { tab: 'track', lessonId: null };
+  return { tab: 'contents', lessonId: null };
 }
 
 const AppShell: React.FC = () => {
@@ -54,6 +46,7 @@ const AppShell: React.FC = () => {
     setActiveLessonId(null);
     setActiveTab(tab);
     window.location.hash = tab;
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
   const openLesson = useCallback((lesson: Lesson) => {
@@ -63,8 +56,13 @@ const AppShell: React.FC = () => {
 
   const closeLesson = useCallback(() => {
     setActiveLessonId(null);
-    window.location.hash = activeTab;
-  }, [activeTab]);
+    window.location.hash = 'contents';
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const prevLesson = activeLesson
+    ? ALL_LESSONS.find((l) => l.dayNumber === activeLesson.dayNumber - 1) ?? null
+    : null;
 
   const nextLesson = activeLesson
     ? ALL_LESSONS.find((l) => l.dayNumber === activeLesson.dayNumber + 1) ?? null
@@ -77,28 +75,37 @@ const AppShell: React.FC = () => {
       </a>
 
       <HeaderHUD
-        onGoHome={() => navigateTab('track')}
+        activeTab={activeTab}
+        inChapter={Boolean(activeLesson)}
+        onSelectTab={navigateTab}
         onOpenSettings={() => setSettingsOpen(true)}
       />
-
-      {!activeLesson && <BottomNav activeTab={activeTab} onSelectTab={navigateTab} />}
 
       {activeLesson ? (
         <LessonPlayer
           lesson={activeLesson}
+          prevLesson={prevLesson}
           nextLesson={nextLesson}
           onClose={closeLesson}
-          onOpenNext={openLesson}
+          onOpenLesson={openLesson}
         />
       ) : (
-        <main id="main" className="jm-container jc-shell-main">
-          {activeTab === 'track' && <TrackView onStartLesson={openLesson} />}
+        <>
+          {activeTab === 'contents' && <TrackView onStartLesson={openLesson} />}
           {activeTab === 'daily' && <DailyView />}
           {activeTab === 'review' && <ReviewView onOpenLesson={openLesson} />}
-          {activeTab === 'prompts' && <PromptsView />}
-          {activeTab === 'progress' && <ProgressView />}
-        </main>
+          {activeTab === 'prompts' && <PromptsView onOpenLesson={openLesson} />}
+        </>
       )}
+
+      <footer className="jm-footer">
+        <div className="jm-footer__inner">
+          <span className="jm-secondary-text" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
+            Jazz Code: A field manual on system design for vibecoders. Progress is stored
+            locally in your browser.
+          </span>
+        </div>
+      </footer>
 
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
     </div>

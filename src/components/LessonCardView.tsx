@@ -22,99 +22,109 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
 
   if (card.type === 'story') {
     return (
-      <div className="jm-stack">
-        <div>
-          <span className="jm-tag jm-tag--info">{card.badge}</span>
-        </div>
-        <h2 style={{ margin: 0 }}>{card.title}</h2>
-        <p style={{ margin: 0 }}>{card.body}</p>
+      <section className="jc-section">
+        <h2 style={{ marginBottom: 'var(--jm-space-3)' }}>{card.title}</h2>
+        <p className="jc-prose" style={{ margin: 0 }}>
+          {card.body}
+        </p>
         {card.analogy && (
-          <div className="jm-banner jm-banner--warning">
-            <p className="jm-banner__title">{card.analogy.label}</p>
-            <p style={{ margin: 0 }}>{card.analogy.text}</p>
-          </div>
+          <blockquote className="jc-analogy">
+            <strong>{card.analogy.label}:</strong> {card.analogy.text}
+          </blockquote>
         )}
-      </div>
+      </section>
     );
   }
 
   if (card.type === 'diagram') {
     return (
-      <div className="jm-stack">
-        <div>
-          <span className="jm-tag jm-tag--success">{card.badge}</span>
-        </div>
-        <h2 style={{ margin: 0 }}>{card.title}</h2>
+      <section className="jc-section">
+        <h2 style={{ marginBottom: 'var(--jm-space-2)' }}>{card.title}</h2>
         <ArchitectureDiagram spec={card.diagram} />
-        <div className="jm-banner jm-banner--success">
-          <p className="jm-banner__title">Key takeaway</p>
-          <p style={{ margin: 0 }}>{card.takeaway}</p>
-        </div>
-      </div>
+        <p className="jc-prose" style={{ margin: 'var(--jm-space-3) 0 0' }}>
+          <strong>Takeaway:</strong> {card.takeaway}
+        </p>
+      </section>
     );
   }
 
   if (card.type === 'tradeoff') {
     return (
-      <div className="jm-stack">
-        <div>
-          <span className="jm-tag jm-tag--warning">{card.badge}</span>
+      <section className="jc-section">
+        <h2 style={{ marginBottom: 'var(--jm-space-3)' }}>{card.title}</h2>
+        <div
+          className="jm-table-wrap"
+          role="region"
+          aria-label={card.title}
+          tabIndex={0}
+        >
+          <table className="jm-table">
+            <thead>
+              <tr>
+                <th scope="col">Option</th>
+                <th scope="col">When to choose it</th>
+                <th scope="col">Watch out for</th>
+              </tr>
+            </thead>
+            <tbody>
+              {card.options.map((opt) => (
+                <tr key={opt.name}>
+                  <td>
+                    <strong>{opt.name}</strong>
+                  </td>
+                  <td>{opt.whenToUse}</td>
+                  <td className="jm-secondary-text">{opt.watchOut}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        <h2 style={{ margin: 0 }}>{card.title}</h2>
-        <div className="jc-tradeoff-list">
-          {card.options.map((opt) => (
-            <div key={opt.name} className="jc-tradeoff-row">
-              <div className="jc-tradeoff-row__title">{opt.name}</div>
-              <p style={{ margin: '0 0 var(--jm-space-1)', fontSize: 'var(--jm-font-size-sm)' }}>
-                <strong>Use when:</strong> {opt.whenToUse}
-              </p>
-              <p className="jm-secondary-text" style={{ margin: 0, fontSize: 'var(--jm-font-size-sm)' }}>
-                <strong>Watch out:</strong> {opt.watchOut}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
+      </section>
     );
   }
 
   return (
-    <div className="jm-stack">
-      <div>
-        <span className="jm-tag jm-tag--info">{card.badge}</span>
-      </div>
-      <h2 style={{ margin: 0 }}>{card.title}</h2>
-      <p style={{ margin: 0 }}>{card.explanation}</p>
-      <div className="jc-prompt-block">
-        <div className="jc-prompt-block__header">
-          <span>Prompt rule for your AI</span>
+    <section className="jc-section">
+      <h2 style={{ marginBottom: 'var(--jm-space-2)' }}>{card.title}</h2>
+      <p className="jc-prose" style={{ margin: 0 }}>
+        {card.explanation}
+      </p>
+      <div className="jc-prompt-figure">
+        <div className="jc-prompt-figure__bar">
+          <span>What to tell your AI</span>
           <button
             type="button"
             className="jm-button jm-button--secondary"
             onClick={() => handleCopyPrompt(card.promptText)}
-            style={{ padding: 'var(--jm-space-1) var(--jm-space-2)', fontSize: 'var(--jm-font-size-xs)' }}
+            style={{
+              padding: 'var(--jm-space-1) var(--jm-space-2)',
+              fontSize: 'var(--jm-font-size-xs)',
+            }}
           >
             {copied ? (
               <>
-                <Check size={14} aria-hidden="true" /> Copied
+                <Check size={13} aria-hidden="true" /> Copied
               </>
             ) : (
               <>
-                <Copy size={14} aria-hidden="true" /> Copy prompt
+                <Copy size={13} aria-hidden="true" /> Copy prompt
               </>
             )}
           </button>
         </div>
-        <pre className="jc-prompt-block__code">
+        <pre className="jc-prompt-figure__pre">
           <code>{card.promptText}</code>
         </pre>
       </div>
       {card.antiPattern && (
-        <div className="jm-banner jm-banner--error">
-          <p className="jm-banner__title">Avoid this</p>
-          <p style={{ margin: 0 }}>{card.antiPattern}</p>
-        </div>
+        <p
+          className="jm-secondary-text"
+          style={{ margin: 'var(--jm-space-3) 0 0', fontSize: 'var(--jm-font-size-sm)' }}
+        >
+          <strong style={{ color: 'var(--jm-colour-error-text)' }}>Avoid this:</strong>{' '}
+          {card.antiPattern}
+        </p>
       )}
-    </div>
+    </section>
   );
 };

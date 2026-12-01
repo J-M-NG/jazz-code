@@ -25,6 +25,8 @@ function seededShuffle<T>(items: T[], seedStr: string): T[] {
 
 interface QuestionRunnerProps {
   question: Question;
+  hideTopicTag?: boolean;
+  primarySubmit?: boolean;
   onAnswered: (isCorrect: boolean) => void;
   actionLabel?: string;
   onContinue?: () => void;
@@ -32,6 +34,8 @@ interface QuestionRunnerProps {
 
 export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
   question,
+  hideTopicTag = false,
+  primarySubmit = false,
   onAnswered,
   actionLabel = 'Continue',
   onContinue,
@@ -144,16 +148,20 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
     else if (question.kind === 'match') handleCheckMatch(question);
   };
 
+  const submitBtnClass = primarySubmit ? 'jm-button' : 'jm-button jm-button--secondary';
+
   return (
     <div className="jm-stack">
-      <div>
-        <span className="jm-tag jm-tag--info">{question.topicTag}</span>
-      </div>
+      {!hideTopicTag && (
+        <div>
+          <span className="jm-tag jm-tag--info">{question.topicTag}</span>
+        </div>
+      )}
 
       {question.context && (
-        <div className="jm-banner" role="note">
-          <p style={{ margin: 0 }}>{question.context}</p>
-        </div>
+        <p className="jc-analogy" style={{ margin: 0 }}>
+          <strong>Scenario:</strong> {question.context}
+        </p>
       )}
 
       {question.kind === 'mcq' && (
@@ -168,8 +176,8 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
               const isRight = choice.id === question.correctChoiceId;
               let statusLabel = '';
               if (submitted) {
-                if (isRight) statusLabel = ' (Correct)';
-                else if (isSelected) statusLabel = ' (Selected)';
+                if (isRight) statusLabel = 'Correct';
+                else if (isSelected) statusLabel = 'Your pick';
               }
 
               return (
@@ -190,7 +198,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                         className={`jm-tag ${isRight ? 'jm-tag--success' : 'jm-tag--error'}`}
                         style={{ marginLeft: 'var(--jm-space-2)' }}
                       >
-                        {isRight ? 'Correct' : 'Your pick'}
+                        {statusLabel}
                       </span>
                     )}
                   </label>
@@ -246,7 +254,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
           </ol>
           {submitted && !isCorrect && (
             <p className="jm-secondary-text" style={{ margin: 0, fontSize: 'var(--jm-font-size-sm)' }}>
-              <strong>Correct order:</strong>{' '}
+              <strong>Correct sequence:</strong>{' '}
               {question.correctOrder.map((i, idx) => `${idx + 1}. ${i.text}`).join(' -> ')}
             </p>
           )}
@@ -259,11 +267,11 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
             {question.prompt}
           </p>
           <p className="jm-hint" style={{ margin: 0 }}>
-            Select a concept on the left, then select its matching role on the right.
+            Select an item on the left, then select its match on the right.
           </p>
           <div className="jc-match-grid">
             <div className="jm-stack jm-stack--tight">
-              <strong style={{ fontSize: 'var(--jm-font-size-xs)' }}>Concept</strong>
+              <strong style={{ fontSize: 'var(--jm-font-size-xs)' }}>Item</strong>
               {question.pairs.map((pair, idx) => {
                 const isActive = activeLeftId === pair.id;
                 const pairedRight = matches[pair.id];
@@ -343,7 +351,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
           role="alert"
         >
           <p className="jm-banner__title">
-            {isCorrect ? 'Spot on!' : 'Not quite: here is why'}
+            {isCorrect ? 'Correct' : 'Not quite: here is why'}
           </p>
           <p style={{ margin: 0 }}>{question.explanation}</p>
         </div>
@@ -353,7 +361,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
         {!submitted ? (
           <button
             type="button"
-            className="jm-button"
+            className={submitBtnClass}
             disabled={!canCheck}
             onClick={handleSubmit}
           >

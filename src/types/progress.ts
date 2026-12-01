@@ -11,6 +11,8 @@ export interface Rank {
   description: string;
 }
 
+export type ThemePreference = 'system' | 'light' | 'dark';
+
 export interface UserProgress {
   version: 1;
   xp: number;
@@ -23,5 +25,5 @@ export interface UserProgress {
   totalAnswered: number;
   totalCorrect: number;
   jumpAnywhereEnabled: boolean;
-  theme: 'dark' | 'light';
+  theme: ThemePreference;
 }

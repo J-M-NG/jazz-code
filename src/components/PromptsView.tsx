@@ -1,19 +1,23 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Copy, Search } from 'lucide-react';
+import { BookOpen, Check, Copy } from 'lucide-react';
+import type { Lesson } from '../types/curriculum';
 import { ALL_UNITS } from '../data/units';
 
 interface PromptEntry {
   id: string;
   unitNumber: number;
   unitTitle: string;
-  dayNumber: number;
-  lessonTitle: string;
+  lesson: Lesson;
   promptTitle: string;
   explanation: string;
   promptText: string;
 }
 
-export const PromptsView: React.FC = () => {
+interface PromptsViewProps {
+  onOpenLesson: (lesson: Lesson) => void;
+}
+
+export const PromptsView: React.FC<PromptsViewProps> = ({ onOpenLesson }) => {
   const [query, setQuery] = useState('');
   const [unitFilter, setUnitFilter] = useState<string>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -28,8 +32,7 @@ export const PromptsView: React.FC = () => {
               id: `${lesson.id}-p${idx}`,
               unitNumber: unit.number,
               unitTitle: unit.title,
-              dayNumber: lesson.dayNumber,
-              lessonTitle: lesson.title,
+              lesson,
               promptTitle: card.title,
               explanation: card.explanation,
               promptText: card.promptText,
@@ -48,7 +51,7 @@ export const PromptsView: React.FC = () => {
       if (!q) return true;
       return (
         p.promptTitle.toLowerCase().includes(q) ||
-        p.lessonTitle.toLowerCase().includes(q) ||
+        p.lesson.title.toLowerCase().includes(q) ||
         p.promptText.toLowerCase().includes(q) ||
         p.explanation.toLowerCase().includes(q)
       );
@@ -66,35 +69,33 @@ export const PromptsView: React.FC = () => {
   };
 
   return (
-    <div className="jc-animate-in jm-stack">
-      <div>
-        <h1>AI prompt library</h1>
-        <p className="jm-secondary-text" style={{ marginTop: 'var(--jm-space-1)' }}>
-          Copy-paste rules from all 40 lessons to guide your AI coding assistant.
+    <main id="main" className="jc-page-narrow">
+      <div className="jc-chapter__header">
+        <h1>Prompt index</h1>
+        <p className="jc-chapter__deck">
+          Every copyable prompt rule from the manual, organised by architectural topic.
         </p>
       </div>
 
-      <div className="jm-filters">
+      <div className="jm-filters" style={{ marginBottom: 'var(--jm-space-5)' }}>
         <div className="jm-field" style={{ flex: 1, minWidth: '14rem' }}>
           <label className="jm-label" htmlFor="jc-prompt-search">
-            Search prompts
+            Filter by keyword
           </label>
-          <div style={{ position: 'relative' }}>
-            <input
-              id="jc-prompt-search"
-              type="search"
-              className="jm-input"
-              placeholder="Search Stripe, RLS, CORS, Postgres..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              style={{ width: '100%' }}
-            />
-          </div>
+          <input
+            id="jc-prompt-search"
+            type="search"
+            className="jm-input"
+            placeholder="e.g. Stripe, RLS, CORS, Postgres, rate limit"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            style={{ width: '100%' }}
+          />
         </div>
 
-        <div className="jm-field" style={{ minWidth: '12rem' }}>
+        <div className="jm-field" style={{ minWidth: '13rem' }}>
           <label className="jm-label" htmlFor="jc-prompt-unit">
-            Filter by unit
+            Part
           </label>
           <select
             id="jc-prompt-unit"
@@ -102,10 +103,10 @@ export const PromptsView: React.FC = () => {
             value={unitFilter}
             onChange={(e) => setUnitFilter(e.target.value)}
           >
-            <option value="all">All 7 units ({allPrompts.length})</option>
+            <option value="all">All 7 parts ({allPrompts.length})</option>
             {ALL_UNITS.map((u) => (
               <option key={u.id} value={String(u.number)}>
-                Unit {u.number}: {u.title}
+                Part {u.number}: {u.title}
               </option>
             ))}
           </select>
@@ -113,58 +114,72 @@ export const PromptsView: React.FC = () => {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="jm-panel jm-empty">
-          <Search size={24} aria-hidden="true" style={{ marginBottom: 'var(--jm-space-2)' }} />
-          <p className="jm-empty__title">No matching prompts</p>
-          <p className="jm-secondary-text">Try a different keyword or clear the unit filter.</p>
-        </div>
+        <p className="jm-secondary-text">
+          No prompts match that filter. Try another keyword or select All 7 parts.
+        </p>
       ) : (
-        <div className="jm-stack">
+        <div className="jc-prompt-index">
           {filtered.map((item) => (
-            <article key={item.id} className="jm-card">
-              <div className="jm-card__header">
-                <div className="jm-cluster" style={{ justifyContent: 'space-between', width: '100%' }}>
-                  <h2 className="jm-card__title" style={{ margin: 0 }}>
-                    {item.promptTitle}
-                  </h2>
-                  <span className="jm-tag jm-tag--info jm-num">
-                    Day {item.dayNumber}
+            <section key={item.id} className="jc-prompt-entry">
+              <div
+                className="jm-cluster"
+                style={{ justifyContent: 'space-between', marginBottom: 'var(--jm-space-1)' }}
+              >
+                <h2 style={{ margin: 0, fontSize: 'var(--jm-font-size-lg)' }}>
+                  {item.promptTitle}
+                </h2>
+                <button
+                  type="button"
+                  className="jm-button jm-button--ghost"
+                  onClick={() => onOpenLesson(item.lesson)}
+                  style={{
+                    padding: 'var(--jm-space-1) var(--jm-space-2)',
+                    fontSize: 'var(--jm-font-size-xs)',
+                  }}
+                >
+                  <BookOpen size={13} aria-hidden="true" /> Chapter{' '}
+                  {item.lesson.dayNumber}
+                </button>
+              </div>
+              <p
+                className="jm-secondary-text"
+                style={{ margin: '0 0 var(--jm-space-3)', fontSize: 'var(--jm-font-size-sm)' }}
+              >
+                {item.explanation}
+              </p>
+              <div className="jc-prompt-figure">
+                <div className="jc-prompt-figure__bar">
+                  <span>
+                    Part {item.unitNumber} · {item.lesson.title}
                   </span>
+                  <button
+                    type="button"
+                    className="jm-button jm-button--secondary"
+                    onClick={() => handleCopy(item.id, item.promptText)}
+                    style={{
+                      padding: 'var(--jm-space-1) var(--jm-space-2)',
+                      fontSize: 'var(--jm-font-size-xs)',
+                    }}
+                  >
+                    {copiedId === item.id ? (
+                      <>
+                        <Check size={13} aria-hidden="true" /> Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={13} aria-hidden="true" /> Copy prompt
+                      </>
+                    )}
+                  </button>
                 </div>
+                <pre className="jc-prompt-figure__pre">
+                  <code>{item.promptText}</code>
+                </pre>
               </div>
-              <div className="jm-card__body jm-stack jm-stack--tight">
-                <p className="jm-secondary-text" style={{ margin: 0, fontSize: 'var(--jm-font-size-sm)' }}>
-                  Unit {item.unitNumber}: {item.lessonTitle}. {item.explanation}
-                </p>
-                <div className="jc-prompt-block">
-                  <div className="jc-prompt-block__header">
-                    <span>Prompt rule</span>
-                    <button
-                      type="button"
-                      className="jm-button jm-button--secondary"
-                      onClick={() => handleCopy(item.id, item.promptText)}
-                      style={{ padding: 'var(--jm-space-1) var(--jm-space-2)', fontSize: 'var(--jm-font-size-xs)' }}
-                    >
-                      {copiedId === item.id ? (
-                        <>
-                          <Check size={14} aria-hidden="true" /> Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy size={14} aria-hidden="true" /> Copy prompt
-                        </>
-                      )}
-                    </button>
-                  </div>
-                  <pre className="jc-prompt-block__code">
-                    <code>{item.promptText}</code>
-                  </pre>
-                </div>
-              </div>
-            </article>
+            </section>
           ))}
         </div>
       )}
-    </div>
+    </main>
   );
 };

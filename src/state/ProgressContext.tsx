@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useReducer } from 'react';
-import type { UserProgress } from '../types/progress';
+import type { ThemePreference, UserProgress } from '../types/progress';
 import { applyActivityStreak, getLocalDateString } from './gamification';
 import { DEFAULT_PROGRESS, loadProgress, saveProgress } from './storage';
 
@@ -17,10 +17,16 @@ type ProgressAction =
       isCorrect: boolean;
       source: AnswerSource;
     }
-  | { type: 'TOGGLE_JUMP_ANYWHERE' }
-  | { type: 'TOGGLE_THEME' }
+  | { type: 'SET_THEME'; theme: ThemePreference }
+  | { type: 'CYCLE_THEME' }
   | { type: 'IMPORT_PROGRESS'; progress: UserProgress }
   | { type: 'RESET_PROGRESS' };
+
+function nextTheme(current: ThemePreference): ThemePreference {
+  if (current === 'system') return 'light';
+  if (current === 'light') return 'dark';
+  return 'system';
+}
 
 function progressReducer(state: UserProgress, action: ProgressAction): UserProgress {
   switch (action.type) {
@@ -95,16 +101,16 @@ function progressReducer(state: UserProgress, action: ProgressAction): UserProgr
       };
     }
 
-    case 'TOGGLE_JUMP_ANYWHERE':
+    case 'SET_THEME':
       return {
         ...state,
-        jumpAnywhereEnabled: !state.jumpAnywhereEnabled,
+        theme: action.theme,
       };
 
-    case 'TOGGLE_THEME':
+    case 'CYCLE_THEME':
       return {
         ...state,
-        theme: state.theme === 'dark' ? 'light' : 'dark',
+        theme: nextTheme(state.theme),
       };
 
     case 'IMPORT_PROGRESS':
@@ -129,8 +135,8 @@ interface ProgressContextValue {
     alreadyCompleted: boolean;
   };
   recordAnswer: (questionId: string, isCorrect: boolean, source: AnswerSource) => void;
-  toggleJumpAnywhere: () => void;
-  toggleTheme: () => void;
+  setTheme: (theme: ThemePreference) => void;
+  cycleTheme: () => void;
   importProgress: (progress: UserProgress) => void;
   resetProgress: () => void;
 }
@@ -145,7 +151,11 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [progress]);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', progress.theme);
+    if (progress.theme === 'system') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', progress.theme);
+    }
   }, [progress.theme]);
 
   const completeLesson = (lessonId: string, xpReward: number) => {
@@ -164,8 +174,8 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     dispatch({ type: 'RECORD_ANSWER', questionId, isCorrect, source });
   };
 
-  const toggleJumpAnywhere = () => dispatch({ type: 'TOGGLE_JUMP_ANYWHERE' });
-  const toggleTheme = () => dispatch({ type: 'TOGGLE_THEME' });
+  const setTheme = (theme: ThemePreference) => dispatch({ type: 'SET_THEME', theme });
+  const cycleTheme = () => dispatch({ type: 'CYCLE_THEME' });
   const importProgress = (next: UserProgress) =>
     dispatch({ type: 'IMPORT_PROGRESS', progress: next });
   const resetProgress = () => dispatch({ type: 'RESET_PROGRESS' });
@@ -176,8 +186,8 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         progress,
         completeLesson,
         recordAnswer,
-        toggleJumpAnywhere,
-        toggleTheme,
+        setTheme,
+        cycleTheme,
         importProgress,
         resetProgress,
       }}

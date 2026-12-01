@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { DAILY_QUESTIONS } from '../data/dailyQuestions';
 import { useProgress } from '../state/ProgressContext';
 import { getLocalDateString, hashDateString } from '../state/gamification';
@@ -35,55 +35,45 @@ export const DailyView: React.FC = () => {
   };
 
   return (
-    <div className="jm-stack">
-      <div>
+    <main id="main" className="jc-page-narrow">
+      <div className="jc-chapter__header">
         <h1>Daily tradeoff</h1>
-        <p className="jm-secondary-text" style={{ marginTop: 'var(--jm-space-1)' }}>
-          One real-world SparkNote decision a day to sharpen your vibecoder instincts.
+        <p className="jc-chapter__deck">
+          One architectural decision a day to keep your system-design instincts sharp.
         </p>
       </div>
 
       {alreadyCompletedToday && !isPracticeMode && !answeredTodayInSession ? (
-        <div className="jm-panel jm-empty">
-          <CheckCircle2
-            size={28}
-            aria-hidden="true"
-            style={{ color: 'var(--jm-colour-success-text)', marginBottom: 'var(--jm-space-2)' }}
-          />
-          <p className="jm-empty__title">Today&apos;s tradeoff is complete</p>
-          <p className="jm-secondary-text">
-            You already banked today&apos;s daily XP. Want to keep practising?
-          </p>
-          <div style={{ marginTop: 'var(--jm-space-4)' }}>
+        <div className="jm-stack">
+          <div className="jm-banner jm-banner--success" role="status">
+            <p className="jm-banner__title">Today&apos;s tradeoff is complete</p>
+            <p style={{ margin: 0 }}>
+              Come back tomorrow for a new daily scenario, or draw another question from the
+              archive below.
+            </p>
+          </div>
+          <div>
             <button type="button" className="jm-button" onClick={pickRandomPractice}>
-              <RefreshCw size={16} aria-hidden="true" /> Practise another tradeoff
+              <RefreshCw size={16} aria-hidden="true" /> Practise another scenario
             </button>
           </div>
         </div>
       ) : (
-        <article className="jm-card">
-          <div className="jm-card__header">
-            <span className={`jm-tag ${isPracticeMode ? 'jm-tag--info' : 'jm-tag--success'} jm-num`}>
-              {isPracticeMode ? 'Practice mode (+0 XP)' : "Today's question (+20 XP)"}
-            </span>
-          </div>
-          <div className="jm-card__body">
-            <QuestionRunner
-              question={activeQuestion}
-              onAnswered={(ok) => {
-                if (!isPracticeMode) {
-                  setAnsweredTodayInSession(true);
-                  recordAnswer(activeQuestion.id, ok, 'daily');
-                } else {
-                  recordAnswer(activeQuestion.id, ok, 'daily-practice');
-                }
-              }}
-              actionLabel="Practise another tradeoff"
-              onContinue={pickRandomPractice}
-            />
-          </div>
-        </article>
+        <QuestionRunner
+          question={activeQuestion}
+          primarySubmit
+          onAnswered={(ok) => {
+            if (!isPracticeMode) {
+              setAnsweredTodayInSession(true);
+              recordAnswer(activeQuestion.id, ok, 'daily');
+            } else {
+              recordAnswer(activeQuestion.id, ok, 'daily-practice');
+            }
+          }}
+          actionLabel="Practise another scenario"
+          onContinue={pickRandomPractice}
+        />
       )}
-    </div>
+    </main>
   );
 };

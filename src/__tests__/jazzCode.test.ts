@@ -14,7 +14,7 @@ import {
 } from '../state/storage';
 
 describe('Curriculum & Diagram Integrity', () => {
-  it('has 7 units and 40 sequential lessons (Days 1..40)', () => {
+  it('has 7 parts and 40 sequential chapters (1..40)', () => {
     expect(ALL_UNITS).toHaveLength(7);
     expect(ALL_LESSONS).toHaveLength(40);
     ALL_LESSONS.forEach((lesson, index) => {
@@ -26,7 +26,7 @@ describe('Curriculum & Diagram Integrity', () => {
     });
   });
 
-  it('has valid diagram coordinates and edge references in every lesson', () => {
+  it('has valid diagram coordinates, edge references, and inspector details', () => {
     for (const lesson of ALL_LESSONS) {
       for (const card of lesson.cards) {
         if (card.type === 'diagram') {
@@ -36,6 +36,7 @@ describe('Curriculum & Diagram Integrity', () => {
             expect(node.col).toBeLessThanOrEqual(3);
             expect(node.row).toBeGreaterThanOrEqual(0);
             expect(node.row).toBeLessThanOrEqual(2);
+            expect(node.detail && node.detail.length > 10).toBe(true);
           }
           for (const edge of card.diagram.edges) {
             expect(nodeIds.has(edge.from)).toBe(true);
@@ -46,23 +47,29 @@ describe('Curriculum & Diagram Integrity', () => {
     }
   });
 
-  it('has globally unique question IDs across lessons and 28+ daily questions', () => {
+  it('has globally unique question IDs across chapters and 28+ daily scenarios, with zero em dashes', () => {
     expect(DAILY_QUESTIONS.length).toBeGreaterThanOrEqual(28);
     const seen = new Set<string>();
     for (const lesson of ALL_LESSONS) {
+      expect(lesson.title.includes('—')).toBe(false);
+      expect(lesson.subtitle.includes('—')).toBe(false);
       for (const q of lesson.checks) {
         expect(seen.has(q.id)).toBe(false);
+        expect(q.prompt.includes('—')).toBe(false);
+        expect(q.explanation.includes('—')).toBe(false);
         seen.add(q.id);
       }
     }
     for (const dq of DAILY_QUESTIONS) {
       expect(seen.has(dq.id)).toBe(false);
+      expect(dq.prompt.includes('—')).toBe(false);
+      expect(dq.explanation.includes('—')).toBe(false);
       seen.add(dq.id);
     }
   });
 });
 
-describe('Gamification Engine', () => {
+describe('Gamification & Streak Engine', () => {
   it('calculates ranks and XP progress accurately', () => {
     expect(getRankInfo(0).currentRank.title).toBe('Prompt Tinkerer');
     expect(getRankInfo(150).currentRank.title).toBe('Weekend Builder');
@@ -109,12 +116,18 @@ describe('Gamification Engine', () => {
 });
 
 describe('Storage & JSON Backup', () => {
-  it('round-trips exported progress JSON', () => {
+  it('defaults to OS system theme and open manual access', () => {
+    expect(DEFAULT_PROGRESS.theme).toBe('system');
+    expect(DEFAULT_PROGRESS.jumpAnywhereEnabled).toBe(true);
+  });
+
+  it('round-trips exported progress JSON including theme preference', () => {
     const sample = {
       ...DEFAULT_PROGRESS,
       xp: 275,
       streakCount: 4,
       completedLessonIds: ['u1-l1', 'u1-l2'],
+      theme: 'light' as const,
     };
     const raw = exportProgressJson(sample);
     const parsed = parseImportedProgress(raw);
@@ -122,6 +135,7 @@ describe('Storage & JSON Backup', () => {
     if (parsed.ok) {
       expect(parsed.progress.xp).toBe(275);
       expect(parsed.progress.completedLessonIds).toEqual(['u1-l1', 'u1-l2']);
+      expect(parsed.progress.theme).toBe('light');
     }
   });
 

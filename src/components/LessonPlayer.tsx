@@ -1,166 +1,200 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Award, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
+import { ALL_LESSONS, ALL_UNITS } from '../data/units';
 import { useProgress } from '../state/ProgressContext';
 import { LessonCardView } from './LessonCardView';
 import { QuestionRunner } from './QuestionRunner';
 
 interface LessonPlayerProps {
   lesson: Lesson;
+  prevLesson: Lesson | null;
   nextLesson: Lesson | null;
   onClose: () => void;
-  onOpenNext: (lesson: Lesson) => void;
+  onOpenLesson: (lesson: Lesson) => void;
 }
 
 export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   lesson,
+  prevLesson,
   nextLesson,
   onClose,
-  onOpenNext,
+  onOpenLesson,
 }) => {
   const { progress, completeLesson, recordAnswer } = useProgress();
-  const [stepIndex, setStepIndex] = useState(0);
-  const [completionResult, setCompletionResult] = useState<{
-    earnedXp: number;
-    streakBonusXp: number;
-    alreadyCompleted: boolean;
-  } | null>(null);
+  const [, setAnsweredIds] = useState<Record<string, boolean>>({});
+  const [markedCompleteInSession, setMarkedCompleteInSession] = useState(false);
 
-  const totalSteps = lesson.cards.length + lesson.checks.length;
-  const isFinished = stepIndex >= totalSteps;
+  const unit = ALL_UNITS.find((u) => u.id === lesson.unitId);
+  const isCompleted =
+    markedCompleteInSession || progress.completedLessonIds.includes(lesson.id);
 
   useEffect(() => {
-    setStepIndex(0);
-    setCompletionResult(null);
+    setAnsweredIds({});
+    setMarkedCompleteInSession(false);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [lesson.id]);
 
-  const handleNextCard = () => {
-    if (stepIndex < lesson.cards.length) {
-      setStepIndex(stepIndex + 1);
-    }
-  };
-
-  const handleQuestionAnswered = (questionId: string, isCorrect: boolean) => {
+  const handleAnswered = (questionId: string, isCorrect: boolean) => {
     recordAnswer(questionId, isCorrect, 'lesson');
-  };
-
-  const handleQuestionContinue = () => {
-    const next = stepIndex + 1;
-    if (next >= totalSteps) {
-      const result = completeLesson(lesson.id, lesson.xpReward);
-      setCompletionResult(result);
-    }
-    setStepIndex(next);
-  };
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight' && stepIndex < lesson.cards.length) {
-        handleNextCard();
+    setAnsweredIds((prev) => {
+      const next = { ...prev, [questionId]: true };
+      const allAnswered = lesson.checks.every((q) => next[q.id]);
+      if (allAnswered && !markedCompleteInSession) {
+        completeLesson(lesson.id, lesson.xpReward);
+        setMarkedCompleteInSession(true);
       }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  });
+      return next;
+    });
+  };
 
   return (
-    <main id="main" className="jc-lesson-main">
-      <div className="jc-player-bar">
-        <button
-          type="button"
-          className="jm-button jm-button--ghost"
-          aria-label="Exit lesson"
-          onClick={onClose}
-          style={{ padding: 'var(--jm-space-1) var(--jm-space-2)' }}
-        >
-          <X size={18} />
-        </button>
-        <div className="jm-progress-segments" aria-label="Lesson progress">
-          {Array.from({ length: totalSteps }).map((_, idx) => {
-            let cls = 'jm-progress-segments__item';
-            if (idx < stepIndex || isFinished) cls += ' jm-progress-segments__item--done';
-            else if (idx === stepIndex) cls += ' jm-progress-segments__item--active';
-            return <div key={idx} className={cls} />;
-          })}
-        </div>
-        <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
-          Day {lesson.dayNumber}
-        </span>
-      </div>
+    <main id="main" className="jc-chapter">
+      <nav className="jm-breadcrumbs" aria-label="Breadcrumb" style={{ marginBottom: 'var(--jm-space-4)' }}>
+        <ol>
+          <li>
+            <a
+              href="#contents"
+              onClick={(e) => {
+                e.preventDefault();
+                onClose();
+              }}
+            >
+              Contents
+            </a>
+          </li>
+          {unit && (
+            <li>
+              <a
+                href={`#contents`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onClose();
+                }}
+              >
+                Part {unit.number}: {unit.title}
+              </a>
+            </li>
+          )}
+          <li aria-current="page">Chapter {lesson.dayNumber}</li>
+        </ol>
+      </nav>
 
-      {!isFinished ? (
-        <article className="jm-card">
-          <div className="jm-card__body">
-            {stepIndex < lesson.cards.length ? (
-              <>
-                <LessonCardView card={lesson.cards[stepIndex]} />
-                <div className="jc-player-footer">
-                  <button
-                    type="button"
-                    className="jm-button jm-button--ghost"
-                    disabled={stepIndex === 0}
-                    onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                  >
-                    <ArrowLeft size={16} aria-hidden="true" /> Back
-                  </button>
-                  <button type="button" className="jm-button" onClick={handleNextCard}>
-                    {stepIndex === lesson.cards.length - 1 ? 'Start check' : 'Continue'}
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </button>
-                </div>
-              </>
-            ) : (
-              <QuestionRunner
-                question={lesson.checks[stepIndex - lesson.cards.length]}
-                onAnswered={(ok) =>
-                  handleQuestionAnswered(
-                    lesson.checks[stepIndex - lesson.cards.length].id,
-                    ok
-                  )
-                }
-                actionLabel={stepIndex === totalSteps - 1 ? 'Finish lesson' : 'Next check'}
-                onContinue={handleQuestionContinue}
-              />
+      <article>
+        <header className="jc-chapter__header">
+          <div className="jc-chapter__kicker">
+            <span>
+              Chapter {lesson.dayNumber} of {ALL_LESSONS.length}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{lesson.estimatedMinutes} min read</span>
+            {lesson.kind === 'incident' && (
+              <span className="jm-tag jm-tag--error">Incident</span>
+            )}
+            {lesson.kind === 'checkpoint' && (
+              <span className="jm-tag jm-tag--info">Checkpoint</span>
+            )}
+            {isCompleted && (
+              <span className="jm-tag jm-tag--success">
+                <Check size={12} aria-hidden="true" /> Read
+              </span>
             )}
           </div>
-        </article>
-      ) : (
-        <article className="jm-card">
-          <div className="jm-card__body jm-stack" style={{ textAlign: 'center', padding: 'var(--jm-space-6)' }}>
-            <div>
-              <Award size={36} aria-hidden="true" style={{ color: 'var(--jm-colour-accent)' }} />
-            </div>
-            <h1 style={{ margin: 0 }}>Day {lesson.dayNumber} complete</h1>
-            <p className="jm-secondary-text" style={{ margin: 0 }}>
-              {lesson.title}
+          <h1 style={{ margin: 0 }}>{lesson.title}</h1>
+          <p className="jc-chapter__deck">{lesson.subtitle}</p>
+        </header>
+
+        {lesson.cards.map((card, idx) => (
+          <LessonCardView key={`${lesson.id}-card-${idx}`} card={card} />
+        ))}
+
+        <section className="jc-check-section" aria-labelledby="jc-check-heading">
+          <div style={{ marginBottom: 'var(--jm-space-4)' }}>
+            <h2 id="jc-check-heading" style={{ margin: 0 }}>
+              {lesson.checks.length > 1
+                ? `Check your understanding (${lesson.checks.length} questions)`
+                : 'Check your understanding'}
+            </h2>
+            <p className="jm-secondary-text" style={{ margin: 'var(--jm-space-1) 0 0', fontSize: 'var(--jm-font-size-sm)' }}>
+              Answer {lesson.checks.length > 1 ? 'each question' : 'the question'} below to mark this chapter as read. Missed questions are saved to your Review queue.
             </p>
-            <div className="jm-cluster" style={{ justifyContent: 'center' }}>
-              <span className="jm-tag jm-tag--success jm-num">
-                {completionResult?.alreadyCompleted
-                  ? 'Practice replay (+0 XP)'
-                  : `+${(completionResult?.earnedXp ?? 0) + (completionResult?.streakBonusXp ?? 0)} XP`}
-              </span>
-              <span className="jm-tag jm-tag--info jm-num">
-                {progress.streakCount} day streak
-              </span>
-            </div>
-            <div className="jm-cluster" style={{ justifyContent: 'center' }}>
-              <button type="button" className="jm-button jm-button--secondary" onClick={onClose}>
-                Back to track
-              </button>
-              {nextLesson && (
-                <button
-                  type="button"
-                  className="jm-button"
-                  onClick={() => onOpenNext(nextLesson)}
-                >
-                  Next: Day {nextLesson.dayNumber} <ArrowRight size={16} aria-hidden="true" />
-                </button>
-              )}
-            </div>
           </div>
-        </article>
-      )}
+
+          {lesson.checks.map((question, qIdx) => (
+            <div key={question.id} className="jc-check-item">
+              {lesson.checks.length > 1 && (
+                <p
+                  className="jm-secondary-text jm-num"
+                  style={{
+                    fontSize: 'var(--jm-font-size-xs)',
+                    margin: '0 0 var(--jm-space-2)',
+                  }}
+                >
+                  Question {qIdx + 1} of {lesson.checks.length}
+                </p>
+              )}
+              <QuestionRunner
+                question={question}
+                hideTopicTag
+                onAnswered={(ok) => handleAnswered(question.id, ok)}
+              />
+            </div>
+          ))}
+
+          {isCompleted && (
+            <div
+              className="jm-banner jm-banner--success"
+              role="status"
+              style={{ marginTop: 'var(--jm-space-5)' }}
+            >
+              <p className="jm-banner__title">
+                Chapter {lesson.dayNumber} marked as read
+              </p>
+              <p style={{ margin: 0 }}>
+                {nextLesson
+                  ? `Up next: Chapter ${nextLesson.dayNumber}, ${nextLesson.title}.`
+                  : 'You have reached the final chapter of Jazz Code.'}
+              </p>
+            </div>
+          )}
+        </section>
+
+        <nav className="jc-chapter-pager" aria-label="Chapter navigation">
+          {prevLesson ? (
+            <button
+              type="button"
+              className="jm-button jm-button--secondary"
+              onClick={() => onOpenLesson(prevLesson)}
+            >
+              <ArrowLeft size={16} aria-hidden="true" /> Chapter{' '}
+              {prevLesson.dayNumber}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="jm-button jm-button--ghost"
+              onClick={onClose}
+            >
+              <ArrowLeft size={16} aria-hidden="true" /> Back to contents
+            </button>
+          )}
+
+          {nextLesson ? (
+            <button
+              type="button"
+              className="jm-button"
+              onClick={() => onOpenLesson(nextLesson)}
+            >
+              Read Chapter {nextLesson.dayNumber}: {nextLesson.title}{' '}
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          ) : (
+            <button type="button" className="jm-button" onClick={onClose}>
+              Return to contents
+            </button>
+          )}
+        </nav>
+      </article>
     </main>
   );
 };

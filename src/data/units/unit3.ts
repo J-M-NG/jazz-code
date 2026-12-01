@@ -5,7 +5,7 @@ export const unit3: Unit = {
   number: 3,
   title: 'Secrets, Auth & Security',
   description:
-    'You add AI summaries and user accounts to SparkNote — and learn how not to get hacked.',
+    'You add AI summaries and user accounts to SparkNote: and learn how not to get hacked.',
   accentColor: 'violet',
   lessons: [
     {
@@ -215,7 +215,7 @@ export const unit3: Unit = {
           type: 'story',
           badge: 'SparkNote Story',
           title: 'The sneaky URL change',
-          body: 'Alice logs into SparkNote (Authentication). She notices her note URL is /notes/42, so she changes it to /notes/43 — and sees Bob’s private note! Your app checked IF she was logged in, but forgot to check IF she owned note 43 (Authorization).',
+          body: 'Alice logs into SparkNote (Authentication). She notices her note URL is /notes/42, so she changes it to /notes/43: and sees Bob’s private note! Your app checked IF she was logged in, but forgot to check IF she owned note 43 (Authorization).',
           analogy: {
             label: 'Everyday Analogy',
             text: 'Authentication is the hotel front desk checking your ID to give you a keycard. Authorization is the door lock making sure your keycard only opens YOUR room, not Room 43.',
@@ -282,7 +282,7 @@ export const unit3: Unit = {
           type: 'story',
           badge: 'Production Incident',
           title: 'The midnight GitGuardian alert',
-          body: 'You accidentally committed .env to a public GitHub repo. Two minutes later, you get an email saying your OpenAI key was exposed. Deleting the file in a new commit is NOT enough — Git history still holds the old commit!',
+          body: 'You accidentally committed .env to a public GitHub repo. Two minutes later, you get an email saying your OpenAI key was exposed. Deleting the file in a new commit is NOT enough: Git history still holds the old commit!',
         },
         {
           type: 'diagram',

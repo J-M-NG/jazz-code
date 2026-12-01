@@ -2,25 +2,25 @@ import React from 'react';
 import type { DiagramNodeKind, DiagramSpec } from '../types/curriculum';
 
 const KIND_BADGE: Record<DiagramNodeKind, string> = {
-  browser: 'WEB',
+  browser: 'Web',
   server: 'API',
   database: 'DB',
   ai: 'AI',
-  cache: 'FAST',
-  cdn: 'EDGE',
-  queue: 'JOB',
-  user: 'YOU',
-  secret: 'KEY',
-  external: 'EXT',
+  cache: 'Cache',
+  cdn: 'Edge',
+  queue: 'Queue',
+  user: 'You',
+  secret: 'Key',
+  external: 'Ext',
 };
 
-const NODE_W = 132;
-const NODE_H = 48;
+const NODE_W = 148;
+const NODE_H = 54;
 
 function getNodeCenter(col: number, row: number): { x: number; y: number } {
   return {
-    x: 80 + col * 160,
-    y: 48 + row * 72,
+    x: 84 + col * 156,
+    y: 44 + row * 76,
   };
 }
 
@@ -45,8 +45,8 @@ function getEdgeEndpoints(
   );
 
   const scale2 = Math.min(
-    dx !== 0 ? (halfW + 4) / Math.abs(dx) : Infinity,
-    dy !== 0 ? (halfH + 4) / Math.abs(dy) : Infinity
+    dx !== 0 ? (halfW + 5) / Math.abs(dx) : Infinity,
+    dy !== 0 ? (halfH + 5) / Math.abs(dy) : Infinity
   );
 
   return {
@@ -65,18 +65,18 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
   const nodeMap = new Map(spec.nodes.map((n) => [n.id, n]));
 
   return (
-    <div className="jc-diagram-wrap">
-      <div className="jc-diagram-title">{spec.title}</div>
+    <figure className="jm-diagram" style={{ margin: 0 }}>
+      <figcaption className="jm-diagram__title">{spec.title}</figcaption>
       <svg
         viewBox="0 0 640 240"
         width="100%"
         role="img"
         aria-label={spec.title}
-        style={{ display: 'block', maxHeight: '260px' }}
+        style={{ display: 'block', height: 'auto' }}
       >
         <defs>
           <marker
-            id="jc-arrow"
+            id="jm-diagram-arrow"
             viewBox="0 0 10 10"
             refX="8"
             refY="5"
@@ -84,10 +84,10 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
             markerHeight="6"
             orient="auto-start-reverse"
           >
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--jc-text-muted)" />
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--jm-colour-text-secondary)" />
           </marker>
           <marker
-            id="jc-arrow-danger"
+            id="jm-diagram-arrow-danger"
             viewBox="0 0 10 10"
             refX="8"
             refY="5"
@@ -95,7 +95,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
             markerHeight="6"
             orient="auto-start-reverse"
           >
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--jc-danger)" />
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--jm-colour-error)" />
           </marker>
         </defs>
 
@@ -110,8 +110,12 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
 
           const mx = (sx + ex) / 2;
           const my = (sy + ey) / 2;
-          const stroke = edge.danger ? 'var(--jc-danger)' : 'var(--jc-text-muted)';
-          const markerEnd = edge.danger ? 'url(#jc-arrow-danger)' : 'url(#jc-arrow)';
+          const stroke = edge.danger
+            ? 'var(--jm-colour-error)'
+            : 'var(--jm-colour-text-secondary)';
+          const markerEnd = edge.danger
+            ? 'url(#jm-diagram-arrow-danger)'
+            : 'url(#jm-diagram-arrow)';
 
           return (
             <g key={`${edge.from}-${edge.to}-${idx}`}>
@@ -128,21 +132,29 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
               {edge.label && (
                 <g transform={`translate(${mx}, ${my})`}>
                   <rect
-                    x={-Math.max(24, edge.label.length * 3.6 + 8)}
-                    y={-10}
-                    width={Math.max(48, edge.label.length * 7.2 + 16)}
-                    height={20}
+                    x={-Math.max(28, edge.label.length * 4 + 10)}
+                    y={-11}
+                    width={Math.max(56, edge.label.length * 8 + 20)}
+                    height={22}
                     rx={6}
-                    fill="var(--jc-surface)"
-                    stroke={edge.danger ? 'var(--jc-danger)' : 'var(--jc-border-strong)'}
+                    fill="var(--jm-colour-surface)"
+                    stroke={
+                      edge.danger
+                        ? 'var(--jm-colour-error)'
+                        : 'var(--jm-colour-border-strong)'
+                    }
                     strokeWidth="1"
                   />
                   <text
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize="10"
+                    fontSize="11"
                     fontWeight="600"
-                    fill={edge.danger ? 'var(--jc-danger)' : 'var(--jc-text)'}
+                    fill={
+                      edge.danger
+                        ? 'var(--jm-colour-error-text)'
+                        : 'var(--jm-colour-text)'
+                    }
                   >
                     {edge.label}
                   </text>
@@ -154,23 +166,23 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
 
         {spec.nodes.map((node) => {
           const { x, y } = getNodeCenter(node.col, node.row);
-          let stroke = 'var(--jc-border-strong)';
-          let fill = 'var(--jc-surface-elevated)';
-          let badgeFill = 'var(--jc-surface)';
-          let badgeText = 'var(--jc-text-muted)';
+          let stroke = 'var(--jm-colour-border-strong)';
+          const fill = 'var(--jm-colour-surface)';
+          let badgeFill = 'var(--jm-colour-surface-sunken)';
+          let badgeText = 'var(--jm-colour-text-secondary)';
 
           if (node.highlight === 'good') {
-            stroke = 'var(--jc-primary)';
-            badgeFill = 'var(--jc-primary-soft)';
-            badgeText = 'var(--jc-primary)';
+            stroke = 'var(--jm-colour-success)';
+            badgeFill = 'var(--jm-colour-success-background)';
+            badgeText = 'var(--jm-colour-success-text)';
           } else if (node.highlight === 'danger') {
-            stroke = 'var(--jc-danger)';
-            badgeFill = 'var(--jc-danger-soft)';
-            badgeText = 'var(--jc-danger)';
+            stroke = 'var(--jm-colour-error)';
+            badgeFill = 'var(--jm-colour-error-background)';
+            badgeText = 'var(--jm-colour-error-text)';
           } else if (node.highlight === 'accent') {
-            stroke = 'var(--jc-accent)';
-            badgeFill = 'var(--jc-accent-soft)';
-            badgeText = 'var(--jc-accent)';
+            stroke = 'var(--jm-colour-accent)';
+            badgeFill = 'var(--jm-colour-accent-container)';
+            badgeText = 'var(--jm-colour-on-accent-container)';
           }
 
           return (
@@ -178,18 +190,18 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
               <rect
                 width={NODE_W}
                 height={NODE_H}
-                rx={10}
+                rx={8}
                 fill={fill}
                 stroke={stroke}
                 strokeWidth="1.75"
               />
-              <rect x={8} y={8} width={34} height={14} rx={4} fill={badgeFill} />
+              <rect x={8} y={7} width={40} height={15} rx={4} fill={badgeFill} />
               <text
-                x={25}
-                y={15}
+                x={28}
+                y={14.5}
                 textAnchor="middle"
                 dominantBaseline="central"
-                fontSize="8.5"
+                fontSize="9.5"
                 fontWeight="700"
                 fill={badgeText}
               >
@@ -197,23 +209,23 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
               </text>
               <text
                 x={NODE_W / 2}
-                y={node.sublabel ? 30 : 34}
+                y={node.sublabel ? 31 : 36}
                 textAnchor="middle"
                 dominantBaseline="central"
-                fontSize="11.5"
+                fontSize="12.5"
                 fontWeight="700"
-                fill="var(--jc-text)"
+                fill="var(--jm-colour-text)"
               >
                 {node.label}
               </text>
               {node.sublabel && (
                 <text
                   x={NODE_W / 2}
-                  y={41}
+                  y={44}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fontSize="9"
-                  fill="var(--jc-text-muted)"
+                  fontSize="10.5"
+                  fill="var(--jm-colour-text-secondary)"
                 >
                   {node.sublabel}
                 </text>
@@ -222,7 +234,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
           );
         })}
       </svg>
-      <div className="jc-diagram-caption">{spec.caption}</div>
-    </div>
+      <p className="jm-diagram__caption">{spec.caption}</p>
+    </figure>
   );
 };

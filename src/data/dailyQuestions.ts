@@ -52,7 +52,7 @@ export const DAILY_QUESTIONS: Question[] = [
     topicTag: 'HTTP',
     prompt: 'Match each HTTP status code to what you should check first:',
     pairs: [
-      { id: 'p1', left: '200 OK', right: 'Request succeeded — check if returned data is empty' },
+      { id: 'p1', left: '200 OK', right: 'Request succeeded: check if returned data is empty' },
       { id: 'p2', left: '404 Not Found', right: 'Check for a typo in the URL path or missing rewrite rule' },
       { id: 'p3', left: '500 Server Error', right: 'Open your backend server logs for the crash message' },
     ],
@@ -202,7 +202,7 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'Your `App.tsx` has grown to 1,600 lines and your AI keeps breaking old buttons whenever it adds a new one.',
     prompt: 'What should you ask your AI to do next?',
     choices: [
-      { id: 'a', text: 'Refactor App.tsx into smaller focused components without changing behavior' },
+      { id: 'a', text: 'Refactor App.tsx into smaller focused components without changing behaviour' },
       { id: 'b', text: 'Delete all CSS' },
       { id: 'c', text: 'Switch from TypeScript to plain HTML' },
       { id: 'd', text: 'Add more features into App.tsx anyway' },

@@ -22,10 +22,10 @@ export const unit4: Unit = {
           type: 'story',
           badge: 'SparkNote Story',
           title: 'Speaking the universal language',
-          body: 'When SparkNote asks OpenAI to summarize a note or Stripe to create a checkout link, they do not send messy paragraphs — they send JSON: tidy key-value pairs inside curly braces like { "title": "Meeting", "summary": "..." }.',
+          body: 'When SparkNote asks OpenAI to summarize a note or Stripe to create a checkout link, they do not send messy paragraphs: they send JSON: tidy key-value pairs inside curly braces like { "title": "Meeting", "summary": "..." }.',
           analogy: {
             label: 'Everyday Analogy',
-            text: 'JSON is a standardized shipping label. No matter which company receives the box, they know exactly where to read "To", "From", and "Weight".',
+            text: 'JSON is a standardised shipping label. No matter which company receives the box, they know exactly where to read "To", "From", and "Weight".',
           },
         },
         {
@@ -87,7 +87,7 @@ export const unit4: Unit = {
           type: 'story',
           badge: 'SparkNote Story',
           title: 'Upgrading a user to Pro',
-          body: 'A user clicks "Upgrade to SparkNote Pro" and pays on Stripe’s checkout page. How does your database know they paid? Instead of your app asking Stripe every 2 seconds ("Did they pay yet?"), Stripe sends a Webhook — an automatic POST request to your backend.',
+          body: 'A user clicks "Upgrade to SparkNote Pro" and pays on Stripe’s checkout page. How does your database know they paid? Instead of your app asking Stripe every 2 seconds ("Did they pay yet?"), Stripe sends a Webhook: an automatic POST request to your backend.',
           analogy: {
             label: 'Everyday Analogy',
             text: 'Polling is calling the pizza shop every 30 seconds to ask "Is it ready?". A webhook is giving them your number so they text you the moment it comes out of the oven.',

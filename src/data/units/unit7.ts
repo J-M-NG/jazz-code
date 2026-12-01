@@ -22,7 +22,7 @@ export const unit7: Unit = {
           type: 'story',
           badge: 'SparkNote Story',
           title: 'The 30-second PDF export timeout',
-          body: 'You add "Export All Notes as PDF" to SparkNote. For users with 500 notes, generating the PDF takes 35 seconds — so Vercel times out and shows an error! Instead of making the HTTP request wait, put the task in a Background Queue and email them the download link when ready.',
+          body: 'You add "Export All Notes as PDF" to SparkNote. For users with 500 notes, generating the PDF takes 35 seconds: so Vercel times out and shows an error! Instead of making the HTTP request wait, put the task in a Background Queue and email them the download link when ready.',
           analogy: {
             label: 'Everyday Analogy',
             text: 'At a dry cleaner, you drop off your coat and get a ticket (202 Accepted) instead of standing at the counter for 2 hours while they wash and press it.',
@@ -109,7 +109,7 @@ export const unit7: Unit = {
             {
               name: 'Horizontal Scaling (More Copies)',
               whenToUse: 'Heavy web traffic across stateless API servers (serverless does this automatically!).',
-              watchOut: 'Servers must be stateless — do not store user sessions or uploaded files in local server memory/disk.',
+              watchOut: 'Servers must be stateless: do not store user sessions or uploaded files in local server memory/disk.',
             },
           ],
         },
@@ -157,7 +157,7 @@ export const unit7: Unit = {
           body: 'If you run 3 copies of SparkNote’s backend, how does the user’s browser know which one to talk to? A Load Balancer sits in front of all 3 servers, checks which ones are healthy, and spreads incoming requests evenly.',
           analogy: {
             label: 'Everyday Analogy',
-            text: 'A load balancer is the host at a busy restaurant who sends the next party to whichever waiter’s section has an open table — and skips any section that is closed.',
+            text: 'A load balancer is the host at a busy restaurant who sends the next party to whichever waiter’s section has an open table: and skips any section that is closed.',
           },
         },
         {
@@ -273,7 +273,7 @@ export const unit7: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'Checking and recording the unique event ID makes your handler idempotent — safe even if called multiple times.',
+            'Checking and recording the unique event ID makes your handler idempotent: safe even if called multiple times.',
         },
       ],
     },

@@ -181,7 +181,7 @@ export const unit5: Unit = {
           explanation: 'Allow only your real frontend domains, not every site on earth if using cookies.',
           promptText:
             'Configure CORS on our backend to allow requests from http://localhost:5173 and https://sparknote.app.',
-          antiPattern: 'Trying to fix a CORS error by changing React fetch code — CORS headers must be sent by the backend.',
+          antiPattern: 'Trying to fix a CORS error by changing React fetch code: CORS headers must be sent by the backend.',
         },
       ],
       checks: [
@@ -309,10 +309,10 @@ export const unit5: Unit = {
         {
           type: 'ai-prompt',
           badge: 'What to Tell Your AI',
-          title: 'Refactor without changing behavior',
+          title: 'Refactor without changing behaviour',
           explanation: 'Tell your AI to keep features identical while splitting.',
           promptText:
-            'App.tsx is getting too large. Refactor it by extracting Sidebar, NoteEditor, and SettingsModal into separate files under src/components/ without changing any visual behavior.',
+            'App.tsx is getting too large. Refactor it by extracting Sidebar, NoteEditor, and SettingsModal into separate files under src/components/ without changing any visual behaviour.',
         },
       ],
       checks: [

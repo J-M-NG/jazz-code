@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, Sparkles } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import type { LessonCard } from '../types/curriculum';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
 
@@ -13,25 +13,25 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
   const handleCopyPrompt = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback if clipboard API is unavailable
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      // Ignore clipboard permission errors
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   if (card.type === 'story') {
     return (
-      <div className="jc-animate-in">
-        <span className="jc-card-badge story">{card.badge}</span>
-        <h2 className="jc-card-title">{card.title}</h2>
-        <p className="jc-card-body">{card.body}</p>
+      <div className="jm-stack">
+        <div>
+          <span className="jm-tag jm-tag--info">{card.badge}</span>
+        </div>
+        <h2 style={{ margin: 0 }}>{card.title}</h2>
+        <p style={{ margin: 0 }}>{card.body}</p>
         {card.analogy && (
-          <div className="jc-analogy-box">
-            <div className="jc-analogy-label">{card.analogy.label}</div>
-            <p className="jc-analogy-text">{card.analogy.text}</p>
+          <div className="jm-banner jm-banner--warning">
+            <p className="jm-banner__title">{card.analogy.label}</p>
+            <p style={{ margin: 0 }}>{card.analogy.text}</p>
           </div>
         )}
       </div>
@@ -40,12 +40,15 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
 
   if (card.type === 'diagram') {
     return (
-      <div className="jc-animate-in">
-        <span className="jc-card-badge diagram">{card.badge}</span>
-        <h2 className="jc-card-title">{card.title}</h2>
+      <div className="jm-stack">
+        <div>
+          <span className="jm-tag jm-tag--success">{card.badge}</span>
+        </div>
+        <h2 style={{ margin: 0 }}>{card.title}</h2>
         <ArchitectureDiagram spec={card.diagram} />
-        <div className="jc-takeaway-box">
-          <strong>Key takeaway:</strong> {card.takeaway}
+        <div className="jm-banner jm-banner--success">
+          <p className="jm-banner__title">Key takeaway</p>
+          <p style={{ margin: 0 }}>{card.takeaway}</p>
         </div>
       </div>
     );
@@ -53,19 +56,21 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
 
   if (card.type === 'tradeoff') {
     return (
-      <div className="jc-animate-in">
-        <span className="jc-card-badge tradeoff">{card.badge}</span>
-        <h2 className="jc-card-title">{card.title}</h2>
-        <div className="jc-tradeoff-grid">
+      <div className="jm-stack">
+        <div>
+          <span className="jm-tag jm-tag--warning">{card.badge}</span>
+        </div>
+        <h2 style={{ margin: 0 }}>{card.title}</h2>
+        <div className="jc-tradeoff-list">
           {card.options.map((opt) => (
-            <div key={opt.name} className="jc-tradeoff-item">
-              <div className="jc-tradeoff-name">{opt.name}</div>
-              <div className="jc-tradeoff-row">
+            <div key={opt.name} className="jc-tradeoff-row">
+              <div className="jc-tradeoff-row__title">{opt.name}</div>
+              <p style={{ margin: '0 0 var(--jm-space-1)', fontSize: 'var(--jm-font-size-sm)' }}>
                 <strong>Use when:</strong> {opt.whenToUse}
-              </div>
-              <div className="jc-tradeoff-row">
+              </p>
+              <p className="jm-secondary-text" style={{ margin: 0, fontSize: 'var(--jm-font-size-sm)' }}>
                 <strong>Watch out:</strong> {opt.watchOut}
-              </div>
+              </p>
             </div>
           ))}
         </div>
@@ -74,39 +79,40 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
   }
 
   return (
-    <div className="jc-animate-in">
-      <span className="jc-card-badge">
-        <Sparkles size={13} />
-        {card.badge}
-      </span>
-      <h2 className="jc-card-title">{card.title}</h2>
-      <p className="jc-card-body">{card.explanation}</p>
-      <div className="jc-prompt-box">
-        <div className="jc-prompt-header">
-          <span>Prompt Rule for Your AI</span>
+    <div className="jm-stack">
+      <div>
+        <span className="jm-tag jm-tag--info">{card.badge}</span>
+      </div>
+      <h2 style={{ margin: 0 }}>{card.title}</h2>
+      <p style={{ margin: 0 }}>{card.explanation}</p>
+      <div className="jc-prompt-block">
+        <div className="jc-prompt-block__header">
+          <span>Prompt rule for your AI</span>
           <button
             type="button"
-            className="jc-btn jc-btn-secondary jc-btn-sm"
+            className="jm-button jm-button--secondary"
             onClick={() => handleCopyPrompt(card.promptText)}
+            style={{ padding: 'var(--jm-space-1) var(--jm-space-2)', fontSize: 'var(--jm-font-size-xs)' }}
           >
             {copied ? (
               <>
-                <Check size={14} color="var(--jc-primary)" />
-                <span>Copied</span>
+                <Check size={14} aria-hidden="true" /> Copied
               </>
             ) : (
               <>
-                <Copy size={14} />
-                <span>Copy Prompt</span>
+                <Copy size={14} aria-hidden="true" /> Copy prompt
               </>
             )}
           </button>
         </div>
-        <div className="jc-prompt-code">{card.promptText}</div>
+        <pre className="jc-prompt-block__code">
+          <code>{card.promptText}</code>
+        </pre>
       </div>
       {card.antiPattern && (
-        <div className="jc-antipattern-box">
-          <strong>Avoid this:</strong> {card.antiPattern}
+        <div className="jm-banner jm-banner--error">
+          <p className="jm-banner__title">Avoid this</p>
+          <p style={{ margin: 0 }}>{card.antiPattern}</p>
         </div>
       )}
     </div>

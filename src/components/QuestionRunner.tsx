@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowDown, ArrowUp, RotateCcw } from 'lucide-react';
 import type {
   MatchingQuestion,
   MultipleChoiceQuestion,
@@ -39,10 +39,8 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
   const [submitted, setSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
 
-  // MCQ state
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
 
-  // Ordering state
   const initialOrder = useMemo(() => {
     if (question.kind !== 'order') return [];
     const shuffled = seededShuffle(question.correctOrder, question.id);
@@ -60,7 +58,6 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
 
   const [orderItems, setOrderItems] = useState(initialOrder);
 
-  // Matching state
   const shuffledRight = useMemo(() => {
     if (question.kind !== 'match') return [];
     return seededShuffle(
@@ -72,7 +69,6 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
   const [activeLeftId, setActiveLeftId] = useState<string | null>(null);
   const [matches, setMatches] = useState<Record<string, string>>({});
 
-  // Reset local state when question.id changes
   const [trackedId, setTrackedId] = useState(question.id);
   if (trackedId !== question.id) {
     setTrackedId(question.id);
@@ -119,7 +115,6 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
     if (submitted || !activeLeftId) return;
     setMatches((prev) => {
       const next = { ...prev };
-      // Clear any previous left item pointing to this rightId
       for (const [k, v] of Object.entries(next)) {
         if (v === rightId) delete next[k];
       }
@@ -150,103 +145,135 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
   };
 
   return (
-    <div className="jc-animate-in">
-      <span className="jc-question-topic">{question.topicTag}</span>
-      {question.context && <div className="jc-question-context">{question.context}</div>}
-      <div className="jc-question-prompt">{question.prompt}</div>
+    <div className="jm-stack">
+      <div>
+        <span className="jm-tag jm-tag--info">{question.topicTag}</span>
+      </div>
 
-      {question.kind === 'mcq' && (
-        <div className="jc-choices-list">
-          {question.choices.map((choice, idx) => {
-            const letter = String.fromCharCode(65 + idx);
-            const isSelected = selectedChoice === choice.id;
-            const isRight = choice.id === question.correctChoiceId;
-            let cls = 'jc-choice-btn';
-            if (submitted) {
-              if (isRight) cls += ' correct';
-              else if (isSelected && !isRight) cls += ' wrong';
-            } else if (isSelected) {
-              cls += ' selected';
-            }
-
-            return (
-              <button
-                key={choice.id}
-                type="button"
-                className={cls}
-                disabled={submitted}
-                onClick={() => setSelectedChoice(choice.id)}
-              >
-                <span className="jc-choice-letter">{letter}</span>
-                <span>{choice.text}</span>
-              </button>
-            );
-          })}
+      {question.context && (
+        <div className="jm-banner" role="note">
+          <p style={{ margin: 0 }}>{question.context}</p>
         </div>
       )}
 
+      {question.kind === 'mcq' && (
+        <fieldset className="jm-fieldset">
+          <legend className="jm-label jm-label--large" style={{ marginBottom: 'var(--jm-space-3)' }}>
+            {question.prompt}
+          </legend>
+          <div className="jm-choices">
+            {question.choices.map((choice) => {
+              const inputId = `${question.id}-${choice.id}`;
+              const isSelected = selectedChoice === choice.id;
+              const isRight = choice.id === question.correctChoiceId;
+              let statusLabel = '';
+              if (submitted) {
+                if (isRight) statusLabel = ' (Correct)';
+                else if (isSelected) statusLabel = ' (Selected)';
+              }
+
+              return (
+                <div key={choice.id} className="jm-choice">
+                  <input
+                    id={inputId}
+                    name={question.id}
+                    type="radio"
+                    className="jm-choice__input"
+                    checked={isSelected}
+                    disabled={submitted}
+                    onChange={() => setSelectedChoice(choice.id)}
+                  />
+                  <label htmlFor={inputId} className="jm-choice__label">
+                    {choice.text}
+                    {statusLabel && (
+                      <span
+                        className={`jm-tag ${isRight ? 'jm-tag--success' : 'jm-tag--error'}`}
+                        style={{ marginLeft: 'var(--jm-space-2)' }}
+                      >
+                        {isRight ? 'Correct' : 'Your pick'}
+                      </span>
+                    )}
+                  </label>
+                </div>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
       {question.kind === 'order' && (
-        <div className="jc-order-list">
-          {orderItems.map((item, idx) => {
-            const isRowCorrect = submitted && item.id === question.correctOrder[idx].id;
-            let cls = 'jc-order-item';
-            if (submitted) cls += isRowCorrect ? ' correct' : ' wrong';
-            return (
-              <div key={item.id} className={cls}>
-                <span className="jc-order-num">{idx + 1}</span>
-                <span className="jc-order-text">{item.text}</span>
-                {!submitted && (
-                  <div className="jc-order-controls">
-                    <button
-                      type="button"
-                      className="jc-icon-btn"
-                      aria-label="Move up"
-                      disabled={idx === 0}
-                      onClick={() => handleMoveOrder(idx, -1)}
-                    >
-                      <ArrowUp size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      className="jc-icon-btn"
-                      aria-label="Move down"
-                      disabled={idx === orderItems.length - 1}
-                      onClick={() => handleMoveOrder(idx, 1)}
-                    >
-                      <ArrowDown size={15} />
-                    </button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        <div className="jm-stack jm-stack--tight">
+          <p className="jm-label jm-label--large" style={{ margin: 0 }}>
+            {question.prompt}
+          </p>
+          <ol className="jc-order-list">
+            {orderItems.map((item, idx) => {
+              const isRowCorrect = submitted && item.id === question.correctOrder[idx].id;
+              let cls = 'jc-order-row';
+              if (submitted) cls += isRowCorrect ? ' jc-order-row--correct' : ' jc-order-row--wrong';
+
+              return (
+                <li key={item.id} className={cls}>
+                  <span className="jm-tag jm-num">{idx + 1}</span>
+                  <span style={{ flex: 1 }}>{item.text}</span>
+                  {!submitted && (
+                    <div className="jm-cluster">
+                      <button
+                        type="button"
+                        className="jm-button jm-button--secondary"
+                        aria-label={`Move step ${idx + 1} up`}
+                        disabled={idx === 0}
+                        onClick={() => handleMoveOrder(idx, -1)}
+                        style={{ padding: 'var(--jm-space-1) var(--jm-space-2)' }}
+                      >
+                        <ArrowUp size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="jm-button jm-button--secondary"
+                        aria-label={`Move step ${idx + 1} down`}
+                        disabled={idx === orderItems.length - 1}
+                        onClick={() => handleMoveOrder(idx, 1)}
+                        style={{ padding: 'var(--jm-space-1) var(--jm-space-2)' }}
+                      >
+                        <ArrowDown size={14} />
+                      </button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
           {submitted && !isCorrect && (
-            <div className="jc-card-elevated" style={{ marginTop: 8, fontSize: '0.84rem' }}>
+            <p className="jm-secondary-text" style={{ margin: 0, fontSize: 'var(--jm-font-size-sm)' }}>
               <strong>Correct order:</strong>{' '}
               {question.correctOrder.map((i, idx) => `${idx + 1}. ${i.text}`).join(' -> ')}
-            </div>
+            </p>
           )}
         </div>
       )}
 
       {question.kind === 'match' && (
-        <div>
-          <p style={{ fontSize: '0.82rem', color: 'var(--jc-text-muted)', marginBottom: 10 }}>
-            Tap a concept on the left, then tap its matching role on the right.
+        <div className="jm-stack jm-stack--tight">
+          <p className="jm-label jm-label--large" style={{ margin: 0 }}>
+            {question.prompt}
+          </p>
+          <p className="jm-hint" style={{ margin: 0 }}>
+            Select a concept on the left, then select its matching role on the right.
           </p>
           <div className="jc-match-grid">
-            <div className="jc-match-col">
-              <div className="jc-match-col-label">Concept</div>
+            <div className="jm-stack jm-stack--tight">
+              <strong style={{ fontSize: 'var(--jm-font-size-xs)' }}>Concept</strong>
               {question.pairs.map((pair, idx) => {
                 const isActive = activeLeftId === pair.id;
                 const pairedRight = matches[pair.id];
                 let cls = 'jc-match-btn';
                 if (submitted) {
-                  cls += pairedRight === pair.id ? ' correct' : ' wrong';
+                  cls += pairedRight === pair.id ? ' jc-match-btn--correct' : ' jc-match-btn--wrong';
                 } else if (isActive) {
-                  cls += ' active';
+                  cls += ' jc-match-btn--active';
                 } else if (pairedRight) {
-                  cls += ' paired';
+                  cls += ' jc-match-btn--paired';
                 }
                 return (
                   <button
@@ -257,13 +284,13 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                     onClick={() => handleClickLeft(pair.id)}
                   >
                     <span>{pair.left}</span>
-                    <span className="jc-match-tag">{idx + 1}</span>
+                    <span className="jm-tag jm-tag--info jm-num">{idx + 1}</span>
                   </button>
                 );
               })}
             </div>
-            <div className="jc-match-col">
-              <div className="jc-match-col-label">Match</div>
+            <div className="jm-stack jm-stack--tight">
+              <strong style={{ fontSize: 'var(--jm-font-size-xs)' }}>Match</strong>
               {shuffledRight.map((r) => {
                 const matchedLeftIndex = question.pairs.findIndex(
                   (p) => matches[p.id] === r.id
@@ -272,9 +299,9 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                   matchedLeftIndex >= 0 ? question.pairs[matchedLeftIndex] : null;
                 let cls = 'jc-match-btn';
                 if (submitted && matchedLeft) {
-                  cls += matchedLeft.id === r.id ? ' correct' : ' wrong';
+                  cls += matchedLeft.id === r.id ? ' jc-match-btn--correct' : ' jc-match-btn--wrong';
                 } else if (matchedLeft) {
-                  cls += ' paired';
+                  cls += ' jc-match-btn--paired';
                 }
                 return (
                   <button
@@ -286,7 +313,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                   >
                     <span>{r.text}</span>
                     {matchedLeft && (
-                      <span className="jc-match-tag">{matchedLeftIndex + 1}</span>
+                      <span className="jm-tag jm-tag--info jm-num">{matchedLeftIndex + 1}</span>
                     )}
                   </button>
                 );
@@ -294,53 +321,47 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
             </div>
           </div>
           {!submitted && Object.keys(matches).length > 0 && (
-            <button
-              type="button"
-              className="jc-btn jc-btn-ghost jc-btn-sm"
-              style={{ marginTop: 10 }}
-              onClick={() => {
-                setMatches({});
-                setActiveLeftId(null);
-              }}
-            >
-              <RotateCcw size={14} /> Reset Matches
-            </button>
+            <div>
+              <button
+                type="button"
+                className="jm-button jm-button--ghost"
+                onClick={() => {
+                  setMatches({});
+                  setActiveLeftId(null);
+                }}
+              >
+                <RotateCcw size={14} aria-hidden="true" /> Reset matches
+              </button>
+            </div>
           )}
         </div>
       )}
 
       {submitted && (
-        <div className={`jc-feedback-box ${isCorrect ? 'correct' : 'wrong'}`}>
-          <div className="jc-feedback-title">
-            {isCorrect ? (
-              <>
-                <CheckCircle2 size={18} color="var(--jc-primary)" />
-                <span>Spot on!</span>
-              </>
-            ) : (
-              <>
-                <XCircle size={18} color="var(--jc-danger)" />
-                <span>Not quite — here&apos;s why:</span>
-              </>
-            )}
-          </div>
-          <p className="jc-feedback-why">{question.explanation}</p>
+        <div
+          className={`jm-banner ${isCorrect ? 'jm-banner--success' : 'jm-banner--error'}`}
+          role="alert"
+        >
+          <p className="jm-banner__title">
+            {isCorrect ? 'Spot on!' : 'Not quite: here is why'}
+          </p>
+          <p style={{ margin: 0 }}>{question.explanation}</p>
         </div>
       )}
 
-      <div className="jc-question-actions">
+      <div>
         {!submitted ? (
           <button
             type="button"
-            className="jc-btn jc-btn-primary"
+            className="jm-button"
             disabled={!canCheck}
             onClick={handleSubmit}
           >
-            Check Answer
+            Check answer
           </button>
         ) : (
           onContinue && (
-            <button type="button" className="jc-btn jc-btn-primary" onClick={onContinue}>
+            <button type="button" className="jm-button" onClick={onContinue}>
               {actionLabel}
             </button>
           )

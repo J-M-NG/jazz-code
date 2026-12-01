@@ -80,7 +80,7 @@ export const unit2: Unit = {
       dayNumber: 8,
       kind: 'lesson',
       title: 'localStorage: The Free Starter Database',
-      subtitle: 'When browser storage is awesome — and when it breaks.',
+      subtitle: 'When browser storage is awesome: and when it breaks.',
       estimatedMinutes: 3,
       xpReward: 25,
       cards: [
@@ -149,7 +149,7 @@ export const unit2: Unit = {
           type: 'story',
           badge: 'SparkNote Story',
           title: 'Moving SparkNote to the cloud',
-          body: 'You want SparkNote users to log in from both their laptop and phone. Your AI asks: "Should we use SQLite, Postgres, or Supabase?" You do not need to memorize database internals — just pick the right fit.',
+          body: 'You want SparkNote users to log in from both their laptop and phone. Your AI asks: "Should we use SQLite, Postgres, or Supabase?" You do not need to memorise database internals: just pick the right fit.',
         },
         {
           type: 'tradeoff',
@@ -272,7 +272,7 @@ export const unit2: Unit = {
           type: 'story',
           badge: 'SparkNote Story',
           title: 'Adding tags without breaking old notes',
-          body: '50 people are already using SparkNote. You want to add a "pinned" boolean to every note. If your AI drops and recreates the table, everyone’s notes vanish! Instead, you run a Migration — a safe step that alters the existing table.',
+          body: '50 people are already using SparkNote. You want to add a "pinned" boolean to every note. If your AI drops and recreates the table, everyone’s notes vanish! Instead, you run a Migration: a safe step that alters the existing table.',
           analogy: {
             label: 'Everyday Analogy',
             text: 'A migration is renovating a house while people still live in it, rather than bulldozing it and rebuilding from scratch.',

@@ -1,5 +1,4 @@
 import React from 'react';
-import { Award, CheckCircle2, Flame, Target, Zap } from 'lucide-react';
 import { RANKS } from '../data/ranks';
 import { ALL_LESSONS, ALL_UNITS } from '../data/units';
 import { useProgress } from '../state/ProgressContext';
@@ -14,121 +13,110 @@ export const ProgressView: React.FC = () => {
       : 0;
 
   return (
-    <div className="jc-animate-in">
-      <div className="jc-section-header">
-        <h1 className="jc-section-title">Your Progress</h1>
-        <p className="jc-section-subtitle">
+    <div className="jm-stack">
+      <div>
+        <h1>Your progress</h1>
+        <p className="jm-secondary-text" style={{ marginTop: 'var(--jm-space-1)' }}>
           Every concept you master makes your prompts sharper and your apps sturdier.
         </p>
       </div>
 
-      <div className="jc-stats-grid">
-        <div className="jc-stat-card">
-          <div className="jc-stat-label">
-            <Zap size={14} style={{ verticalAlign: 'text-bottom' }} /> Total XP
-          </div>
-          <div className="jc-stat-value">{progress.xp}</div>
+      <dl className="jm-figures">
+        <div>
+          <dt>Total XP</dt>
+          <dd className="jm-num">{progress.xp}</dd>
         </div>
-        <div className="jc-stat-card">
-          <div className="jc-stat-label">
-            <Flame size={14} style={{ verticalAlign: 'text-bottom' }} /> Best Streak
-          </div>
-          <div className="jc-stat-value">{progress.longestStreak}d</div>
+        <div>
+          <dt>Best streak</dt>
+          <dd className="jm-num">{progress.longestStreak}d</dd>
         </div>
-        <div className="jc-stat-card">
-          <div className="jc-stat-label">
-            <CheckCircle2 size={14} style={{ verticalAlign: 'text-bottom' }} /> Lessons
-          </div>
-          <div className="jc-stat-value">
+        <div>
+          <dt>Lessons done</dt>
+          <dd className="jm-num">
             {progress.completedLessonIds.length}/{ALL_LESSONS.length}
-          </div>
+          </dd>
         </div>
-        <div className="jc-stat-card">
-          <div className="jc-stat-label">
-            <Target size={14} style={{ verticalAlign: 'text-bottom' }} /> Accuracy
-          </div>
-          <div className="jc-stat-value">{accuracy}%</div>
+        <div>
+          <dt>Accuracy</dt>
+          <dd className="jm-num">{accuracy}%</dd>
         </div>
-      </div>
+      </dl>
 
-      <div className="jc-card" style={{ marginBottom: 18 }}>
-        <h2 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 14 }}>Unit Mastery</h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {ALL_UNITS.map((unit) => {
-            const done = unit.lessons.filter((l) =>
-              progress.completedLessonIds.includes(l.id)
-            ).length;
-            const pct = Math.round((done / unit.lessons.length) * 100);
-            return (
-              <div key={unit.id}>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    fontSize: '0.84rem',
-                    marginBottom: 4,
-                  }}
+      <section className="jm-panel">
+        <div className="jm-panel__header">
+          <h2 className="jm-panel__title">Unit mastery</h2>
+        </div>
+        <div className="jm-panel__body">
+          <ul className="jm-bars">
+            {ALL_UNITS.map((unit) => {
+              const done = unit.lessons.filter((l) =>
+                progress.completedLessonIds.includes(l.id)
+              ).length;
+              const pct = Math.round((done / unit.lessons.length) * 100);
+              return (
+                <li
+                  key={unit.id}
+                  style={{ '--jm-bar': `${pct}%` } as React.CSSProperties}
                 >
-                  <span style={{ fontWeight: 600 }}>
+                  <span>
                     Unit {unit.number}: {unit.title}
                   </span>
-                  <span style={{ color: 'var(--jc-text-muted)' }}>
+                  <span className="jm-bars__track">
+                    <span className="jm-bars__fill" />
+                  </span>
+                  <span className="jm-bars__value jm-num">
                     {done}/{unit.lessons.length}
                   </span>
-                </div>
-                <div className="jc-progress-track">
-                  <div className="jc-progress-fill" style={{ width: `${pct}%` }} />
-                </div>
-              </div>
-            );
-          })}
+                </li>
+              );
+            })}
+          </ul>
         </div>
-      </div>
+      </section>
 
-      <div className="jc-card">
-        <h2 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 14 }}>
-          Vibecoder Rank Ladder
-        </h2>
-        <div className="jc-rank-ladder">
-          {RANKS.map((rank) => {
-            const achieved = progress.xp >= rank.minXp;
-            const isCurrent = rank.level === currentRank.level;
-            return (
-              <div
-                key={rank.level}
-                className={`jc-rank-row ${achieved ? 'achieved' : ''}`}
-              >
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-                    Lv {rank.level} · {rank.title}{' '}
+      <section className="jm-panel">
+        <div className="jm-panel__header">
+          <h2 className="jm-panel__title">Vibecoder rank ladder</h2>
+        </div>
+        <div className="jm-panel__body">
+          <dl className="jm-summary-list jm-summary-list--no-actions">
+            {RANKS.map((rank) => {
+              const achieved = progress.xp >= rank.minXp;
+              const isCurrent = rank.level === currentRank.level;
+              return (
+                <div key={rank.level} className="jm-summary-list__row">
+                  <dt>
+                    Level {rank.level}: {rank.title}
                     {isCurrent && (
-                      <span className="jc-tag jc-tag-lesson" style={{ marginLeft: 6 }}>
+                      <span
+                        className="jm-tag jm-tag--success"
+                        style={{ marginLeft: 'var(--jm-space-2)' }}
+                      >
                         Current
                       </span>
                     )}
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--jc-text-muted)' }}>
-                    {rank.description}
-                  </div>
+                  </dt>
+                  <dd>
+                    <div>{rank.description}</div>
+                    <div
+                      className="jm-num"
+                      style={{
+                        fontSize: 'var(--jm-font-size-xs)',
+                        color: achieved
+                          ? 'var(--jm-colour-success-text)'
+                          : 'var(--jm-colour-text-secondary)',
+                        marginTop: 'var(--jm-space-1)',
+                      }}
+                    >
+                      {rank.minXp} XP {achieved ? '(Unlocked)' : ''}
+                    </div>
+                  </dd>
                 </div>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    fontSize: '0.8rem',
-                    fontWeight: 700,
-                    color: achieved ? 'var(--jc-primary)' : 'var(--jc-text-muted)',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  <Award size={14} /> {rank.minXp} XP
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </dl>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

@@ -14,7 +14,7 @@ export const unit1: Unit = {
       dayNumber: 1,
       kind: 'lesson',
       title: 'The 3-Box Mental Model',
-      subtitle: 'Frontend, Backend, and Database — and when you can skip two of them.',
+      subtitle: 'Frontend, Backend, and Database: and when you can skip two of them.',
       estimatedMinutes: 3,
       xpReward: 25,
       cards: [
@@ -157,7 +157,7 @@ export const unit1: Unit = {
           type: 'story',
           badge: 'SparkNote Story',
           title: 'From ugly numbers to a real name',
-          body: 'Every computer on the internet has a numeric street address called an IP address, like 76.76.21.21. Nobody wants to memorize numbers, so you buy sparknote.app and connect it using DNS (Domain Name System).',
+          body: 'Every computer on the internet has a numeric street address called an IP address, like 76.76.21.21. Nobody wants to memorise numbers, so you buy sparknote.app and connect it using DNS (Domain Name System).',
           analogy: {
             label: 'Everyday Analogy',
             text: 'DNS is your phone Contacts app. You tap "Mom" (sparknote.app), and your phone dials her actual number (76.76.21.21).',

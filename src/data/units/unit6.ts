@@ -14,7 +14,7 @@ export const unit6: Unit = {
       dayNumber: 31,
       kind: 'lesson',
       title: 'Latency: Where Does the Time Go?',
-      subtitle: 'Network round-trips, slow DB queries, and big images — measure before guessing.',
+      subtitle: 'Network round-trips, slow DB queries, and big images: measure before guessing.',
       estimatedMinutes: 3,
       xpReward: 25,
       cards: [
@@ -43,9 +43,9 @@ export const unit6: Unit = {
               { from: 'fe', to: 'api', label: 'Wait' },
               { from: 'api', to: 'db', label: '3.5s bottleneck', danger: true },
             ],
-            caption: 'Always measure which step is slowest in the Network tab before optimizing.',
+            caption: 'Always measure which step is slowest in the Network tab before optimising.',
           },
-          takeaway: 'Use the Browser Network tab to see which request is huge or slow before asking your AI to optimize.',
+          takeaway: 'Use the Browser Network tab to see which request is huge or slow before asking your AI to optimise.',
         },
         {
           type: 'ai-prompt',
@@ -116,7 +116,7 @@ export const unit6: Unit = {
         {
           type: 'ai-prompt',
           badge: 'What to Tell Your AI',
-          title: 'Optimize static assets for CDN',
+          title: 'Optimise static assets for CDN',
           explanation: 'Keep bundle sizes small and images compressed.',
           promptText:
             'Audit our public/ images and Vite build bundle. Convert large PNGs to WebP and lazy-load heavy components that are not needed on the initial screen.',
@@ -154,7 +154,7 @@ export const unit6: Unit = {
           type: 'story',
           badge: 'SparkNote Story',
           title: 'Stop paying to summarize the same note twice',
-          body: 'Every time a user opens a shared SparkNote link, your app calls the AI to generate a summary — costing money and 4 seconds! Instead, save the summary in the database (or a fast cache like Redis) with a TTL (Time To Live) or only regenerate when the note text actually changes.',
+          body: 'Every time a user opens a shared SparkNote link, your app calls the AI to generate a summary: costing money and 4 seconds! Instead, save the summary in the database (or a fast cache like Redis) with a TTL (Time To Live) or only regenerate when the note text actually changes.',
           analogy: {
             label: 'Everyday Analogy',
             text: 'Caching is writing down the answer to a hard math problem on a sticky note so you can read it in 1 second next time instead of recalculating it.',
@@ -218,7 +218,7 @@ export const unit6: Unit = {
           type: 'story',
           badge: 'SparkNote Story',
           title: 'Power users with 10,000 notes',
-          body: 'Your biggest fan has written 10,000 notes in SparkNote. When they open the app, `SELECT * FROM notes` tries to download all 10,000 notes at once — freezing their browser! Meanwhile, Postgres has to scan every single row to find theirs.',
+          body: 'Your biggest fan has written 10,000 notes in SparkNote. When they open the app, `SELECT * FROM notes` tries to download all 10,000 notes at once: freezing their browser! Meanwhile, Postgres has to scan every single row to find theirs.',
           analogy: {
             label: 'Everyday Analogy',
             text: 'Pagination is reading a book 20 pages at a time instead of photocopying the whole library. A Database Index is the index at the back of a textbook so you jump straight to page 214 without reading every page.',
@@ -309,7 +309,7 @@ export const unit6: Unit = {
           title: 'Fix the 6-second dashboard',
           explanation: 'Combine all three speed wins in one clear prompt.',
           promptText:
-            'Optimize the SparkNote dashboard: 1) Add an index on notes(user_id, updated_at DESC) and paginate to 20 notes. 2) Cache the AI Daily Digest in the database for 1 hour instead of calling the LLM on every page load.',
+            'Optimise the SparkNote dashboard: 1) Add an index on notes(user_id, updated_at DESC) and paginate to 20 notes. 2) Cache the AI Daily Digest in the database for 1 hour instead of calling the LLM on every page load.',
         },
       ],
       checks: [
@@ -321,7 +321,7 @@ export const unit6: Unit = {
           prompt: 'Which two fixes directly address why it gets slower as a user adds more notes?',
           choices: [
             { id: 'a', text: 'Adding pagination (limit 20) and a database index on user_id' },
-            { id: 'b', text: 'Changing the brand logo color and adding a footer' },
+            { id: 'b', text: 'Changing the brand logo colour and adding a footer' },
             { id: 'c', text: 'Switching from HTTPS to HTTP' },
             { id: 'd', text: 'Moving secrets into VITE_ variables' },
           ],

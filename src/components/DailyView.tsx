@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, RefreshCw, Sparkles } from 'lucide-react';
+import { CheckCircle2, RefreshCw } from 'lucide-react';
 import { DAILY_QUESTIONS } from '../data/dailyQuestions';
 import { useProgress } from '../state/ProgressContext';
 import { getLocalDateString, hashDateString } from '../state/gamification';
@@ -35,75 +35,54 @@ export const DailyView: React.FC = () => {
   };
 
   return (
-    <div className="jc-animate-in">
-      <div className="jc-section-header">
-        <h1 className="jc-section-title">Daily Tradeoff</h1>
-        <p className="jc-section-subtitle">
+    <div className="jm-stack">
+      <div>
+        <h1>Daily tradeoff</h1>
+        <p className="jm-secondary-text" style={{ marginTop: 'var(--jm-space-1)' }}>
           One real-world SparkNote decision a day to sharpen your vibecoder instincts.
         </p>
       </div>
 
       {alreadyCompletedToday && !isPracticeMode && !answeredTodayInSession ? (
-        <div className="jc-card" style={{ textAlign: 'center', padding: '28px 20px' }}>
-          <div
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 14,
-              margin: '0 auto 12px',
-              background: 'var(--jc-primary-soft)',
-              color: 'var(--jc-primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <CheckCircle2 size={26} />
-          </div>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 6 }}>
-            Today&apos;s Tradeoff Complete
-          </h2>
-          <p style={{ fontSize: '0.9rem', color: 'var(--jc-text-muted)', marginBottom: 18 }}>
-            You already banked today&apos;s daily XP. Want to keep warming up?
+        <div className="jm-panel jm-empty">
+          <CheckCircle2
+            size={28}
+            aria-hidden="true"
+            style={{ color: 'var(--jm-colour-success-text)', marginBottom: 'var(--jm-space-2)' }}
+          />
+          <p className="jm-empty__title">Today&apos;s tradeoff is complete</p>
+          <p className="jm-secondary-text">
+            You already banked today&apos;s daily XP. Want to keep practising?
           </p>
-          <button
-            type="button"
-            className="jc-btn jc-btn-primary"
-            onClick={pickRandomPractice}
-          >
-            <RefreshCw size={16} /> Practice Another Tradeoff
-          </button>
+          <div style={{ marginTop: 'var(--jm-space-4)' }}>
+            <button type="button" className="jm-button" onClick={pickRandomPractice}>
+              <RefreshCw size={16} aria-hidden="true" /> Practise another tradeoff
+            </button>
+          </div>
         </div>
       ) : (
-        <div className="jc-card">
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: 12,
-            }}
-          >
-            <span className="jc-pill jc-pill-xp">
-              <Sparkles size={14} />
-              {isPracticeMode ? 'Practice Mode (+0 XP)' : "Today's Question (+20 XP)"}
+        <article className="jm-card">
+          <div className="jm-card__header">
+            <span className={`jm-tag ${isPracticeMode ? 'jm-tag--info' : 'jm-tag--success'} jm-num`}>
+              {isPracticeMode ? 'Practice mode (+0 XP)' : "Today's question (+20 XP)"}
             </span>
           </div>
-
-          <QuestionRunner
-            question={activeQuestion}
-            onAnswered={(ok) => {
-              if (!isPracticeMode) {
-                setAnsweredTodayInSession(true);
-                recordAnswer(activeQuestion.id, ok, 'daily');
-              } else {
-                recordAnswer(activeQuestion.id, ok, 'daily-practice');
-              }
-            }}
-            actionLabel="Practice Another Tradeoff"
-            onContinue={pickRandomPractice}
-          />
-        </div>
+          <div className="jm-card__body">
+            <QuestionRunner
+              question={activeQuestion}
+              onAnswered={(ok) => {
+                if (!isPracticeMode) {
+                  setAnsweredTodayInSession(true);
+                  recordAnswer(activeQuestion.id, ok, 'daily');
+                } else {
+                  recordAnswer(activeQuestion.id, ok, 'daily-practice');
+                }
+              }}
+              actionLabel="Practise another tradeoff"
+              onContinue={pickRandomPractice}
+            />
+          </div>
+        </article>
       )}
     </div>
   );

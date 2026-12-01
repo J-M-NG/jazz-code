@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Award, Flame, X, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, X } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
 import { useProgress } from '../state/ProgressContext';
 import { LessonCardView } from './LessonCardView';
@@ -36,8 +36,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
   const handleNextCard = () => {
     if (stepIndex < lesson.cards.length) {
-      const next = stepIndex + 1;
-      setStepIndex(next);
+      setStepIndex(stepIndex + 1);
     }
   };
 
@@ -65,122 +64,102 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   });
 
   return (
-    <main className="jc-lesson-main">
-      <div className="jc-player-topbar">
+    <main id="main" className="jc-lesson-main">
+      <div className="jc-player-bar">
         <button
           type="button"
-          className="jc-icon-btn"
+          className="jm-button jm-button--ghost"
           aria-label="Exit lesson"
           onClick={onClose}
+          style={{ padding: 'var(--jm-space-1) var(--jm-space-2)' }}
         >
           <X size={18} />
         </button>
-        <div className="jc-segments" aria-label="Lesson progress">
+        <div className="jm-progress-segments" aria-label="Lesson progress">
           {Array.from({ length: totalSteps }).map((_, idx) => {
-            let cls = 'jc-segment';
-            if (idx < stepIndex || isFinished) cls += ' done';
-            else if (idx === stepIndex) cls += ' active';
+            let cls = 'jm-progress-segments__item';
+            if (idx < stepIndex || isFinished) cls += ' jm-progress-segments__item--done';
+            else if (idx === stepIndex) cls += ' jm-progress-segments__item--active';
             return <div key={idx} className={cls} />;
           })}
         </div>
-        <span style={{ fontSize: '0.78rem', color: 'var(--jc-text-muted)', fontWeight: 600 }}>
+        <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
           Day {lesson.dayNumber}
         </span>
       </div>
 
       {!isFinished ? (
-        <div className="jc-card">
-          {stepIndex < lesson.cards.length ? (
-            <>
-              <LessonCardView card={lesson.cards[stepIndex]} />
-              <div className="jc-player-footer">
-                <button
-                  type="button"
-                  className="jc-btn jc-btn-ghost"
-                  disabled={stepIndex === 0}
-                  onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                >
-                  <ArrowLeft size={16} /> Back
-                </button>
-                <button
-                  type="button"
-                  className="jc-btn jc-btn-primary"
-                  onClick={handleNextCard}
-                >
-                  {stepIndex === lesson.cards.length - 1 ? 'Start Check' : 'Continue'}
-                  <ArrowRight size={16} />
-                </button>
-              </div>
-            </>
-          ) : (
-            <QuestionRunner
-              question={lesson.checks[stepIndex - lesson.cards.length]}
-              onAnswered={(ok) =>
-                handleQuestionAnswered(
-                  lesson.checks[stepIndex - lesson.cards.length].id,
-                  ok
-                )
-              }
-              actionLabel={stepIndex === totalSteps - 1 ? 'Finish Lesson' : 'Next Check'}
-              onContinue={handleQuestionContinue}
-            />
-          )}
-        </div>
-      ) : (
-        <div className="jc-card jc-animate-in" style={{ textAlign: 'center', padding: '32px 24px' }}>
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 16,
-              margin: '0 auto 14px',
-              background: 'var(--jc-primary-soft)',
-              color: 'var(--jc-primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Award size={30} />
-          </div>
-          <h2 className="jc-card-title">Day {lesson.dayNumber} Complete!</h2>
-          <p style={{ color: 'var(--jc-text-muted)', marginBottom: 20 }}>{lesson.title}</p>
-
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: 12,
-              flexWrap: 'wrap',
-              marginBottom: 24,
-            }}
-          >
-            <span className="jc-pill jc-pill-xp">
-              <Zap size={15} />
-              {completionResult?.alreadyCompleted
-                ? 'Practice Replay (+0 XP)'
-                : `+${(completionResult?.earnedXp ?? 0) + (completionResult?.streakBonusXp ?? 0)} XP`}
-            </span>
-            <span className="jc-pill jc-pill-streak">
-              <Flame size={15} /> {progress.streakCount} day streak
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" className="jc-btn jc-btn-secondary" onClick={onClose}>
-              Back to Track
-            </button>
-            {nextLesson && (
-              <button
-                type="button"
-                className="jc-btn jc-btn-primary"
-                onClick={() => onOpenNext(nextLesson)}
-              >
-                Next: Day {nextLesson.dayNumber} <ArrowRight size={16} />
-              </button>
+        <article className="jm-card">
+          <div className="jm-card__body">
+            {stepIndex < lesson.cards.length ? (
+              <>
+                <LessonCardView card={lesson.cards[stepIndex]} />
+                <div className="jc-player-footer">
+                  <button
+                    type="button"
+                    className="jm-button jm-button--ghost"
+                    disabled={stepIndex === 0}
+                    onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                  >
+                    <ArrowLeft size={16} aria-hidden="true" /> Back
+                  </button>
+                  <button type="button" className="jm-button" onClick={handleNextCard}>
+                    {stepIndex === lesson.cards.length - 1 ? 'Start check' : 'Continue'}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                </div>
+              </>
+            ) : (
+              <QuestionRunner
+                question={lesson.checks[stepIndex - lesson.cards.length]}
+                onAnswered={(ok) =>
+                  handleQuestionAnswered(
+                    lesson.checks[stepIndex - lesson.cards.length].id,
+                    ok
+                  )
+                }
+                actionLabel={stepIndex === totalSteps - 1 ? 'Finish lesson' : 'Next check'}
+                onContinue={handleQuestionContinue}
+              />
             )}
           </div>
-        </div>
+        </article>
+      ) : (
+        <article className="jm-card">
+          <div className="jm-card__body jm-stack" style={{ textAlign: 'center', padding: 'var(--jm-space-6)' }}>
+            <div>
+              <Award size={36} aria-hidden="true" style={{ color: 'var(--jm-colour-accent)' }} />
+            </div>
+            <h1 style={{ margin: 0 }}>Day {lesson.dayNumber} complete</h1>
+            <p className="jm-secondary-text" style={{ margin: 0 }}>
+              {lesson.title}
+            </p>
+            <div className="jm-cluster" style={{ justifyContent: 'center' }}>
+              <span className="jm-tag jm-tag--success jm-num">
+                {completionResult?.alreadyCompleted
+                  ? 'Practice replay (+0 XP)'
+                  : `+${(completionResult?.earnedXp ?? 0) + (completionResult?.streakBonusXp ?? 0)} XP`}
+              </span>
+              <span className="jm-tag jm-tag--info jm-num">
+                {progress.streakCount} day streak
+              </span>
+            </div>
+            <div className="jm-cluster" style={{ justifyContent: 'center' }}>
+              <button type="button" className="jm-button jm-button--secondary" onClick={onClose}>
+                Back to track
+              </button>
+              {nextLesson && (
+                <button
+                  type="button"
+                  className="jm-button"
+                  onClick={() => onOpenNext(nextLesson)}
+                >
+                  Next: Day {nextLesson.dayNumber} <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        </article>
       )}
     </main>
   );

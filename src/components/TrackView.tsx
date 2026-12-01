@@ -59,32 +59,27 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson }) => {
   };
 
   return (
-    <main id="main" className="jm-container jm-with-toc" style={{ paddingBottom: 'var(--jm-space-8)' }}>
+    <main id="main" className="jm-container jm-with-toc" style={{ paddingBottom: 'var(--jm-space-9)' }}>
       <div className="jm-with-toc__intro">
         <h1>System design for vibecoders</h1>
         <p className="jc-manual-lead">
-          Forty short chapters on how web apps work, where AI coding tools cut corners, and
-          what to tell your AI before you ship. Read in order, or jump straight to whatever
-          broke today.
+          Forty short chapters on how web apps work, where AI tools cut corners, and what to
+          tell your AI before you ship.
         </p>
 
         <div className="jc-continue-strip">
           <div>
-            <div style={{ fontWeight: 'var(--jm-font-weight-semibold)' }}>
-              {readCount === 0 ? 'Start at Chapter 1: ' : `Next unread, Chapter ${nextUnreadLesson.dayNumber}: `}
+            <div style={{ fontWeight: 'var(--jm-font-weight-semibold)', fontSize: 'var(--jm-font-size-lg)' }}>
+              {readCount === 0 ? 'Start with Chapter 1: ' : `Up next, Chapter ${nextUnreadLesson.dayNumber}: `}
               {nextUnreadLesson.title}
             </div>
             <div
               className="jm-secondary-text jm-num"
-              style={{ fontSize: 'var(--jm-font-size-sm)', marginTop: '2px' }}
+              style={{ fontSize: 'var(--jm-font-size-md)', marginTop: 'var(--jm-space-1)' }}
             >
               {readCount} of {ALL_LESSONS.length} chapters read
-              {progress.streakCount > 0
-                ? ` · ${progress.streakCount}-day streak`
-                : ''}
-              {missedCount > 0
-                ? ` · ${missedCount} in review queue`
-                : ''}
+              {progress.streakCount > 0 ? ` · ${progress.streakCount}-day streak` : ''}
+              {missedCount > 0 ? ` · ${missedCount} to review` : ''}
             </div>
           </div>
           <button
@@ -144,11 +139,10 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson }) => {
                 <h2 style={{ margin: 0 }}>
                   Part {unit.number}: {unit.title}
                 </h2>
-                <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-sm)' }}>
-                  {completedInUnit} of {unit.lessons.length} read
+                <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-md)' }}>
+                  {completedInUnit} of {unit.lessons.length}
                 </span>
               </div>
-              <p className="jc-part-desc">{unit.description}</p>
 
               <ol className="jc-chapter-index">
                 {unit.lessons.map((lesson) => {
@@ -163,11 +157,7 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson }) => {
                         onClick={() => onStartLesson(lesson)}
                       >
                         <span className="jc-chapter-num">{lesson.dayNumber}.</span>
-
-                        <span>
-                          <span className="jc-chapter-title">{lesson.title}</span>
-                          <span className="jc-chapter-sub">{lesson.subtitle}</span>
-                        </span>
+                        <span className="jc-chapter-title">{lesson.title}</span>
 
                         <span className="jc-chapter-meta">
                           {lesson.kind === 'incident' && (

@@ -15,8 +15,8 @@ const KIND_ROLE: Record<DiagramNodeKind, string> = {
   external: 'Third-party service outside your app communicating over the network.',
 };
 
-const NODE_W = 148;
-const NODE_H = 52;
+const NODE_W = 152;
+const NODE_H = 58;
 
 function getNodeCenter(col: number, row: number): { x: number; y: number } {
   return {
@@ -375,10 +375,10 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
                 />
                 <text
                   x={NODE_W / 2}
-                  y={node.sublabel ? 20 : 26}
+                  y={node.sublabel ? 22 : 29}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fontSize="12.5"
+                  fontSize="13.5"
                   fontWeight="700"
                   fill="var(--jm-colour-text)"
                 >
@@ -387,10 +387,10 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
                 {node.sublabel && (
                   <text
                     x={NODE_W / 2}
-                    y={36}
+                    y={40}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize="10.5"
+                    fontSize="11.5"
                     fill="var(--jm-colour-text-secondary)"
                   >
                     {node.sublabel}

@@ -3,6 +3,23 @@ import { Check, Copy } from 'lucide-react';
 import type { LessonCard } from '../types/curriculum';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
 
+/** Splits a long paragraph into airy 2-sentence paragraphs for comfortable reading. */
+function splitIntoShortParagraphs(text: string): string[] {
+  const sentences = text.match(/[^.!?]+[.!?]+(?:\s|$)/g);
+  if (!sentences || sentences.length <= 2) return [text];
+
+  const paragraphs: string[] = [];
+  for (let i = 0; i < sentences.length; i += 2) {
+    paragraphs.push(
+      sentences
+        .slice(i, i + 2)
+        .map((s) => s.trim())
+        .join(' ')
+    );
+  }
+  return paragraphs;
+}
+
 interface LessonCardViewProps {
   card: LessonCard;
 }
@@ -21,16 +38,24 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
   };
 
   if (card.type === 'story') {
+    const paragraphs = splitIntoShortParagraphs(card.body);
     return (
       <section className="jc-section">
         <h2 style={{ marginBottom: 'var(--jm-space-3)' }}>{card.title}</h2>
-        <p className="jc-prose" style={{ margin: 0 }}>
-          {card.body}
-        </p>
+        <div className="jc-prose-stack">
+          {paragraphs.map((p, idx) => (
+            <p key={idx} className="jc-prose" style={{ margin: 0 }}>
+              {p}
+            </p>
+          ))}
+        </div>
         {card.analogy && (
-          <blockquote className="jc-analogy">
-            <strong>{card.analogy.label}:</strong> {card.analogy.text}
-          </blockquote>
+          <details className="jm-details" style={{ marginTop: 'var(--jm-space-4)' }}>
+            <summary>Everyday analogy</summary>
+            <div className="jm-details__text" style={{ fontSize: 'var(--jm-font-size-md)', lineHeight: 1.65 }}>
+              {card.analogy.text}
+            </div>
+          </details>
         )}
       </section>
     );
@@ -41,7 +66,7 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
       <section className="jc-section">
         <h2 style={{ marginBottom: 'var(--jm-space-2)' }}>{card.title}</h2>
         <ArchitectureDiagram spec={card.diagram} />
-        <p className="jc-prose" style={{ margin: 'var(--jm-space-3) 0 0' }}>
+        <p className="jc-prose" style={{ margin: 'var(--jm-space-4) 0 0' }}>
           <strong>Takeaway:</strong> {card.takeaway}
         </p>
       </section>
@@ -98,16 +123,16 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
             onClick={() => handleCopyPrompt(card.promptText)}
             style={{
               padding: 'var(--jm-space-1) var(--jm-space-2)',
-              fontSize: 'var(--jm-font-size-xs)',
+              fontSize: 'var(--jm-font-size-sm)',
             }}
           >
             {copied ? (
               <>
-                <Check size={13} aria-hidden="true" /> Copied
+                <Check size={14} aria-hidden="true" /> Copied
               </>
             ) : (
               <>
-                <Copy size={13} aria-hidden="true" /> Copy prompt
+                <Copy size={14} aria-hidden="true" /> Copy prompt
               </>
             )}
           </button>
@@ -119,7 +144,7 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
       {card.antiPattern && (
         <p
           className="jm-secondary-text"
-          style={{ margin: 'var(--jm-space-3) 0 0', fontSize: 'var(--jm-font-size-sm)' }}
+          style={{ margin: 'var(--jm-space-3) 0 0', fontSize: 'var(--jm-font-size-md)', lineHeight: 1.6 }}
         >
           <strong style={{ color: 'var(--jm-colour-error-text)' }}>Avoid this:</strong>{' '}
           {card.antiPattern}

@@ -24,6 +24,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   const { progress, completeLesson, recordAnswer } = useProgress();
   const [, setAnsweredIds] = useState<Record<string, boolean>>({});
   const [markedCompleteInSession, setMarkedCompleteInSession] = useState(false);
+  const [showChecks, setShowChecks] = useState(lesson.kind === 'checkpoint');
 
   const unit = ALL_UNITS.find((u) => u.id === lesson.unitId);
   const isCompleted =
@@ -32,8 +33,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   useEffect(() => {
     setAnsweredIds({});
     setMarkedCompleteInSession(false);
+    setShowChecks(lesson.kind === 'checkpoint');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [lesson.id]);
+  }, [lesson.id, lesson.kind]);
 
   const handleAnswered = (questionId: string, isCorrect: boolean) => {
     recordAnswer(questionId, isCorrect, 'lesson');
@@ -66,7 +68,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           {unit && (
             <li>
               <a
-                href={`#contents`}
+                href="#contents"
                 onClick={(e) => {
                   e.preventDefault();
                   onClose();
@@ -109,53 +111,83 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         ))}
 
         <section className="jc-check-section" aria-labelledby="jc-check-heading">
-          <div style={{ marginBottom: 'var(--jm-space-4)' }}>
-            <h2 id="jc-check-heading" style={{ margin: 0 }}>
-              {lesson.checks.length > 1
-                ? `Check your understanding (${lesson.checks.length} questions)`
-                : 'Check your understanding'}
-            </h2>
-            <p className="jm-secondary-text" style={{ margin: 'var(--jm-space-1) 0 0', fontSize: 'var(--jm-font-size-sm)' }}>
-              Answer {lesson.checks.length > 1 ? 'each question' : 'the question'} below to mark this chapter as read. Missed questions are saved to your Review queue.
-            </p>
-          </div>
-
-          {lesson.checks.map((question, qIdx) => (
-            <div key={question.id} className="jc-check-item">
-              {lesson.checks.length > 1 && (
+          {!showChecks ? (
+            <div className="jc-check-gate">
+              <div>
+                <h2 id="jc-check-heading" style={{ margin: 0 }}>
+                  Ready to check your understanding?
+                </h2>
                 <p
-                  className="jm-secondary-text jm-num"
-                  style={{
-                    fontSize: 'var(--jm-font-size-xs)',
-                    margin: '0 0 var(--jm-space-2)',
-                  }}
+                  className="jm-secondary-text"
+                  style={{ margin: 'var(--jm-space-1) 0 0', fontSize: 'var(--jm-font-size-md)' }}
                 >
-                  Question {qIdx + 1} of {lesson.checks.length}
+                  One quick scenario to mark this chapter as read.
                 </p>
-              )}
-              <QuestionRunner
-                question={question}
-                hideTopicTag
-                onAnswered={(ok) => handleAnswered(question.id, ok)}
-              />
+              </div>
+              <button
+                type="button"
+                className="jm-button"
+                onClick={() => setShowChecks(true)}
+              >
+                Start check <ArrowRight size={16} aria-hidden="true" />
+              </button>
             </div>
-          ))}
+          ) : (
+            <>
+              <div style={{ marginBottom: 'var(--jm-space-4)' }}>
+                <h2 id="jc-check-heading" style={{ margin: 0 }}>
+                  {lesson.checks.length > 1
+                    ? `Check your understanding (${lesson.checks.length} questions)`
+                    : 'Check your understanding'}
+                </h2>
+                <p
+                  className="jm-secondary-text"
+                  style={{ margin: 'var(--jm-space-1) 0 0', fontSize: 'var(--jm-font-size-md)' }}
+                >
+                  Answer {lesson.checks.length > 1 ? 'each question' : 'the question'} below to
+                  mark this chapter as read.
+                </p>
+              </div>
 
-          {isCompleted && (
-            <div
-              className="jm-banner jm-banner--success"
-              role="status"
-              style={{ marginTop: 'var(--jm-space-5)' }}
-            >
-              <p className="jm-banner__title">
-                Chapter {lesson.dayNumber} marked as read
-              </p>
-              <p style={{ margin: 0 }}>
-                {nextLesson
-                  ? `Up next: Chapter ${nextLesson.dayNumber}, ${nextLesson.title}.`
-                  : 'You have reached the final chapter of Jazz Code.'}
-              </p>
-            </div>
+              {lesson.checks.map((question, qIdx) => (
+                <div key={question.id} className="jc-check-item">
+                  {lesson.checks.length > 1 && (
+                    <p
+                      className="jm-secondary-text jm-num"
+                      style={{
+                        fontSize: 'var(--jm-font-size-sm)',
+                        margin: '0 0 var(--jm-space-2)',
+                      }}
+                    >
+                      Question {qIdx + 1} of {lesson.checks.length}
+                    </p>
+                  )}
+                  <QuestionRunner
+                    question={question}
+                    hideTopicTag
+                    primarySubmit={lesson.checks.length === 1}
+                    onAnswered={(ok) => handleAnswered(question.id, ok)}
+                  />
+                </div>
+              ))}
+
+              {isCompleted && (
+                <div
+                  className="jm-banner jm-banner--success"
+                  role="status"
+                  style={{ marginTop: 'var(--jm-space-5)' }}
+                >
+                  <p className="jm-banner__title">
+                    Chapter {lesson.dayNumber} marked as read
+                  </p>
+                  <p style={{ margin: 0 }}>
+                    {nextLesson
+                      ? `Up next: Chapter ${nextLesson.dayNumber}, ${nextLesson.title}.`
+                      : 'You have reached the final chapter of Jazz Code.'}
+                  </p>
+                </div>
+              )}
+            </>
           )}
         </section>
 
@@ -166,8 +198,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               className="jm-button jm-button--secondary"
               onClick={() => onOpenLesson(prevLesson)}
             >
-              <ArrowLeft size={16} aria-hidden="true" /> Chapter{' '}
-              {prevLesson.dayNumber}
+              <ArrowLeft size={16} aria-hidden="true" /> Chapter {prevLesson.dayNumber}
             </button>
           ) : (
             <button
@@ -182,14 +213,14 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           {nextLesson ? (
             <button
               type="button"
-              className="jm-button"
+              className="jm-button jm-button--secondary"
               onClick={() => onOpenLesson(nextLesson)}
             >
-              Read Chapter {nextLesson.dayNumber}: {nextLesson.title}{' '}
+              Chapter {nextLesson.dayNumber}: {nextLesson.title}{' '}
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           ) : (
-            <button type="button" className="jm-button" onClick={onClose}>
+            <button type="button" className="jm-button jm-button--secondary" onClick={onClose}>
               Return to contents
             </button>
           )}

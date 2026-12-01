@@ -12,7 +12,7 @@
   padding: var(--jm-space-1) var(--jm-space-2);
   color: var(--jm-colour-text-secondary);
   font-family: var(--jm-font-family);
-  font-size: var(--jm-font-size-sm);
+  font-size: var(--jm-font-size-md);
   font-weight: var(--jm-font-weight-medium);
   cursor: pointer;
   display: inline-flex;
@@ -39,7 +39,7 @@
   padding: 0;
   color: var(--jm-colour-text);
   font-family: var(--jm-font-family-heading);
-  font-size: var(--jm-font-size-lg);
+  font-size: var(--jm-font-size-xl);
   font-weight: var(--jm-font-weight-semibold);
   cursor: pointer;
   text-align: left;
@@ -47,11 +47,11 @@
 
 /* Field Manual Contents (TOC main column) */
 .jc-manual-lead {
-  max-width: var(--jm-measure);
+  max-width: 38rem;
   font-size: var(--jm-font-size-lg);
   color: var(--jm-colour-text-secondary);
-  line-height: var(--jm-line-height-normal);
-  margin: var(--jm-space-2) 0 var(--jm-space-5);
+  line-height: 1.65;
+  margin: var(--jm-space-3) 0 var(--jm-space-5);
 }
 
 .jc-continue-strip {
@@ -59,7 +59,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--jm-space-3);
+  gap: var(--jm-space-4);
   padding: var(--jm-space-4) 0;
   border-top: var(--jm-border-width) solid var(--jm-colour-border);
   border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
@@ -67,7 +67,7 @@
 }
 
 .jc-part-section {
-  padding-top: var(--jm-space-6);
+  padding-top: var(--jm-space-7);
 }
 
 .jc-part-section + .jc-part-section {
@@ -81,13 +81,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--jm-space-2);
-  margin-bottom: var(--jm-space-2);
-}
-
-.jc-part-desc {
-  max-width: var(--jm-measure);
-  color: var(--jm-colour-text-secondary);
-  margin: 0 0 var(--jm-space-4);
+  margin-bottom: var(--jm-space-3);
 }
 
 .jc-chapter-index {
@@ -104,7 +98,7 @@
 .jc-chapter-link {
   width: 100%;
   display: grid;
-  grid-template-columns: 2.5rem 1fr auto;
+  grid-template-columns: 2.4rem 1fr auto;
   align-items: baseline;
   gap: var(--jm-space-3);
   padding: var(--jm-space-3) var(--jm-space-2);
@@ -125,33 +119,27 @@
 
 .jc-chapter-num {
   font-variant-numeric: tabular-nums;
-  font-size: var(--jm-font-size-sm);
+  font-size: var(--jm-font-size-md);
   color: var(--jm-colour-text-secondary);
   font-weight: var(--jm-font-weight-medium);
 }
 
 .jc-chapter-title {
-  font-weight: var(--jm-font-weight-semibold);
-  font-size: var(--jm-font-size-md);
+  font-weight: var(--jm-font-weight-medium);
+  font-size: var(--jm-font-size-lg);
   color: var(--jm-colour-text);
+  line-height: 1.4;
 }
 
 .jc-chapter-link:hover .jc-chapter-title {
   color: var(--jm-colour-link);
 }
 
-.jc-chapter-sub {
-  display: block;
-  font-size: var(--jm-font-size-sm);
-  color: var(--jm-colour-text-secondary);
-  margin-top: 2px;
-}
-
 .jc-chapter-meta {
   display: inline-flex;
   align-items: center;
   gap: var(--jm-space-2);
-  font-size: var(--jm-font-size-xs);
+  font-size: var(--jm-font-size-sm);
   color: var(--jm-colour-text-secondary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -161,7 +149,7 @@
 .jc-chapter {
   max-width: 44rem;
   margin: 0 auto;
-  padding: var(--jm-space-5) var(--jm-space-4) var(--jm-space-8);
+  padding: var(--jm-space-6) var(--jm-space-4) var(--jm-space-9);
 }
 
 .jc-chapter__header {
@@ -178,18 +166,18 @@
   font-size: var(--jm-font-size-sm);
   color: var(--jm-colour-text-secondary);
   font-variant-numeric: tabular-nums;
-  margin-bottom: var(--jm-space-2);
+  margin-bottom: var(--jm-space-3);
 }
 
 .jc-chapter__deck {
   font-size: var(--jm-font-size-lg);
   color: var(--jm-colour-text-secondary);
-  margin: var(--jm-space-2) 0 0;
-  line-height: var(--jm-line-height-normal);
+  margin: var(--jm-space-3) 0 0;
+  line-height: 1.6;
 }
 
 .jc-section {
-  margin-bottom: var(--jm-space-6);
+  margin-bottom: var(--jm-space-7);
 }
 
 .jc-section + .jc-section {
@@ -197,10 +185,16 @@
   border-top: var(--jm-border-width) solid var(--jm-colour-border);
 }
 
+.jc-prose-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jm-space-4);
+}
+
 .jc-prose {
-  font-size: var(--jm-font-size-md);
-  line-height: 1.7;
-  max-width: var(--jm-measure);
+  font-size: var(--jm-font-size-lg);
+  line-height: 1.75;
+  max-width: 62ch;
 }
 
 .jc-analogy {
@@ -208,8 +202,8 @@
   padding-left: var(--jm-space-4);
   border-left: var(--jm-border-width-thick) solid var(--jm-colour-border-strong);
   color: var(--jm-colour-text-secondary);
-  font-size: var(--jm-font-size-sm);
-  line-height: 1.6;
+  font-size: var(--jm-font-size-md);
+  line-height: 1.65;
 }
 
 .jc-analogy strong {
@@ -231,19 +225,19 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--jm-space-2);
-  padding: var(--jm-space-2) var(--jm-space-3);
+  padding: var(--jm-space-3) var(--jm-space-4);
   border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
   background-color: var(--jm-colour-surface-sunken);
 }
 
 .jm-diagram__title {
-  font-size: var(--jm-font-size-sm);
+  font-size: var(--jm-font-size-md);
   font-weight: var(--jm-font-weight-semibold);
   color: var(--jm-colour-text);
 }
 
 .jm-diagram__canvas {
-  padding: var(--jm-space-3);
+  padding: var(--jm-space-4) var(--jm-space-3);
 }
 
 .jm-diagram__node {
@@ -251,16 +245,16 @@
 }
 
 .jm-diagram__inspector {
-  padding: var(--jm-space-3);
+  padding: var(--jm-space-3) var(--jm-space-4);
   border-top: var(--jm-border-width) solid var(--jm-colour-border);
   background-color: var(--jm-colour-surface-sunken);
-  font-size: var(--jm-font-size-sm);
-  line-height: 1.55;
+  font-size: var(--jm-font-size-md);
+  line-height: 1.6;
 }
 
 /* Prompt Figure */
 .jc-prompt-figure {
-  margin: var(--jm-space-3) 0 0;
+  margin: var(--jm-space-4) 0 0;
   border: var(--jm-border-width) solid var(--jm-colour-border-strong);
   border-radius: var(--jm-radius-sm);
   background-color: var(--jm-colour-surface-sunken);
@@ -271,19 +265,19 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--jm-space-2);
-  padding: var(--jm-space-2) var(--jm-space-3);
+  padding: var(--jm-space-2) var(--jm-space-4);
   border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
   background-color: var(--jm-colour-surface);
-  font-size: var(--jm-font-size-xs);
+  font-size: var(--jm-font-size-sm);
   color: var(--jm-colour-text-secondary);
 }
 
 .jc-prompt-figure__pre {
   margin: 0;
-  padding: var(--jm-space-3);
+  padding: var(--jm-space-4);
   font-family: var(--jm-font-family-mono);
-  font-size: var(--jm-font-size-sm);
-  line-height: 1.6;
+  font-size: var(--jm-font-size-md);
+  line-height: 1.65;
   white-space: pre-wrap;
   word-break: break-word;
   color: var(--jm-colour-text);
@@ -294,6 +288,14 @@
   margin-top: var(--jm-space-7);
   padding-top: var(--jm-space-6);
   border-top: var(--jm-border-width-thick) solid var(--jm-colour-border-strong);
+}
+
+.jc-check-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jm-space-4);
 }
 
 .jc-check-item + .jc-check-item {
@@ -314,11 +316,12 @@
 .jc-order-row {
   display: flex;
   align-items: center;
-  gap: var(--jm-space-2);
-  padding: var(--jm-space-2) var(--jm-space-3);
+  gap: var(--jm-space-3);
+  padding: var(--jm-space-3);
   border: var(--jm-border-width) solid var(--jm-colour-border-strong);
   border-radius: var(--jm-radius-sm);
   background-color: var(--jm-colour-surface);
+  font-size: var(--jm-font-size-md);
 }
 
 .jc-order-row--correct {
@@ -349,11 +352,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--jm-space-2);
-  padding: var(--jm-space-2) var(--jm-space-3);
+  padding: var(--jm-space-3);
   border: var(--jm-border-width) solid var(--jm-colour-border-strong);
   border-radius: var(--jm-radius-sm);
   background-color: var(--jm-colour-surface);
   color: var(--jm-colour-text);
+  font-size: var(--jm-font-size-md);
   text-align: left;
   cursor: pointer;
 }
@@ -404,7 +408,7 @@
 .jc-page-narrow {
   max-width: 46rem;
   margin: 0 auto;
-  padding: var(--jm-space-5) var(--jm-space-4) var(--jm-space-8);
+  padding: var(--jm-space-6) var(--jm-space-4) var(--jm-space-9);
 }
 
 dialog.jm-dialog {

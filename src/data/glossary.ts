@@ -16,7 +16,6 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     id: 'frontend',
     term: 'Frontend (Client)',
     aliases: ['frontend', 'client'],
-    inlineHighlight: false,
     partNumber: 1,
     shortDefinition: 'The part of your app that runs inside the user’s browser or device.',
     explanation:
@@ -27,7 +26,6 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     id: 'backend',
     term: 'Backend (Server)',
     aliases: ['backend'],
-    inlineHighlight: false,
     partNumber: 1,
     shortDefinition: 'The private server-side layer that runs your business logic and holds secrets.',
     explanation:
@@ -725,6 +723,592 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     explanation:
       'Wrapping multi-step updates (like debiting credits and recording a job) in a transaction guarantees you never end up with half-written, inconsistent state.',
     relatedLessonIds: ['u7-l1', 'u2-l5'],
+  },
+
+  // Foundational web, language, tooling & security terms
+  {
+    id: 'auth',
+    term: 'Auth (Authentication & Authorisation)',
+    aliases: ['auth'],
+    partNumber: 3,
+    shortDefinition: 'Shorthand for verifying who a user is (authentication) and what they can access (authorisation).',
+    explanation:
+      'In system design, "auth" covers both login/sessions and permission checks. Treating them as one blurry step often leads to bugs where logged-in users can read someone else’s data.',
+    relatedLessonIds: ['u3-l3', 'u3-l4'],
+  },
+  {
+    id: 'browser',
+    term: 'Browser',
+    aliases: ['browser', 'browsers'],
+    partNumber: 1,
+    shortDefinition: 'The application (Chrome, Safari, Firefox) that downloads and runs your frontend code.',
+    explanation:
+      'Browsers execute HTML, CSS, and JavaScript on the user’s device. Because users control their own browser, any data or code sent to it can be inspected or modified.',
+    relatedLessonIds: ['u1-l1', 'u3-l2'],
+  },
+  {
+    id: 'build',
+    term: 'Build / Compile',
+    aliases: ['build', 'builds', 'compile', 'compiled'],
+    partNumber: 5,
+    shortDefinition: 'Transforming human-readable source code (like TypeScript and JSX) into browser-ready files.',
+    explanation:
+      'Tools like Vite type-check, bundle, and minify your code during a build step before deploying. A build catches syntax and type errors before users ever see them.',
+    relatedLessonIds: ['u5-l1', 'u6-l2'],
+  },
+  {
+    id: 'bundle',
+    term: 'Bundle & Bundle splitting',
+    aliases: ['bundle splitting', 'bundle', 'bundles'],
+    partNumber: 6,
+    shortDefinition: 'The compiled JavaScript file(s) sent to the browser, optionally split into smaller chunks.',
+    explanation:
+      'Large single bundles slow down initial page loads on mobile connections. Bundle splitting loads only the code needed for the current screen and fetches other pages on demand.',
+    relatedLessonIds: ['u6-l2'],
+  },
+  {
+    id: 'cli',
+    term: 'CLI (Command-Line Interface)',
+    aliases: ['CLI'],
+    caseSensitive: true,
+    partNumber: 1,
+    shortDefinition: 'A text-based tool you run in a terminal instead of clicking buttons in a graphical app.',
+    explanation:
+      'Developers use CLIs like git, npm, gh, or supabase to run builds, apply database migrations, and deploy apps reproducibly.',
+    relatedLessonIds: ['u1-l2', 'u2-l5'],
+  },
+  {
+    id: 'css',
+    term: 'CSS (Cascading Style Sheets)',
+    aliases: ['CSS'],
+    caseSensitive: true,
+    partNumber: 1,
+    shortDefinition: 'The language that controls visual layout, colours, typography, and spacing on a web page.',
+    explanation:
+      'CSS styles the HTML structure of your app. Heavy or unused CSS delays first paint, so keeping styles lean helps pages feel snappy.',
+    relatedLessonIds: ['u1-l1', 'u6-l2'],
+  },
+  {
+    id: 'dependency',
+    term: 'Dependency / Package (npm)',
+    aliases: ['dependency', 'dependencies', 'package', 'packages', 'npm'],
+    partNumber: 5,
+    shortDefinition: 'A third-party code library your project installs and relies on, managed via npm.',
+    explanation:
+      'Every dependency listed in package.json adds features quickly, but also adds bundle weight and security surface area. Audit and prune unused packages regularly.',
+    relatedLessonIds: ['u5-l5', 'u6-l2'],
+  },
+  {
+    id: 'dev-mode',
+    term: 'Dev mode & Dev server',
+    aliases: ['dev mode', 'dev server', 'development mode'],
+    partNumber: 1,
+    shortDefinition: 'Running your app locally with live-reloading and verbose errors while you build.',
+    explanation:
+      'In dev mode (such as npm run dev), a local dev server recompiles edits instantly and shows detailed stack traces. Never run dev mode in production because it is slower and can leak internal details.',
+    relatedLessonIds: ['u1-l2', 'u5-l2'],
+  },
+  {
+    id: 'domain',
+    term: 'Domain, Subdomain & Registrar',
+    aliases: ['domain', 'domains', 'subdomain', 'subdomains', 'registrar'],
+    partNumber: 1,
+    shortDefinition: 'Your human-readable web address (such as example.com), bought from a registrar.',
+    explanation:
+      'A domain registrar sells and manages your domain name, while subdomains (like api.example.com or app.example.com) let you split services under the same root domain.',
+    relatedLessonIds: ['u1-l3', 'u5-l3'],
+  },
+  {
+    id: 'dom',
+    term: 'DOM (Document Object Model)',
+    aliases: ['DOM'],
+    caseSensitive: true,
+    partNumber: 1,
+    shortDefinition: 'The live tree of page elements inside the browser that JavaScript reads and updates.',
+    explanation:
+      'When React renders a component, it updates the browser’s DOM so the user sees new text, buttons, or lists on screen.',
+    relatedLessonIds: ['u1-l1', 'u5-l1'],
+  },
+  {
+    id: 'html',
+    term: 'HTML (HyperText Markup Language)',
+    aliases: ['HTML'],
+    caseSensitive: true,
+    partNumber: 1,
+    shortDefinition: 'The structural markup language defining headings, paragraphs, links, and forms on a web page.',
+    explanation:
+      'Every web page starts as an HTML document. Semantic HTML elements (like button, nav, and main) make your app accessible to screen readers and search engines automatically.',
+    relatedLessonIds: ['u1-l1', 'u1-l5'],
+  },
+  {
+    id: 'javascript',
+    term: 'JavaScript (JS)',
+    aliases: ['JavaScript', 'JS'],
+    partNumber: 1,
+    shortDefinition: 'The programming language that makes web pages interactive in the browser and powers Node.js.',
+    explanation:
+      'JavaScript runs natively in every browser to handle clicks, fetch data, and update the UI, and also runs on servers via runtimes like Node.js.',
+    relatedLessonIds: ['u1-l1', 'u5-l1'],
+  },
+  {
+    id: 'nodejs',
+    term: 'Node.js',
+    aliases: ['Node.js', 'Node'],
+    caseSensitive: true,
+    partNumber: 1,
+    shortDefinition: 'A runtime that lets JavaScript and TypeScript execute on a backend server outside the browser.',
+    explanation:
+      'Node.js powers backend APIs, build tools like Vite, and serverless functions, letting you use one language across frontend and backend.',
+    relatedLessonIds: ['u1-l1', 'u5-l1'],
+  },
+  {
+    id: 'path',
+    term: 'Path (URL & File path)',
+    aliases: ['path', 'paths'],
+    partNumber: 1,
+    shortDefinition: 'The location segment after a domain (such as /notes/12) or a folder address on disk.',
+    explanation:
+      'In a URL like https://app.com/settings/billing, /settings/billing is the path that tells your router or server which screen or resource is requested.',
+    relatedLessonIds: ['u1-l4', 'u1-l5'],
+  },
+  {
+    id: 'port',
+    term: 'Port',
+    aliases: ['port', 'ports'],
+    partNumber: 1,
+    shortDefinition: 'A numbered communication channel (such as :3000 or :5432) on a computer or server.',
+    explanation:
+      'One machine can run a frontend dev server on port 5173, an API on port 3000, and Postgres on port 5432 simultaneously because each service listens on its own port.',
+    relatedLessonIds: ['u1-l2'],
+  },
+  {
+    id: 'react',
+    term: 'React',
+    aliases: ['React'],
+    caseSensitive: true,
+    partNumber: 1,
+    shortDefinition: 'A popular UI library for building interactive interfaces out of reusable components.',
+    explanation:
+      'React lets you describe what the UI should look like for a given state, and efficiently updates the browser DOM whenever data changes.',
+    relatedLessonIds: ['u1-l1', 'u1-l5'],
+  },
+  {
+    id: 'route',
+    term: 'Route & Routing',
+    aliases: ['route', 'routes', 'routing'],
+    partNumber: 1,
+    shortDefinition: 'Mapping a URL path and HTTP method to the screen or backend handler that responds to it.',
+    explanation:
+      'Frontend routing switches views inside the browser without reloading the page; backend routing maps endpoints like POST /api/notes to server functions.',
+    relatedLessonIds: ['u1-l5', 'u4-l1'],
+  },
+  {
+    id: 'status-code',
+    term: 'HTTP status code',
+    aliases: ['status code', 'status codes', '404', '401', '403', '429', '500', '502', '504'],
+    partNumber: 1,
+    shortDefinition: 'A 3-digit number returned by a server indicating whether a request succeeded or why it failed.',
+    explanation:
+      '2xx means success (200 OK, 201 Created, 202 Accepted), 4xx means a client issue (401 unauthenticated, 403 forbidden, 404 not found, 429 rate-limited), and 5xx means a server error (500 crash, 502 bad gateway, 504 timeout).',
+    relatedLessonIds: ['u1-l4', 'u5-l4'],
+  },
+  {
+    id: 'terminal',
+    term: 'Terminal',
+    aliases: ['terminal'],
+    partNumber: 1,
+    shortDefinition: 'The text window where you type commands to run tools, start dev servers, and inspect logs.',
+    explanation:
+      'Also called a command prompt or shell, the terminal lets you run git, install packages, and see build or server errors directly.',
+    relatedLessonIds: ['u1-l2', 'u5-l4'],
+  },
+  {
+    id: 'typescript',
+    term: 'TypeScript (TS)',
+    aliases: ['TypeScript'],
+    partNumber: 1,
+    shortDefinition: 'JavaScript with static type checking that catches mismatched data shapes before code runs.',
+    explanation:
+      'TypeScript checks that functions, API responses, and props match their expected types at build time, preventing common undefined and typo bugs in production.',
+    relatedLessonIds: ['u5-l5', 'u4-l1'],
+  },
+  {
+    id: 'ui-ux',
+    term: 'UI & UX',
+    aliases: ['UI', 'UX'],
+    caseSensitive: true,
+    partNumber: 1,
+    shortDefinition: 'UI is the visual interface you interact with; UX is how clear and effortless that experience feels.',
+    explanation:
+      'Good UI/UX includes fast feedback, clear loading and error states, accessible keyboard navigation, and predictable flows.',
+    relatedLessonIds: ['u1-l1', 'u6-l1'],
+  },
+  {
+    id: 'vite',
+    term: 'Vite',
+    aliases: ['Vite'],
+    caseSensitive: true,
+    partNumber: 1,
+    shortDefinition: 'A fast frontend dev server and build tool used by many modern React and TypeScript apps.',
+    explanation:
+      'Vite serves modules instantaneously in dev mode and bundles optimised static assets into dist/ for production.',
+    relatedLessonIds: ['u1-l2', 'u6-l2'],
+  },
+  {
+    id: 'constraint',
+    term: 'Database constraint',
+    aliases: ['constraint', 'constraints', 'UNIQUE'],
+    partNumber: 2,
+    shortDefinition: 'A rule enforced by the database (such as NOT NULL or UNIQUE) that rejects invalid rows.',
+    explanation:
+      'Constraints guarantee data integrity even if two requests arrive at the exact same millisecond or an AI-generated route forgets a validation check.',
+    relatedLessonIds: ['u2-l4', 'u7-l4'],
+  },
+  {
+    id: 'sql-null',
+    term: 'NULL',
+    aliases: ['NULL'],
+    caseSensitive: true,
+    partNumber: 2,
+    shortDefinition: 'A special database marker meaning "no value" or "unknown", distinct from 0 or an empty string.',
+    explanation:
+      'Allowing NULL on optional columns is fine, but forgetting NOT NULL on required fields like user_id can leave orphaned records.',
+    relatedLessonIds: ['u2-l4', 'u2-l5'],
+  },
+  {
+    id: 'sqlite',
+    term: 'SQLite',
+    aliases: ['SQLite'],
+    partNumber: 2,
+    shortDefinition: 'A lightweight, file-based SQL database that runs inside your app without a separate server.',
+    explanation:
+      'SQLite is great for local prototypes, desktop apps, and single-server tools, though multi-instance cloud apps usually prefer Postgres for concurrent writes.',
+    relatedLessonIds: ['u2-l3'],
+  },
+  {
+    id: 'sql-join',
+    term: 'SQL JOIN',
+    aliases: ['JOIN'],
+    caseSensitive: true,
+    partNumber: 6,
+    shortDefinition: 'A SQL operation that combines related rows from two tables in a single query.',
+    explanation:
+      'Using a JOIN lets you fetch notes and their authors in one round trip instead of triggering an N+1 query loop.',
+    relatedLessonIds: ['u6-l1', 'u2-l4'],
+  },
+  {
+    id: 'brute-force',
+    term: 'Brute-force attack',
+    aliases: ['brute force', 'brute-force'],
+    partNumber: 3,
+    shortDefinition: 'Automated guessing of passwords, PINs, or tokens by trying thousands of combinations.',
+    explanation:
+      'Protect login, signup, and password-reset endpoints with rate limiting and account lockouts so bots cannot guess credentials.',
+    relatedLessonIds: ['u3-l3', 'u4-l4'],
+  },
+  {
+    id: 'encryption',
+    term: 'Encryption',
+    aliases: ['encryption', 'encrypted'],
+    partNumber: 3,
+    shortDefinition: 'Scrambling data with a secret key so only authorised parties with the key can read it.',
+    explanation:
+      'HTTPS encrypts data in transit, and databases encrypt data at rest. Unlike one-way hashing, encrypted data can be decrypted back to its original form.',
+    relatedLessonIds: ['u1-l4', 'u3-l1'],
+  },
+  {
+    id: 'gitignore',
+    term: '.gitignore',
+    aliases: ['.gitignore', 'gitignore'],
+    partNumber: 3,
+    shortDefinition: 'A config file telling git which files (such as .env and node_modules) must never be committed.',
+    explanation:
+      'Adding .env to .gitignore keeps API keys and database passwords off GitHub, where bots scan public commits within seconds.',
+    relatedLessonIds: ['u3-l1', 'u3-l5'],
+  },
+  {
+    id: 'hashing',
+    term: 'Hash / Hashing',
+    aliases: ['hash', 'hashing', 'hashed'],
+    partNumber: 3,
+    shortDefinition: 'A one-way mathematical fingerprint of data that cannot be reversed back to the original input.',
+    explanation:
+      'Passwords should always be stored as salted hashes (using bcrypt or Argon2), never plaintext or reversible encryption.',
+    relatedLessonIds: ['u3-l3', 'u4-l2'],
+  },
+  {
+    id: 'magic-link',
+    term: 'Magic link',
+    aliases: ['magic link', 'magic links'],
+    partNumber: 3,
+    shortDefinition: 'A one-time, expiring sign-in link sent to a user’s email instead of a password.',
+    explanation:
+      'Magic links remove password-reuse risk, provided tokens expire quickly and are invalidated immediately after use.',
+    relatedLessonIds: ['u3-l3'],
+  },
+  {
+    id: 'sql-injection',
+    term: 'SQL injection',
+    aliases: ['SQL injection'],
+    partNumber: 3,
+    shortDefinition: 'An attack where untrusted user input alters a SQL query to read or destroy database data.',
+    explanation:
+      'Never build SQL strings with template interpolation; always use parameterised queries or a safe ORM query builder.',
+    relatedLessonIds: ['u2-l3', 'u3-l4'],
+  },
+  {
+    id: 'token',
+    term: 'Token',
+    aliases: ['token', 'tokens'],
+    partNumber: 3,
+    shortDefinition: 'Either a signed credential proving identity (auth token) or a unit of text billed by an LLM.',
+    explanation:
+      'In security, tokens replace passwords on subsequent API calls; in AI APIs, tokens are word-pieces (~4 characters) used to measure context limits and cost.',
+    relatedLessonIds: ['u3-l3', 'u4-l4'],
+  },
+  {
+    id: 'xss',
+    term: 'XSS (Cross-Site Scripting)',
+    aliases: ['XSS'],
+    caseSensitive: true,
+    partNumber: 3,
+    shortDefinition: 'An attack where malicious JavaScript is injected into your page and runs in other users’ browsers.',
+    explanation:
+      'React escapes text automatically, so avoid raw HTML injection unless sanitised, and keep session cookies HttpOnly so scripts cannot steal them.',
+    relatedLessonIds: ['u3-l3'],
+  },
+  {
+    id: 'context-window',
+    term: 'Context window',
+    aliases: ['context window'],
+    partNumber: 4,
+    shortDefinition: 'The maximum amount of text (in tokens) an AI model can read and reason over in one request.',
+    explanation:
+      'As files grow huge, AI coding assistants lose track of earlier instructions inside their context window. Splitting bloated files keeps AI edits accurate.',
+    relatedLessonIds: ['u5-l5', 'u4-l4'],
+  },
+  {
+    id: 'embedding',
+    term: 'Embedding',
+    aliases: ['embedding', 'embeddings'],
+    partNumber: 4,
+    shortDefinition: 'A numeric vector representing the semantic meaning of text for similarity search.',
+    explanation:
+      'Embeddings let apps search notes or docs by meaning rather than exact keyword matches, powering semantic search and RAG.',
+    relatedLessonIds: ['u4-l3', 'u6-l4'],
+  },
+  {
+    id: 'endpoint',
+    term: 'Endpoint',
+    aliases: ['endpoint', 'endpoints'],
+    partNumber: 4,
+    shortDefinition: 'A specific URL path on your backend API where requests are received (such as POST /api/notes).',
+    explanation:
+      'Every endpoint should validate input, check authentication and authorisation, and return a clear status code.',
+    relatedLessonIds: ['u4-l1', 'u3-l4'],
+  },
+  {
+    id: 'http-header',
+    term: 'HTTP header',
+    aliases: ['header', 'headers'],
+    partNumber: 4,
+    shortDefinition: 'Key-value metadata sent alongside an HTTP request or response (such as Content-Type or Authorization).',
+    explanation:
+      'Headers carry auth tokens, caching directives (Cache-Control), CORS permissions, and webhook signatures separately from the JSON body.',
+    relatedLessonIds: ['u1-l4', 'u4-l2', 'u5-l3'],
+  },
+  {
+    id: 'payload',
+    term: 'Payload',
+    aliases: ['payload', 'payloads'],
+    partNumber: 4,
+    shortDefinition: 'The actual data body carried inside an API request, response, or webhook event.',
+    explanation:
+      'Keep payloads lean so responses stay fast, and validate incoming request payloads on the server before writing to the database.',
+    relatedLessonIds: ['u4-l1', 'u4-l2'],
+  },
+  {
+    id: 'prompt-injection',
+    term: 'Prompt injection',
+    aliases: ['prompt injection'],
+    partNumber: 4,
+    shortDefinition: 'Untrusted user or web text crafted to hijack an AI model’s instructions.',
+    explanation:
+      'Treat external text fed to an LLM as untrusted data, never instructions, and enforce permissions in backend code rather than trusting the model.',
+    relatedLessonIds: ['u4-l4'],
+  },
+  {
+    id: 'query-param',
+    term: 'Query parameter',
+    aliases: ['query parameter', 'query parameters', 'query string'],
+    partNumber: 4,
+    shortDefinition: 'Key-value pairs appended after ? in a URL (such as ?page=2&tag=work).',
+    explanation:
+      'Query parameters are ideal for filters, search terms, and pagination cursors, but must never contain passwords or API keys.',
+    relatedLessonIds: ['u1-l4', 'u6-l4'],
+  },
+  {
+    id: 'sdk',
+    term: 'SDK (Software Development Kit)',
+    aliases: ['SDK', 'SDKs'],
+    caseSensitive: true,
+    partNumber: 4,
+    shortDefinition: 'An official wrapper library (such as the Stripe or Supabase SDK) that simplifies calling an API.',
+    explanation:
+      'SDKs handle request signing, types, and retries for you, saving you from crafting raw HTTP calls by hand.',
+    relatedLessonIds: ['u4-l1', 'u4-l2'],
+  },
+  {
+    id: 'system-prompt',
+    term: 'System prompt',
+    aliases: ['system prompt'],
+    partNumber: 4,
+    shortDefinition: 'The hidden server-side instructions that steer an AI model’s role, tone, and output format.',
+    explanation:
+      'Keep system prompts on your backend so users cannot see or bypass your business rules, and pair them with server-side validation.',
+    relatedLessonIds: ['u4-l3', 'u4-l4'],
+  },
+  {
+    id: 'deploy',
+    term: 'Deploy / Deployment',
+    aliases: ['deploy', 'deployed', 'deployment', 'deployments'],
+    partNumber: 5,
+    shortDefinition: 'Publishing a built version of your app to a live hosting server so users can access it.',
+    explanation:
+      'Deploying copies your compiled assets or server containers to platforms like Vercel, Fly.io, or GitHub Pages and switches live traffic onto them.',
+    relatedLessonIds: ['u5-l1', 'u7-l3'],
+  },
+  {
+    id: 'devtools',
+    term: 'Browser DevTools',
+    aliases: ['DevTools', 'Network tab', 'console'],
+    partNumber: 5,
+    shortDefinition: 'Built-in browser inspector showing Console errors, Network requests, and stored data.',
+    explanation:
+      'Opening DevTools (F12 or Cmd+Option+I) lets you see failed API status codes in the Network tab, JavaScript errors in Console, and localStorage contents.',
+    relatedLessonIds: ['u5-l4', 'u3-l2'],
+  },
+  {
+    id: 'git-github',
+    term: 'Git & GitHub (Repo, Commit, Branch)',
+    aliases: ['git', 'GitHub', 'commit', 'commits', 'branch', 'branches', 'repo', 'repository'],
+    partNumber: 5,
+    shortDefinition: 'Version control (git) that tracks code history via commits and branches, hosted on GitHub.',
+    explanation:
+      'Every commit is a snapshot you can revert to; branches let you test changes safely before merging; and GitHub stores the remote repository and runs CI.',
+    relatedLessonIds: ['u3-l5', 'u5-l5'],
+  },
+  {
+    id: 'cicd',
+    term: 'CI/CD (GitHub Actions)',
+    aliases: ['GitHub Actions', 'CI/CD'],
+    caseSensitive: true,
+    partNumber: 5,
+    shortDefinition: 'Automated pipelines that run tests, builds, and deploys whenever code is pushed.',
+    explanation:
+      'A CI/CD workflow (such as GitHub Actions) catches broken builds before they reach users and deploys cleanly without manual steps.',
+    relatedLessonIds: ['u5-l2', 'u7-l3'],
+  },
+  {
+    id: 'hydration',
+    term: 'Hydration',
+    aliases: ['hydration'],
+    partNumber: 5,
+    shortDefinition: 'Attaching client-side JavaScript event listeners to server-rendered HTML so buttons become interactive.',
+    explanation:
+      'If server-rendered HTML differs from what React expects on the client, hydration warnings occur and components may flicker.',
+    relatedLessonIds: ['u5-l1'],
+  },
+  {
+    id: 'production',
+    term: 'Production',
+    aliases: ['production'],
+    partNumber: 5,
+    shortDefinition: 'The live environment serving real users, real payments, and real customer data.',
+    explanation:
+      'Unlike local dev mode or staging, production requires real HTTPS, production environment variables, database backups, and careful migrations.',
+    relatedLessonIds: ['u5-l2', 'u1-l2'],
+  },
+  {
+    id: 'runtime',
+    term: 'Runtime',
+    aliases: ['runtime'],
+    partNumber: 5,
+    shortDefinition: 'The execution environment (such as a browser, Node.js, or an edge worker) where your code runs.',
+    explanation:
+      'Different runtimes support different APIs: browsers have window and localStorage, while Node.js has filesystem access and process.env.',
+    relatedLessonIds: ['u5-l1', 'u1-l1'],
+  },
+  {
+    id: 'same-origin',
+    term: 'Same-origin',
+    aliases: ['same-origin'],
+    partNumber: 5,
+    shortDefinition: 'Two URLs sharing the exact same protocol, domain, and port (such as https://app.com).',
+    explanation:
+      'Serving your frontend and /api routes from the same origin avoids CORS preflight delays and simplifies cookie authentication.',
+    relatedLessonIds: ['u5-l3'],
+  },
+  {
+    id: 'server-logs',
+    term: 'Server logs & Stack trace',
+    aliases: ['server log', 'server logs', 'stack trace', 'error log'],
+    partNumber: 5,
+    shortDefinition: 'Diagnostic output recorded by your backend showing requests, errors, and the exact failing code line.',
+    explanation:
+      'When a user sees a generic 500 error, server logs and stack traces tell you which function threw and why, without exposing internals to the browser.',
+    relatedLessonIds: ['u5-l4'],
+  },
+  {
+    id: 'cpu-ram',
+    term: 'CPU & RAM',
+    aliases: ['CPU', 'RAM'],
+    caseSensitive: true,
+    partNumber: 7,
+    shortDefinition: 'CPU is the processor executing instructions; RAM is fast temporary memory holding active state.',
+    explanation:
+      'Running out of RAM crashes a server (OOM), while saturating CPU slows down every request. Scaling vertically adds more CPU and RAM.',
+    relatedLessonIds: ['u7-l2', 'u2-l1'],
+  },
+  {
+    id: 'waterfall',
+    term: 'Request waterfall',
+    aliases: ['waterfall', 'waterfalls'],
+    partNumber: 6,
+    shortDefinition: 'When requests or queries wait to run one after another instead of running in parallel.',
+    explanation:
+      'A 5-step waterfall of 200ms requests takes a full second. Fetching independent data in parallel with Promise.all cuts wait time dramatically.',
+    relatedLessonIds: ['u6-l1'],
+  },
+  {
+    id: 'cron-job',
+    term: 'Cron job',
+    aliases: ['cron', 'cron job', 'cron jobs'],
+    partNumber: 7,
+    shortDefinition: 'A scheduled background task that runs automatically on a timer (such as every night at 02:00).',
+    explanation:
+      'Cron jobs handle recurring chores like sending daily digests, cleaning expired sessions, or syncing billing reports.',
+    relatedLessonIds: ['u7-l1'],
+  },
+  {
+    id: 'timeout',
+    term: 'Timeout',
+    aliases: ['timeout', 'timeouts'],
+    partNumber: 7,
+    shortDefinition: 'A maximum wait limit after which a slow request or database query is cancelled.',
+    explanation:
+      'Setting explicit timeouts stops a hung third-party API from tying up all your server connections indefinitely.',
+    relatedLessonIds: ['u7-l4', 'u7-l1'],
+  },
+  {
+    id: 'zero-downtime',
+    term: 'Zero-downtime deploy',
+    aliases: ['zero-downtime'],
+    partNumber: 7,
+    shortDefinition: 'Updating a live app by booting new servers and passing health checks before stopping old ones.',
+    explanation:
+      'With a load balancer and backwards-compatible migrations, users never see a maintenance page or dropped request during releases.',
+    relatedLessonIds: ['u7-l3', 'u2-l5'],
   },
 ];
 

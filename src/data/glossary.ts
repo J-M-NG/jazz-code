@@ -748,7 +748,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     id: 'build',
     term: 'Build / Compile',
-    aliases: ['build', 'builds', 'compile', 'compiled'],
+    aliases: [
+      'build time',
+      'build-time',
+      'build step',
+      'build tool',
+      'production build',
+      'fresh build',
+      'cloud build',
+      'compile',
+      'compiled',
+    ],
     partNumber: 5,
     shortDefinition: 'Transforming human-readable source code (like TypeScript and JSX) into browser-ready files.',
     explanation:
@@ -1565,6 +1575,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     explanation:
       'Putting Cloudflare in front of your app speeds up static asset delivery worldwide and absorbs malicious traffic before it hits your origin server.',
     relatedLessonIds: ['u1-l3', 'u6-l2'],
+  },
+  {
+    id: 'indexeddb',
+    term: 'IndexedDB',
+    aliases: ['IndexedDB'],
+    caseSensitive: true,
+    partNumber: 2,
+    shortDefinition: 'A built-in browser database for storing larger structured data or blobs locally on one device.',
+    explanation:
+      'Unlike localStorage (capped around 5 MB and synchronous), IndexedDB handles larger offline datasets asynchronously, though data still stays trapped on that single browser unless synced to a cloud database.',
+    relatedLessonIds: ['u2-l2'],
   },
 ];
 

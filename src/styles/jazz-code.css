@@ -557,11 +557,9 @@ dialog.jm-dialog {
 }
 
 .jm-popover {
-  position: absolute;
-  left: 0;
-  top: calc(100% + var(--jm-space-2));
-  z-index: 40;
-  width: min(21rem, calc(100vw - 2rem));
+  position: fixed;
+  z-index: 60;
+  width: min(21rem, calc(100vw - 1.5rem));
   padding: var(--jm-space-3);
   border: var(--jm-border-width) solid var(--jm-colour-border-strong);
   border-radius: var(--jm-radius-sm);
@@ -575,11 +573,6 @@ dialog.jm-dialog {
   display: flex;
   flex-direction: column;
   gap: var(--jm-space-2);
-}
-
-.jm-popover--right {
-  left: auto;
-  right: 0;
 }
 
 .jm-popover__header {

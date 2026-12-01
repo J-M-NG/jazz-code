@@ -1,4 +1,5 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { GlossaryTerm } from '../data/glossary';
 
 interface TermTooltipProps {
@@ -6,10 +7,17 @@ interface TermTooltipProps {
   label: string;
 }
 
+interface PopoverCoords {
+  left: number;
+  top?: number;
+  bottom?: number;
+}
+
 export const TermTooltip: React.FC<TermTooltipProps> = ({ term, label }) => {
   const [open, setOpen] = useState(false);
-  const [alignRight, setAlignRight] = useState(false);
-  const wrapRef = useRef<HTMLSpanElement | null>(null);
+  const [coords, setCoords] = useState<PopoverCoords | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const popoverRef = useRef<HTMLSpanElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const popoverId = useId();
 
@@ -27,16 +35,39 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({ term, label }) => {
     }, 120);
   };
 
+  const updatePosition = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const popoverWidth = Math.min(336, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - popoverWidth - 12));
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+
+    if (spaceBelow >= 170 || spaceBelow >= spaceAbove) {
+      setCoords({ left, top: Math.round(rect.bottom + 6) });
+    } else {
+      setCoords({ left, bottom: Math.round(window.innerHeight - rect.top + 6) });
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setCoords(null);
+      return;
+    }
+    updatePosition();
+  }, [open, updatePosition]);
+
   useEffect(() => {
     if (!open) return;
 
-    if (wrapRef.current) {
-      const rect = wrapRef.current.getBoundingClientRect();
-      setAlignRight(rect.left > window.innerWidth - 300);
-    }
-
     const onPointerDown = (event: PointerEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (
+        !triggerRef.current?.contains(target) &&
+        !popoverRef.current?.contains(target)
+      ) {
         setOpen(false);
       }
     };
@@ -44,66 +75,95 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({ term, label }) => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpen(false);
+        triggerRef.current?.focus();
       }
     };
 
+    const onReposition = () => updatePosition();
+
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onReposition, true);
+    window.addEventListener('resize', onReposition);
     return () => {
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onReposition, true);
+      window.removeEventListener('resize', onReposition);
     };
-  }, [open]);
+  }, [open, updatePosition]);
 
   useEffect(() => () => cancelClose(), []);
 
+  const handleBlur = (e: React.FocusEvent) => {
+    const next = e.relatedTarget as Node | null;
+    if (
+      !triggerRef.current?.contains(next) &&
+      !popoverRef.current?.contains(next)
+    ) {
+      setOpen(false);
+    }
+  };
+
   return (
-    <span
-      ref={wrapRef}
-      className="jc-term-wrap"
-      onMouseEnter={() => {
-        cancelClose();
-        setOpen(true);
-      }}
-      onMouseLeave={scheduleClose}
-      onBlur={(e) => {
-        if (!wrapRef.current?.contains(e.relatedTarget as Node | null)) {
-          setOpen(false);
-        }
-      }}
-    >
+    <span className="jc-term-wrap">
       <button
+        ref={triggerRef}
         type="button"
         className="jc-term-trigger"
         aria-expanded={open}
         aria-controls={open ? popoverId : undefined}
+        onMouseEnter={() => {
+          cancelClose();
+          setOpen(true);
+        }}
+        onMouseLeave={scheduleClose}
+        onFocus={() => {
+          cancelClose();
+          setOpen(true);
+        }}
+        onBlur={handleBlur}
         onClick={() => setOpen((prev) => !prev)}
       >
         {label}
       </button>
 
-      {open && (
-        <span
-          id={popoverId}
-          role="tooltip"
-          className={`jm-popover ${alignRight ? 'jm-popover--right' : ''}`}
-          onMouseEnter={cancelClose}
-          onMouseLeave={scheduleClose}
-        >
-          <span className="jm-popover__header">
-            <span className="jm-popover__title">{term.term}</span>
-            <span className="jm-tag">Part {term.partNumber}</span>
-          </span>
-          <span className="jm-popover__body">{term.shortDefinition}</span>
-          <a
-            href={`#glossary/${term.id}`}
-            className="jm-popover__link"
-            onClick={() => setOpen(false)}
+      {open &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <span
+            ref={popoverRef}
+            id={popoverId}
+            role="tooltip"
+            className="jm-popover jm-popover--fixed"
+            style={
+              coords
+                ? {
+                    left: `${coords.left}px`,
+                    top: coords.top !== undefined ? `${coords.top}px` : undefined,
+                    bottom: coords.bottom !== undefined ? `${coords.bottom}px` : undefined,
+                  }
+                : { visibility: 'hidden' }
+            }
+            onMouseEnter={cancelClose}
+            onMouseLeave={scheduleClose}
+            onBlur={handleBlur}
           >
-            View in glossary
-          </a>
-        </span>
-      )}
+            <span className="jm-popover__header">
+              <span className="jm-popover__title">{term.term}</span>
+              <span className="jm-tag">Part {term.partNumber}</span>
+            </span>
+            <span className="jm-popover__body">{term.shortDefinition}</span>
+            <a
+              href={`#glossary/${term.id}`}
+              className="jm-popover__link"
+              onClick={() => setOpen(false)}
+            >
+              View in glossary
+            </a>
+          </span>,
+          document.body
+        )}
     </span>
   );
 };

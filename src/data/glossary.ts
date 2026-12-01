@@ -99,9 +99,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     id: 'url',
     term: 'URL (Uniform Resource Locator)',
-    aliases: ['URL'],
+    aliases: ['URL', 'URLs'],
     caseSensitive: true,
-    inlineHighlight: false,
     partNumber: 1,
     shortDefinition: 'The full web address specifying protocol, domain, path, and optional query parameters.',
     explanation:
@@ -801,7 +800,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     id: 'dev-mode',
     term: 'Dev mode & Dev server',
-    aliases: ['dev mode', 'dev server', 'development mode'],
+    aliases: ['dev mode', 'dev server', 'development server', 'local server', 'development mode'],
     partNumber: 1,
     shortDefinition: 'Running your app locally with live-reloading and verbose errors while you build.',
     explanation:
@@ -1309,6 +1308,263 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     explanation:
       'With a load balancer and backwards-compatible migrations, users never see a maintenance page or dropped request during releases.',
     relatedLessonIds: ['u7-l3', 'u2-l5'],
+  },
+
+  // Additional curriculum phrases, runtime concepts & platforms
+  {
+    id: 'client-side',
+    term: 'Client-side',
+    aliases: ['client-side'],
+    partNumber: 1,
+    shortDefinition: 'Code or logic that runs inside the user’s browser rather than on your private server.',
+    explanation:
+      'Client-side routing, state, and rendering feel instantaneous because they happen locally, but client-side code can never be trusted for secrets or permission checks.',
+    relatedLessonIds: ['u1-l1', 'u1-l5', 'u3-l2'],
+  },
+  {
+    id: 'server-side',
+    term: 'Server-side',
+    aliases: ['server-side'],
+    partNumber: 1,
+    shortDefinition: 'Code or logic that runs privately on your backend server, hidden from the browser.',
+    explanation:
+      'Server-side routes are where you verify auth, call paid AI APIs with secret keys, and enforce rate limits so users cannot tamper with them.',
+    relatedLessonIds: ['u1-l1', 'u3-l2'],
+  },
+  {
+    id: 'in-memory',
+    term: 'In-memory (Memory)',
+    aliases: ['in-memory', 'in memory', 'memory'],
+    partNumber: 2,
+    shortDefinition: 'Fast temporary storage in RAM that disappears whenever the page refreshes or the server restarts.',
+    explanation:
+      'React state and JavaScript variables live in memory. They are instant to read and write, but anything that must survive a refresh or deploy needs persistent storage such as a database.',
+    relatedLessonIds: ['u2-l1', 'u1-l5'],
+  },
+  {
+    id: 'persistent-storage',
+    term: 'Persistent storage / Disk',
+    aliases: ['persistent storage', 'disk', 'filesystem'],
+    partNumber: 2,
+    shortDefinition: 'Storage that keeps data intact across browser refreshes, server restarts, and deploys.',
+    explanation:
+      'Databases (Postgres), object storage (S3), and browser localStorage are persistent. Serverless functions have ephemeral filesystems, so never save user data to local disk there.',
+    relatedLessonIds: ['u2-l1', 'u5-l1'],
+  },
+  {
+    id: 'server',
+    term: 'Server',
+    aliases: ['server', 'servers'],
+    partNumber: 1,
+    shortDefinition: 'A computer running continuously on a network that listens for requests and sends back responses.',
+    explanation:
+      'Your app’s servers might be static file hosts, serverless functions, or always-on containers. Every public URL ultimately points to one or more servers.',
+    relatedLessonIds: ['u1-l1', 'u5-l1'],
+  },
+  {
+    id: 'database',
+    term: 'Database (DB)',
+    aliases: ['database', 'databases', 'DB'],
+    partNumber: 2,
+    shortDefinition: 'A structured, persistent system for storing, querying, and updating application records safely.',
+    explanation:
+      'Unlike browser memory or localStorage, a cloud database like Postgres syncs data across all devices, handles concurrent users, and enforces schema rules.',
+    relatedLessonIds: ['u1-l1', 'u2-l3'],
+  },
+  {
+    id: 'http-methods',
+    term: 'HTTP methods (GET, POST, PATCH, PUT, DELETE)',
+    aliases: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
+    caseSensitive: true,
+    partNumber: 1,
+    shortDefinition: 'Verbs telling the server what action a request wants to perform on a resource.',
+    explanation:
+      'GET reads data without side effects, POST creates a new record or triggers an action, PATCH updates part of a record, PUT replaces it, and DELETE removes it.',
+    relatedLessonIds: ['u1-l4', 'u4-l1'],
+  },
+  {
+    id: 'state',
+    term: 'App state (useState / useEffect)',
+    aliases: ['state', 'useState', 'useEffect'],
+    partNumber: 2,
+    shortDefinition: 'The live data your UI currently holds in memory (such as form inputs, open modals, or loaded notes).',
+    explanation:
+      'In React, useState stores component state and useEffect runs side effects like fetching data. State resets when a user refreshes the tab unless saved to storage or a database.',
+    relatedLessonIds: ['u2-l1', 'u4-l5'],
+  },
+  {
+    id: 'static-host',
+    term: 'Static host & Static assets',
+    aliases: ['static host', 'static hosts', 'static site', 'static assets', 'dist/'],
+    partNumber: 5,
+    shortDefinition: 'Hosting that serves pre-built HTML, CSS, and JS files directly from a CDN with no backend process.',
+    explanation:
+      'Static hosts (like GitHub Pages, Cloudflare Pages, or Vercel static builds) are fast, cheap, and reliable, but require a rewrite rule to index.html for client-side SPA routes.',
+    relatedLessonIds: ['u5-l1', 'u1-l5'],
+  },
+  {
+    id: 'always-on',
+    term: 'Always-on server',
+    aliases: ['always-on'],
+    partNumber: 5,
+    shortDefinition: 'A continuously running backend process (container or VPS) that stays warm between requests.',
+    explanation:
+      'Unlike serverless functions that shut down when idle, always-on servers support long-running jobs, WebSockets, and zero cold starts.',
+    relatedLessonIds: ['u5-l1'],
+  },
+  {
+    id: 'full-stack',
+    term: 'Full-stack',
+    aliases: ['full-stack'],
+    partNumber: 1,
+    shortDefinition: 'An application or developer covering frontend UI, backend server logic, and database layers.',
+    explanation:
+      'Start with frontend-only when testing an idea, and expand to full-stack once you need accounts, secret API keys, or shared cloud data.',
+    relatedLessonIds: ['u1-l1'],
+  },
+  {
+    id: 'loopback',
+    term: 'Loopback',
+    aliases: ['loopback'],
+    partNumber: 1,
+    shortDefinition: 'A special network route (127.0.0.1 / localhost) that sends traffic right back to the same device.',
+    explanation:
+      'Loopback addresses never leave your machine, which is why localhost links work for you but fail on anyone else’s phone or laptop.',
+    relatedLessonIds: ['u1-l2'],
+  },
+  {
+    id: 'hardcode',
+    term: 'Hardcoding',
+    aliases: ['hardcode', 'hardcoded'],
+    partNumber: 1,
+    shortDefinition: 'Embedding fixed values (like localhost URLs or API keys) directly into source code.',
+    explanation:
+      'Hardcoded config breaks when moving from dev mode to production and leaks secrets if committed to git. Use environment variables or relative paths instead.',
+    relatedLessonIds: ['u1-l2', 'u3-l1', 'u5-l2'],
+  },
+  {
+    id: 'dns-records',
+    term: 'A record & DNS resolver',
+    aliases: ['A record', 'A records', 'DNS resolver', 'propagating', 'propagation'],
+    partNumber: 1,
+    shortDefinition: 'An A record maps a root domain to an IP address; DNS resolvers look it up and cache it.',
+    explanation:
+      'Because resolvers worldwide cache DNS answers until their TTL expires, DNS changes take minutes to hours to propagate everywhere.',
+    relatedLessonIds: ['u1-l3'],
+  },
+  {
+    id: 'rewrite-rule',
+    term: 'Rewrite rule / SPA fallback',
+    aliases: ['rewrite rule', 'SPA fallback', 'hash URLs'],
+    partNumber: 1,
+    shortDefinition: 'A host rule that serves index.html for unknown paths so client-side routing works on refresh.',
+    explanation:
+      'Without a rewrite rule (such as /* -> /index.html 200), refreshing /notes/42 on a static host returns a 404 because no physical file exists at that path.',
+    relatedLessonIds: ['u1-l5'],
+  },
+  {
+    id: 'fetch-api',
+    term: 'fetch',
+    aliases: ['fetch'],
+    partNumber: 1,
+    shortDefinition: 'The built-in browser and Node.js function used to make HTTP requests to APIs.',
+    explanation:
+      'Always check response.ok and handle network errors and timeouts when calling fetch, because HTTP 404 and 500 responses do not automatically throw exceptions.',
+    relatedLessonIds: ['u1-l4', 'u4-l1'],
+  },
+  {
+    id: 'key-value',
+    term: 'Key-value store',
+    aliases: ['key-value'],
+    partNumber: 2,
+    shortDefinition: 'A simple storage model that saves and looks up values by a unique string key.',
+    explanation:
+      'localStorage and Redis are key-value stores: fast for lookups by ID, but lacking relational joins and foreign-key guarantees.',
+    relatedLessonIds: ['u2-l2', 'u6-l3'],
+  },
+  {
+    id: 'round-trip',
+    term: 'Round-trip',
+    aliases: ['round-trip', 'round-trips'],
+    partNumber: 6,
+    shortDefinition: 'One complete network journey from client to server (or server to database) and back.',
+    explanation:
+      'Every extra sequential round-trip adds network latency. Batching queries and running independent fetches in parallel minimises round-trips.',
+    relatedLessonIds: ['u6-l1'],
+  },
+  {
+    id: 'cache-control',
+    term: 'Cache-Control',
+    aliases: ['Cache-Control', 's-maxage', 'no-store'],
+    partNumber: 6,
+    shortDefinition: 'An HTTP response header telling browsers and CDNs whether and how long to cache a response.',
+    explanation:
+      'Use public, s-maxage for shared public pages, and private, no-store on authenticated endpoints so a CDN never serves one user’s private data to another.',
+    relatedLessonIds: ['u6-l3'],
+  },
+  {
+    id: 'publishable-key',
+    term: 'Publishable / Anon key vs Service role',
+    aliases: ['publishable', 'anon key', 'service_role'],
+    partNumber: 3,
+    shortDefinition: 'Public client keys with restricted permissions versus full-admin server keys that bypass security.',
+    explanation:
+      'Publishable keys (Stripe pk_live_...) and Supabase anon keys are safe in browsers when backed by RLS. Admin keys (sk_..., service_role) must stay strictly on the server.',
+    relatedLessonIds: ['u3-l2', 'u3-l4'],
+  },
+  {
+    id: 'bundler',
+    term: 'Bundler',
+    aliases: ['bundler'],
+    partNumber: 6,
+    shortDefinition: 'A build tool (such as Vite or esbuild) that combines, compiles, and minifies your source files.',
+    explanation:
+      'Bundlers turn dozens of TypeScript and CSS modules into optimised static files ready for a CDN.',
+    relatedLessonIds: ['u1-l2', 'u6-l2'],
+  },
+  {
+    id: 'vercel-netlify',
+    term: 'Vercel & Netlify',
+    aliases: ['Vercel', 'Netlify'],
+    caseSensitive: true,
+    partNumber: 5,
+    shortDefinition: 'Cloud hosting platforms specialising in static sites, frontend frameworks, and serverless API routes.',
+    explanation:
+      'Both connect to GitHub to build and deploy automatically on every push, with built-in CDN caching and preview URLs.',
+    relatedLessonIds: ['u1-l2', 'u5-l1'],
+  },
+  {
+    id: 'supabase',
+    term: 'Supabase',
+    aliases: ['Supabase'],
+    caseSensitive: true,
+    partNumber: 2,
+    shortDefinition: 'An open-source backend platform built on Postgres, providing Auth, Row-Level Security, and Storage.',
+    explanation:
+      'Supabase lets frontend apps query Postgres safely when RLS policies are enabled, and includes connection pooling for serverless scale.',
+    relatedLessonIds: ['u2-l3', 'u3-l4'],
+  },
+  {
+    id: 'stripe',
+    term: 'Stripe',
+    aliases: ['Stripe'],
+    caseSensitive: true,
+    partNumber: 4,
+    shortDefinition: 'A payment platform for checkouts and subscriptions, verified on your backend via signed webhooks.',
+    explanation:
+      'Never upgrade a user’s plan just because the browser reached a success URL; always wait for a verified Stripe webhook on your server.',
+    relatedLessonIds: ['u4-l2', 'u7-l4'],
+  },
+  {
+    id: 'cloudflare',
+    term: 'Cloudflare',
+    aliases: ['Cloudflare'],
+    caseSensitive: true,
+    partNumber: 6,
+    shortDefinition: 'A global edge network offering DNS, CDN caching, DDoS protection, R2 object storage, and Workers.',
+    explanation:
+      'Putting Cloudflare in front of your app speeds up static asset delivery worldwide and absorbs malicious traffic before it hits your origin server.',
+    relatedLessonIds: ['u1-l3', 'u6-l2'],
   },
 ];
 

@@ -262,16 +262,25 @@ describe('Glossary Integrity & Inline Matcher', () => {
     }
   });
 
-  it('highlights only the first occurrence per paragraph and respects longest-first and case rules', () => {
-    const seen = new Set<string>();
+  it('highlights every occurrence, supports slash-separated terms, and respects longest-first and case rules', () => {
     const segments = tokenizeGlossaryText(
-      'Row-Level Security protects Postgres, and Postgres plus RLS work together. MySQL is not matched for SQL.',
-      seen
+      'Client-side HTML/JS/CSS runs in memory on a dev server, and Postgres plus Postgres with RLS work together. MySQL is not matched for SQL.'
     );
     const matchedIds = segments
       .filter((s) => s.type === 'term')
       .map((s) => (s.type === 'term' ? s.term.id : ''));
 
-    expect(matchedIds).toEqual(['rls', 'postgres', 'sql']);
+    expect(matchedIds).toEqual([
+      'client-side',
+      'html',
+      'javascript',
+      'css',
+      'in-memory',
+      'dev-mode',
+      'postgres',
+      'postgres',
+      'rls',
+      'sql',
+    ]);
   });
 });

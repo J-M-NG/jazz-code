@@ -5,6 +5,7 @@ import { ALL_LESSONS, ALL_UNITS } from '../data/units';
 import { useProgress } from '../state/ProgressContext';
 import { LessonCardView } from './LessonCardView';
 import { QuestionRunner } from './QuestionRunner';
+import { renderInlineCode } from '../utils/formatText';
 
 interface LessonPlayerProps {
   lesson: Lesson;
@@ -103,7 +104,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             )}
           </div>
           <h1 style={{ margin: 0 }}>{lesson.title}</h1>
-          <p className="jc-chapter__deck">{lesson.subtitle}</p>
+          <p className="jc-chapter__deck">{renderInlineCode(lesson.subtitle)}</p>
         </header>
 
         {lesson.cards.map((card, idx) => (

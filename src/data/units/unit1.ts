@@ -22,10 +22,10 @@ export const unit1: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Start with fewer moving parts',
-          body: 'When you ask an AI tool to build SparkNote, a clean personal notes app, its default instinct is often to generate a full-stack project with a frontend, a backend server, and a database. Before accepting all that complexity, picture every web app as three distinct boxes: the frontend (the interface in the user’s browser), the backend (private logic on a server), and the database (permanent record storage). If SparkNote v1 is just for you on one device, you only need the first box.',
+          body: 'Ask an AI to build a notes app and it will happily generate twenty files, a server, and a database before you have typed a single note. Most prototypes do not need all that. Every web app comes down to three parts: the frontend (what runs in the browser), the backend (private code on a server), and the database (where records live permanently). If the app is just for you on one laptop, start with the frontend alone.',
           analogy: {
             label: 'Analogy',
-            text: 'Picture a restaurant: the dining room is the frontend, the kitchen is the backend, and the locked pantry is the database. Diners never walk straight into the pantry, and if you are just making toast at home, you do not need a commercial kitchen.',
+            text: 'Picture a restaurant: the dining room is the frontend, the kitchen is the backend, and the pantry is the database. If you are just making toast at home, you do not need a commercial kitchen.',
           },
         },
         {
@@ -204,10 +204,10 @@ export const unit1: Unit = {
           context: 'You deploy SparkNote to Vercel, open it on your phone, and notice clicking "Load templates" fails with `ERR_CONNECTION_REFUSED` to `http://localhost:3000/templates`. It still works on your laptop.',
           prompt: 'Why did it work on your laptop even on the live Vercel site, yet fail on your phone?',
           choices: [
-            { id: 'a', text: 'Your laptop still had your local port 3000 server running in the background, whereas your phone tried connecting to port 3000 on the phone itself' },
-            { id: 'b', text: 'Mobile browsers block port numbers in URLs unless you pay for an SSL certificate' },
-            { id: 'c', text: 'Vercel pauses static sites on mobile networks until you configure DNS' },
-            { id: 'd', text: 'React state does not sync over cellular connections without WebSockets' },
+            { id: 'a', text: 'Your laptop still had the local server running, while the phone called port 3000 on itself' },
+            { id: 'b', text: 'Mobile browsers block custom port numbers in URLs without an SSL certificate' },
+            { id: 'c', text: 'Vercel pauses static sites on cellular connections until DNS finishes propagating' },
+            { id: 'd', text: 'React state only syncs across mobile devices when WebSockets are enabled' },
           ],
           correctChoiceId: 'a',
           explanation:
@@ -546,7 +546,7 @@ export const unit1: Unit = {
           topicTag: 'HTTP debugging',
           prompt: 'Clicking "Save note" fails. DevTools Network shows `POST /api/notes` returned `500 Internal Server Error`. What is your very next move?',
           choices: [
-            { id: 'a', text: 'Check your backend / hosting server logs to read the unhandled exception stack trace' },
+            { id: 'a', text: 'Check your backend server logs for the crash stack trace' },
             { id: 'b', text: 'Add a SPA fallback rewrite rule in `vercel.json`' },
             { id: 'c', text: 'Wait 24 hours for DNS records to finish propagating' },
             { id: 'd', text: 'Inspect CSS media queries in the Elements panel' },

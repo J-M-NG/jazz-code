@@ -6,6 +6,7 @@ import type {
   OrderingQuestion,
   Question,
 } from '../types/curriculum';
+import { renderInlineCode } from '../utils/formatText';
 
 function seededShuffle<T>(items: T[], seedStr: string): T[] {
   const arr = [...items];
@@ -44,6 +45,11 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
   const [isCorrect, setIsCorrect] = useState(false);
 
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
+
+  const shuffledMcqChoices = useMemo(() => {
+    if (question.kind !== 'mcq') return [];
+    return seededShuffle(question.choices, `${question.id}-mcq`);
+  }, [question]);
 
   const initialOrder = useMemo(() => {
     if (question.kind !== 'order') return [];
@@ -160,17 +166,17 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
 
       {question.context && (
         <p className="jc-analogy" style={{ margin: 0 }}>
-          <strong>Scenario:</strong> {question.context}
+          {renderInlineCode(question.context)}
         </p>
       )}
 
       {question.kind === 'mcq' && (
         <fieldset className="jm-fieldset">
           <legend className="jm-label jm-label--large" style={{ marginBottom: 'var(--jm-space-3)' }}>
-            {question.prompt}
+            {renderInlineCode(question.prompt)}
           </legend>
           <div className="jm-choices">
-            {question.choices.map((choice) => {
+            {shuffledMcqChoices.map((choice) => {
               const inputId = `${question.id}-${choice.id}`;
               const isSelected = selectedChoice === choice.id;
               const isRight = choice.id === question.correctChoiceId;
@@ -192,7 +198,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                     onChange={() => setSelectedChoice(choice.id)}
                   />
                   <label htmlFor={inputId} className="jm-choice__label">
-                    {choice.text}
+                    {renderInlineCode(choice.text)}
                     {statusLabel && (
                       <span
                         className={`jm-tag ${isRight ? 'jm-tag--success' : 'jm-tag--error'}`}
@@ -212,7 +218,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
       {question.kind === 'order' && (
         <div className="jm-stack jm-stack--tight">
           <p className="jm-label jm-label--large" style={{ margin: 0 }}>
-            {question.prompt}
+            {renderInlineCode(question.prompt)}
           </p>
           <ol className="jc-order-list">
             {orderItems.map((item, idx) => {
@@ -223,7 +229,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
               return (
                 <li key={item.id} className={cls}>
                   <span className="jm-tag jm-num">{idx + 1}</span>
-                  <span style={{ flex: 1 }}>{item.text}</span>
+                  <span style={{ flex: 1 }}>{renderInlineCode(item.text)}</span>
                   {!submitted && (
                     <div className="jm-cluster">
                       <button
@@ -253,7 +259,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
             })}
           </ol>
           {submitted && !isCorrect && (
-            <p className="jm-secondary-text" style={{ margin: 0, fontSize: 'var(--jm-font-size-sm)' }}>
+            <p className="jm-secondary-text" style={{ margin: 0, fontSize: 'var(--jm-font-size-md)' }}>
               <strong>Correct sequence:</strong>{' '}
               {question.correctOrder.map((i, idx) => `${idx + 1}. ${i.text}`).join(' -> ')}
             </p>
@@ -264,14 +270,14 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
       {question.kind === 'match' && (
         <div className="jm-stack jm-stack--tight">
           <p className="jm-label jm-label--large" style={{ margin: 0 }}>
-            {question.prompt}
+            {renderInlineCode(question.prompt)}
           </p>
           <p className="jm-hint" style={{ margin: 0 }}>
             Select an item on the left, then select its match on the right.
           </p>
           <div className="jc-match-grid">
             <div className="jm-stack jm-stack--tight">
-              <strong style={{ fontSize: 'var(--jm-font-size-xs)' }}>Item</strong>
+              <strong style={{ fontSize: 'var(--jm-font-size-sm)' }}>Item</strong>
               {question.pairs.map((pair, idx) => {
                 const isActive = activeLeftId === pair.id;
                 const pairedRight = matches[pair.id];
@@ -291,14 +297,14 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                     disabled={submitted}
                     onClick={() => handleClickLeft(pair.id)}
                   >
-                    <span>{pair.left}</span>
+                    <span>{renderInlineCode(pair.left)}</span>
                     <span className="jm-tag jm-tag--info jm-num">{idx + 1}</span>
                   </button>
                 );
               })}
             </div>
             <div className="jm-stack jm-stack--tight">
-              <strong style={{ fontSize: 'var(--jm-font-size-xs)' }}>Match</strong>
+              <strong style={{ fontSize: 'var(--jm-font-size-sm)' }}>Match</strong>
               {shuffledRight.map((r) => {
                 const matchedLeftIndex = question.pairs.findIndex(
                   (p) => matches[p.id] === r.id
@@ -319,7 +325,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                     disabled={submitted}
                     onClick={() => handleClickRight(r.id)}
                   >
-                    <span>{r.text}</span>
+                    <span>{renderInlineCode(r.text)}</span>
                     {matchedLeft && (
                       <span className="jm-tag jm-tag--info jm-num">{matchedLeftIndex + 1}</span>
                     )}
@@ -353,7 +359,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
           <p className="jm-banner__title">
             {isCorrect ? 'Correct' : 'Not quite: here is why'}
           </p>
-          <p style={{ margin: 0 }}>{question.explanation}</p>
+          <p style={{ margin: 0 }}>{renderInlineCode(question.explanation)}</p>
         </div>
       )}
 

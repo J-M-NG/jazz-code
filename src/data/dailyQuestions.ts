@@ -8,7 +8,7 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'You are building a personal Pomodoro and task timer that only you will use on your work laptop, with no paid APIs.',
     prompt: 'Which setup ships fastest with the fewest failure modes?',
     choices: [
-      { id: 'a', text: 'Static frontend app persisting state in localStorage, plus JSON export/import' },
+      { id: 'a', text: 'Static frontend app saving to localStorage, plus JSON export/import' },
       { id: 'b', text: 'Next.js serverless API writing tasks to a local SQLite file on Vercel' },
       { id: 'c', text: 'React app connecting straight to Postgres from browser code' },
       { id: 'd', text: 'Separate frontend and Express API repos with custom JWT refresh rotation' },
@@ -24,7 +24,7 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'Your `.env` file is properly listed in `.gitignore`, and inside it you store `VITE_ANTHROPIC_API_KEY=sk-ant-...`.',
     prompt: 'Why will your key still leak the moment you deploy?',
     choices: [
-      { id: 'a', text: 'Vite statically embeds any `VITE_*` variable directly into the public JavaScript bundle sent to every visitor’s browser' },
+      { id: 'a', text: 'Vite embeds `VITE_*` values straight into the public browser JS bundle' },
       { id: 'b', text: 'Hosting providers publish `.gitignore` files at `/.gitignore` in production' },
       { id: 'c', text: 'Anthropic keys only stay secret when prefixed with `NEXT_PUBLIC_`' },
       { id: 'd', text: 'Browsers transmit `.env` files automatically in CORS preflight headers' },
@@ -67,14 +67,14 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'You deploy an API route using a local SQLite database file (`./data.db`) to Netlify/Vercel serverless functions.',
     prompt: 'What happens to user records in production?',
     choices: [
-      { id: 'a', text: 'Writes vanish unpredictably whenever serverless containers cold-start, scale across instances, or redeploy' },
+      { id: 'a', text: 'Writes vanish unpredictably when containers restart or redeploy' },
       { id: 'b', text: 'SQLite automatically syncs local files across serverless containers using DNS' },
-      { id: 'c', text: 'Records persist permanently as long as the file is outside `node_modules`' },
+      { id: 'c', text: 'Records stay safe permanently as long as the file is outside `node_modules`' },
       { id: 'd', text: 'The build fails because TypeScript cannot import SQLite drivers' },
     ],
     correctChoiceId: 'a',
     explanation:
-      'Serverless functions have ephemeral filesystems. Use networked Postgres (Supabase/Neon) or hosted LibSQL (Turso), or run SQLite on a single VPS with a persistent volume.',
+      'Serverless functions use temporary disks that wipe between runs. Use networked Postgres (Supabase/Neon) or hosted LibSQL (Turso), or run SQLite on a single VPS with a persistent volume.',
   },
   {
     id: 'dq-06',
@@ -83,7 +83,7 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'Your backend endpoint runs `const { noteId, userId } = await req.json(); await db.deleteNote(noteId, userId);` after checking that a valid login cookie exists.',
     prompt: 'How can a logged-in attacker still delete someone else’s note?',
     choices: [
-      { id: 'a', text: 'By sending their own valid login cookie while passing the victim’s `userId` in the JSON request body' },
+      { id: 'a', text: 'By sending their own cookie while passing the victim’s `userId` in JSON' },
       { id: 'b', text: 'By disabling CORS in their browser settings' },
       { id: 'c', text: 'By changing the request method from `POST` to `GET`' },
       { id: 'd', text: 'By clearing `localStorage` before sending the request' },
@@ -97,9 +97,9 @@ export const DAILY_QUESTIONS: Question[] = [
     kind: 'mcq',
     topicTag: 'Stripe webhooks',
     context: 'When Stripe redirects a user back to `/billing?upgraded=true`, your React component calls `POST /api/mark-pro` to unlock paid features.',
-    prompt: 'What are the two flaws in this billing design?',
+    prompt: 'What is the main flaw in this billing design?',
     choices: [
-      { id: 'a', text: 'Any non-paying user can call `/api/mark-pro` or visit `?upgraded=true` for free, AND paying users who close their tab before redirecting never get upgraded' },
+      { id: 'a', text: 'Anyone can hit `/api/mark-pro` for free, and closing the tab skips it' },
       { id: 'b', text: 'Stripe redirects strip query parameters over HTTPS' },
       { id: 'c', text: 'React components cannot send `POST` requests on mount' },
       { id: 'd', text: 'Stripe Checkout only supports annual plans without webhooks' },
@@ -115,20 +115,20 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'Your Express server runs `app.use(express.json())` globally, and `/api/webhooks/stripe` fails signature verification on every real Stripe event.',
     prompt: 'Why does `express.json()` break `stripe.webhooks.constructEvent()`?',
     choices: [
-      { id: 'a', text: 'Stripe signs the exact raw request bytes; parsing into a JS object first alters formatting, so webhook routes need `express.raw({ type: "application/json" })`' },
+      { id: 'a', text: 'Parsing JSON alters formatting; signature checks need the raw bytes' },
       { id: 'b', text: 'Stripe sends webhooks encoded as `multipart/form-data` instead of JSON' },
       { id: 'c', text: '`express.json()` strips HTTP headers starting with `Stripe-`' },
       { id: 'd', text: 'Webhook verification must run in the browser before reaching Express' },
     ],
     correctChoiceId: 'a',
     explanation:
-      'Cryptographic HMAC verification requires the untouched raw payload bytes before any JSON body parser runs.',
+      'Cryptographic HMAC verification requires the untouched raw payload bytes (`express.raw({ type: "application/json" })`) before any JSON body parser runs.',
   },
   {
     id: 'dq-09',
     kind: 'order',
     topicTag: 'Zero-downtime migrations',
-    prompt: 'You want to rename `notes.text` to `notes.body` on a busy live app without causing brief 500 errors during deploy. Order the safe expand-and-contract steps:',
+    prompt: 'You want to rename `notes.text` to `notes.body` on a busy live app without causing brief 500 errors during deploy. Order the safe steps:',
     correctOrder: [
       { id: '1', text: 'Add nullable `body` column and dual-write / backfill existing rows from `text`' },
       { id: '2', text: 'Deploy updated app code that reads and writes `body` exclusively' },
@@ -142,16 +142,16 @@ export const DAILY_QUESTIONS: Question[] = [
     kind: 'mcq',
     topicTag: 'CORS',
     context: 'Your frontend on `app.sparknote.io` hits a CORS error calling `api.sparknote.io`. Your AI suggests adding `"Access-Control-Allow-Origin": "*"` inside the React `fetch()` headers.',
-    prompt: 'Why will that fail (and likely make the error worse)?',
+    prompt: 'Why will that fail?',
     choices: [
-      { id: 'a', text: '`Access-Control-Allow-Origin` is a SERVER response header, not a browser request header; adding custom request headers in `fetch()` only triggers an extra CORS preflight rejection' },
+      { id: 'a', text: 'It is a backend response header, not a request header' },
       { id: 'b', text: 'Wildcard `*` only works on HTTP, not HTTPS' },
       { id: 'c', text: 'Subdomains cannot communicate over HTTP without WebSockets' },
       { id: 'd', text: 'React strips headers whose names contain hyphens' },
     ],
     correctChoiceId: 'a',
     explanation:
-      'Only the receiving backend server (`api.sparknote.io`) can grant CORS permission via response headers.',
+      'Only the receiving backend server (`api.sparknote.io`) can grant CORS permission via response headers. Adding it to frontend `fetch()` headers only triggers an extra preflight rejection.',
   },
   {
     id: 'dq-11',
@@ -164,7 +164,7 @@ export const DAILY_QUESTIONS: Question[] = [
       { id: 'm3', left: '`WHERE user_id = $1` scans 1,000,000 rows on every click', right: 'Create a composite index on `(user_id, updated_at DESC)`' },
     ],
     explanation:
-      'Batching fixes N+1 hops, narrow column projection + pagination shrinks payload weight, and indexing eliminates sequential scans.',
+      'Batching fixes N+1 hops, fetching only needed columns + pagination shrinks payload weight, and indexing eliminates full-table scans.',
   },
   {
     id: 'dq-12',
@@ -173,14 +173,14 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'Inside a Vercel serverless route, you write `sendWelcomeSequence(user.email); return Response.json({ ok: true });` (intentionally omitting `await` so the user does not wait).',
     prompt: 'What happens in production?',
     choices: [
-      { id: 'a', text: 'The serverless container freezes CPU execution as soon as `Response.json` returns, cutting off `sendWelcomeSequence` mid-flight; use a background job queue (or platform `waitUntil` for tiny tasks)' },
+      { id: 'a', text: 'Serverless CPU freezes on return, killing `sendWelcomeSequence` mid-flight' },
       { id: 'b', text: 'Node automatically spawns a separate background server to finish the promise' },
       { id: 'c', text: 'The response blocks until `sendWelcomeSequence` finishes anyway' },
       { id: 'd', text: 'Vercel retries un-awaited promises 3 times automatically' },
     ],
     correctChoiceId: 'a',
     explanation:
-      'Never rely on fire-and-forget promises after returning a response in serverless environments.',
+      'Never rely on fire-and-forget promises after returning a response in serverless environments; use a background job queue (or platform `waitUntil` for tiny tasks).',
   },
   {
     id: 'dq-13',
@@ -189,7 +189,7 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'You add a per-IP rate limiter using `const hits = new Map()` inside `api/chat.ts` on Netlify Functions.',
     prompt: 'Why is this insufficient to stop an automated script from draining your OpenAI credits?',
     choices: [
-      { id: 'a', text: 'Concurrent serverless instances do not share in-memory `Map` variables (and cold starts reset them); quotas must live in shared storage like Redis/Postgres alongside a provider monthly spend cap' },
+      { id: 'a', text: 'Each serverless instance has its own `Map`; counters need Redis or Postgres' },
       { id: 'b', text: 'JavaScript `Map` keys cannot store IPv6 strings' },
       { id: 'c', text: 'Netlify strips client IP addresses from all incoming requests' },
       { id: 'd', text: 'OpenAI ignores rate limits unless returned with HTTP 200' },
@@ -205,14 +205,14 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'You add `Cache-Control: public, s-maxage=120` to `GET /api/dashboard` to reduce Postgres load. Immediately, users report seeing someone else’s email and notes!',
     prompt: 'Why did that single header leak private data?',
     choices: [
-      { id: 'a', text: '`public, s-maxage` instructs shared CDN edge servers to cache the response by URL and serve User A’s response to User B; authenticated routes must use `private, no-store`' },
+      { id: 'a', text: '`public, s-maxage` cached User A’s response at the CDN edge for everyone' },
       { id: 'b', text: '`s-maxage` disables Row-Level Security inside Postgres' },
       { id: 'c', text: 'CDNs overwrite session cookies when `120` seconds is used' },
       { id: 'd', text: 'HTTPS encryption is bypassed for cached JSON responses' },
     ],
     correctChoiceId: 'a',
     explanation:
-      'Shared CDN caches key by URL by default: never mark personalised responses `public`!',
+      'Shared CDN caches key by URL by default. Never mark personalised responses `public`; authenticated routes should use `private, no-store`.',
   },
   {
     id: 'dq-15',
@@ -221,7 +221,7 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'A user on patchy train Wi-Fi taps "Pay £19" twice because the first response dropped. How do payment APIs like Stripe prevent double-charging?',
     prompt: 'Which mechanism guarantees at-most-once charging across retries?',
     choices: [
-      { id: 'a', text: 'Passing a deterministic Idempotency-Key (tied to the cart/attempt ID) to Stripe, plus disabling the submit button while in flight' },
+      { id: 'a', text: 'Sending a unique Idempotency-Key per attempt and disabling the button' },
       { id: 'b', text: 'Setting `Cache-Control: max-age=3600` on the `POST /api/pay` request' },
       { id: 'c', text: 'Waiting 60 seconds on the server before calling Stripe' },
       { id: 'd', text: 'Storing card numbers in `localStorage` to compare duplicates' },
@@ -237,14 +237,14 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'Your Neon Postgres database is in `us-east-1` (Virginia), while your backend server is deployed in `ap-southeast-1` (Singapore). Every page load runs 5 sequential SQL queries.',
     prompt: 'How much latency is region mismatch alone adding to every page load?',
     choices: [
-      { id: 'a', text: 'Roughly ~1,000ms+ (5 sequential ~220ms ocean round-trips); co-locating your backend in `us-east-1` next to Postgres cuts those 5 DB hops to ~10ms total' },
+      { id: 'a', text: 'Roughly ~1,000ms+ from 5 cross-ocean round-trips back to Virginia' },
       { id: 'b', text: 'Less than 1ms because cloud providers use private fibre' },
       { id: 'c', text: 'Zero latency once you add a B-tree index' },
       { id: 'd', text: 'Only the very first query after deploy pays cross-region latency' },
     ],
     correctChoiceId: 'a',
     explanation:
-      'Indexes cannot beat the speed of light across the Pacific! Always place your backend compute in the exact same region as your primary database.',
+      'Indexes cannot beat the speed of light across the Pacific! Co-locating your backend in `us-east-1` next to Postgres drops those 5 DB hops to ~10ms total.',
   },
   {
     id: 'dq-17',
@@ -253,7 +253,7 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'You create a new `invoices` table via raw SQL in Supabase and query it from the frontend with `supabase-js`. You forgot `ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;`.',
     prompt: 'Who can read and delete rows in `invoices` right now?',
     choices: [
-      { id: 'a', text: 'Anyone on the internet using your public `SUPABASE_ANON_KEY` visible in browser DevTools' },
+      { id: 'a', text: 'Anyone on the internet using your public `SUPABASE_ANON_KEY` in DevTools' },
       { id: 'b', text: 'Nobody, because tables created via SQL deny all access by default' },
       { id: 'c', text: 'Only logged-in users who own the matching `user_id` row' },
       { id: 'd', text: 'Only requests originating from your custom domain' },
@@ -269,7 +269,7 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'You rotate a public analytics key by updating `NEXT_PUBLIC_POSTHOG_KEY` in Vercel’s dashboard, yet live visitors still send events to the old key.',
     prompt: 'What step is still required?',
     choices: [
-      { id: 'a', text: 'Trigger a new deployment/build so Next.js recompiles the client bundle with the updated `NEXT_PUBLIC_*` value' },
+      { id: 'a', text: 'Trigger a new deploy for `NEXT_PUBLIC_*`' },
       { id: 'b', text: 'Flush your local laptop DNS cache' },
       { id: 'c', text: 'Restart Postgres' },
       { id: 'd', text: 'Ask every user to clear browser cookies' },
@@ -285,14 +285,14 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'During a traffic spike, 250 concurrent serverless functions connect directly to Postgres port `5432`, triggering `FATAL: sorry, too many clients already`.',
     prompt: 'What is the standard fix for serverless-to-Postgres traffic?',
     choices: [
-      { id: 'a', text: 'Use your database provider’s transaction connection pooler URL (e.g. PgBouncer / Supavisor on port `6543`) for runtime traffic' },
+      { id: 'a', text: 'Use your provider’s transaction connection pooler URL (port `6543`)' },
       { id: 'b', text: 'Wrap every SQL query in a `setTimeout` of 5 seconds' },
       { id: 'c', text: 'Switch from `async/await` to synchronous XMLHttpRequests' },
       { id: 'd', text: 'Disable TLS on the database connection' },
     ],
     correctChoiceId: 'a',
     explanation:
-      'Connection poolers multiplex hundreds of short-lived serverless invocations across a small pool of persistent Postgres connections.',
+      'Connection poolers (PgBouncer / Supavisor) multiplex hundreds of short-lived serverless invocations across a small pool of persistent Postgres connections.',
   },
   {
     id: 'dq-20',
@@ -301,7 +301,7 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'Your UI expects `{ sentiment: "positive" | "neutral" | "negative", score: number }` from an LLM, and occasionally crashes when the model replies `"Sentiment: positive (0.9)"`.',
     prompt: 'How do you eliminate format drift cleanly?',
     choices: [
-      { id: 'a', text: 'Use API-level Structured Outputs (JSON Schema / Zod) so token sampling is constrained to your exact object shape' },
+      { id: 'a', text: 'Use API-level Structured Outputs (JSON Schema / Zod)' },
       { id: 'b', text: 'Set `temperature: 2.0` so the model explores better formats' },
       { id: 'c', text: 'Write a 40-line regex parser for every phrasing variation' },
       { id: 'd', text: 'Retry in a `while (true)` loop with no max attempts until `JSON.parse` succeeds' },
@@ -317,14 +317,14 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'You added `folder_id UUID REFERENCES folders(id)` to `notes`. Deleting a folder or querying `WHERE folder_id = $1` becomes unexpectedly slow at 300k notes.',
     prompt: 'Why did `REFERENCES folders(id)` not make `WHERE folder_id = $1` fast?',
     choices: [
-      { id: 'a', text: 'Postgres does not automatically create an index on foreign key columns; adding `CREATE INDEX ON notes(folder_id)` fixes both queries and parent deletes' },
+      { id: 'a', text: 'Postgres skips indexing foreign keys; add `CREATE INDEX ON notes(folder_id)`' },
       { id: 'b', text: 'Foreign keys force Postgres to lock the entire database on `SELECT`' },
       { id: 'c', text: 'UUIDs are compared as images rather than bytes' },
       { id: 'd', text: 'Indexes only apply when `SELECT *` is used' },
     ],
     correctChoiceId: 'a',
     explanation:
-      'Always index foreign keys (`user_id`, `folder_id`) explicitly in Postgres.',
+      'Postgres indexes primary keys and `UNIQUE` columns automatically, not foreign keys. Always index foreign keys (`user_id`, `folder_id`) explicitly.',
   },
   {
     id: 'dq-22',
@@ -332,7 +332,7 @@ export const DAILY_QUESTIONS: Question[] = [
     topicTag: 'Health checks',
     prompt: 'What should a load balancer’s `GET /api/health` endpoint verify (and what should it avoid)?',
     choices: [
-      { id: 'a', text: 'Verify the app process is responsive (and optionally a fast `SELECT 1` with a short timeout); avoid calling metered/flaky third-party APIs like OpenAI or Stripe' },
+      { id: 'a', text: 'Check the app process and fast `SELECT 1`, never paid external APIs' },
       { id: 'b', text: 'Run a full test charge on Stripe and a test completion on OpenAI every 5 seconds' },
       { id: 'c', text: 'Return `200 OK` hardcoded even when the process is deadlocked' },
       { id: 'd', text: 'Run pending SQL migrations inside `GET /api/health`' },
@@ -375,7 +375,7 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'You place `fetch("/api/translate", { body: text })` inside `useEffect(() => { ... }, [text, translated])` where the callback calls `setTranslated(...)`.',
     prompt: 'What is the immediate risk?',
     choices: [
-      { id: 'a', text: 'Updating `translated` re-triggers the effect in a tight infinite loop, firing thousands of paid API calls from a single open tab' },
+      { id: 'a', text: 'Updating `translated` loops `useEffect`, firing non-stop paid API calls' },
       { id: 'b', text: 'React blocks `fetch` inside `useEffect` in production builds' },
       { id: 'c', text: 'The browser caches `POST` requests forever by default' },
       { id: 'd', text: 'State updates inside `useEffect` wipe `localStorage`' },
@@ -391,14 +391,14 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'Google login works locally, yet after deploying to `https://sparknote.app`, signing in redirects users to `http://localhost:3000/#access_token=...`.',
     prompt: 'What single setting fixes this?',
     choices: [
-      { id: 'a', text: 'Update the Auth provider’s Site URL to `https://sparknote.app` and keep `http://localhost:3000` in the Allowed Redirect URLs list' },
+      { id: 'a', text: 'Update the Auth provider’s Site URL to `https://sparknote.app`' },
       { id: 'b', text: 'Hardcode `window.location.href = "https://sparknote.app"` on localhost' },
       { id: 'c', text: 'Switch from OAuth to storing passwords in `localStorage`' },
       { id: 'd', text: 'Delete your DNS A record' },
     ],
     correctChoiceId: 'a',
     explanation:
-      'Supabase Auth and Clerk fall back to their configured Site URL (which defaults to localhost on new projects) unless updated for production.',
+      'Supabase Auth and Clerk fall back to their configured Site URL (which defaults to localhost on new projects) unless updated for production, keeping `http://localhost:3000` in Allowed Redirect URLs.',
   },
   {
     id: 'dq-27',
@@ -407,14 +407,14 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'An external enrichment API hangs without closing TCP connections during an outage, causing all your Node API workers to hang waiting on `await fetch(url)`.',
     prompt: 'How do you prevent a slow third-party API from hanging your backend?',
     choices: [
-      { id: 'a', text: 'Pass `signal: AbortSignal.timeout(8000)` to outbound `fetch()` calls and degrade gracefully when it aborts' },
+      { id: 'a', text: 'Pass `signal: AbortSignal.timeout(8000)` to outbound `fetch()` calls' },
       { id: 'b', text: 'Remove `await` so errors are ignored' },
       { id: 'c', text: 'Add more CSS loading skeletons on the frontend' },
       { id: 'd', text: 'Retry immediately 50 times in a `for` loop with zero delay' },
     ],
     correctChoiceId: 'a',
     explanation:
-      'Always bound external network calls with an explicit timeout (`AbortSignal.timeout`) and avoid retry storms.',
+      'Always bound external network calls with an explicit timeout (`AbortSignal.timeout`) and degrade gracefully instead of hanging workers.',
   },
   {
     id: 'dq-28',
@@ -423,7 +423,7 @@ export const DAILY_QUESTIONS: Question[] = [
     context: 'Users upload 15 MB PDF attachments in SparkNote. Your AI routes the raw file bytes through your Vercel serverless function (`POST /api/upload`), which fails with `413 FUNCTION_PAYLOAD_TOO_LARGE`.',
     prompt: 'What is the standard cloud pattern for user file uploads?',
     choices: [
-      { id: 'a', text: 'Have `/api/upload-url` mint a short-lived pre-signed upload URL so the browser uploads the file directly to S3 / R2 / Supabase Storage' },
+      { id: 'a', text: 'Mint a short-lived pre-signed URL so browsers upload straight to S3/R2' },
       { id: 'b', text: 'Base64-encode the 15 MB PDF (making it 20 MB) and send it as JSON' },
       { id: 'c', text: 'Put your master AWS S3 secret key in React so the browser uploads directly without a backend' },
       { id: 'd', text: 'Save the 15 MB PDF into browser `localStorage`' },

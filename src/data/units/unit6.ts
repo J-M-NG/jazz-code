@@ -101,7 +101,7 @@ export const unit6: Unit = {
           context: 'Your `/api/workspaces` endpoint fetches 40 notes (15ms), then loops `for (const note of notes) { note.tags = await getTags(note.id); }`. Each `getTags` query takes only 2ms inside Postgres, yet the API route takes 1,100ms!',
           prompt: 'Where is the other ~1,000ms coming from?',
           choices: [
-            { id: 'a', text: 'Network round-trip latency (~25ms per hop) between your serverless function and cloud Postgres multiplied across 40 sequential `await` calls' },
+            { id: 'a', text: '40 sequential network trips to cloud Postgres (~25ms each)' },
             { id: 'b', text: '`JSON.stringify` takes ~25ms per array element in Node.js' },
             { id: 'c', text: 'Postgres locks the `tags` table for 25ms after every `SELECT`' },
             { id: 'd', text: 'React re-renders the server route 40 times' },
@@ -216,7 +216,7 @@ export const unit6: Unit = {
           context: 'Your Supabase Postgres database is hosted in Frankfurt (`eu-central-1`), and you enable "Global Edge Functions" so your API code runs in the visitor’s city (e.g. Sydney) and makes 4 SQL queries per request back to Frankfurt.',
           prompt: 'Why did making the API function "globally distributed" actually make Sydney requests SLOWER?',
           choices: [
-            { id: 'a', text: 'Running the API in Sydney forced 4 separate Sydney-to-Frankfurt ocean round-trips (~300ms each = 1.2s), whereas running the API in Frankfurt next to the DB costs only 1 ocean trip + four 2ms local DB hops' },
+            { id: 'a', text: 'Sydney API functions made 4 ocean round-trips back to Frankfurt' },
             { id: 'b', text: 'CDNs cannot compress JSON responses outside the US' },
             { id: 'c', text: 'Edge functions disable Postgres indexes' },
             { id: 'd', text: 'HTTPS handshakes run once per SQL row' },
@@ -286,7 +286,7 @@ export const unit6: Unit = {
           context: 'To speed up `GET /api/me/notes`, an AI adds `res.setHeader("Cache-Control", "public, s-maxage=60")` on Vercel. Ten minutes later, a user reports seeing a stranger’s private notes!',
           prompt: 'What caused the cross-account data leak?',
           choices: [
-            { id: 'a', text: '`public, s-maxage=60` instructed the shared CDN edge to cache the response by URL (`/api/me/notes`) and serve the first user’s JSON to every subsequent visitor hitting that edge node for 60 seconds' },
+            { id: 'a', text: '`public, s-maxage=60` cached User A’s response at the CDN edge' },
             { id: 'b', text: 'Postgres mixed up connections under load' },
             { id: 'c', text: '60 seconds is longer than JWT expiration' },
             { id: 'd', text: 'Browser `localStorage` synced across different computers' },
@@ -388,7 +388,7 @@ export const unit6: Unit = {
           context: 'You defined `user_id UUID REFERENCES users(id)` on your `notes` table in Postgres and assumed Postgres automatically indexed `notes.user_id`. Now `WHERE user_id = $1` takes 900ms as the table grows.',
           prompt: 'What surprised you here?',
           choices: [
-            { id: 'a', text: 'Postgres automatically indexes primary keys (`users.id`), NOT foreign key columns (`notes.user_id`); you must add `CREATE INDEX` on foreign keys yourself' },
+            { id: 'a', text: 'Postgres skips indexing foreign keys; add `CREATE INDEX`' },
             { id: 'b', text: 'UUID columns cannot be indexed in Postgres' },
             { id: 'c', text: 'Indexes stop working once a table exceeds 10,000 rows' },
             { id: 'd', text: '`REFERENCES` disables query caching' },

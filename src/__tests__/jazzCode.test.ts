@@ -67,6 +67,22 @@ describe('Curriculum & Diagram Integrity', () => {
       seen.add(dq.id);
     }
   });
+
+  it('keeps MCQ correct choice length balanced (<= 1.6x average wrong choice)', () => {
+    const allQuestions = [
+      ...ALL_LESSONS.flatMap((l) => l.checks),
+      ...DAILY_QUESTIONS,
+    ];
+    for (const q of allQuestions) {
+      if (q.kind !== 'mcq') continue;
+      const correct = q.choices.find((c) => c.id === q.correctChoiceId);
+      const wrong = q.choices.filter((c) => c.id !== q.correctChoiceId);
+      expect(correct).toBeDefined();
+      const avgWrong =
+        wrong.reduce((sum, c) => sum + c.text.length, 0) / wrong.length;
+      expect(correct!.text.length / avgWrong).toBeLessThanOrEqual(1.6);
+    }
+  });
 });
 
 describe('Gamification & Streak Engine', () => {

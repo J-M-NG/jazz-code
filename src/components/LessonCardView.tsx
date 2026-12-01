@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import type { LessonCard } from '../types/curriculum';
+import { renderInlineCode } from '../utils/formatText';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
 
 /** Splits a long paragraph into airy 2-sentence paragraphs for comfortable reading. */
@@ -40,12 +41,11 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
   if (card.type === 'story') {
     const paragraphs = splitIntoShortParagraphs(card.body);
     return (
-      <section className="jc-section">
-        <h2 style={{ marginBottom: 'var(--jm-space-3)' }}>{card.title}</h2>
+      <section className="jc-section jc-section--flow">
         <div className="jc-prose-stack">
           {paragraphs.map((p, idx) => (
             <p key={idx} className="jc-prose" style={{ margin: 0 }}>
-              {p}
+              {renderInlineCode(p)}
             </p>
           ))}
         </div>
@@ -53,7 +53,7 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
           <details className="jm-details" style={{ marginTop: 'var(--jm-space-4)' }}>
             <summary>Everyday analogy</summary>
             <div className="jm-details__text" style={{ fontSize: 'var(--jm-font-size-md)', lineHeight: 1.65 }}>
-              {card.analogy.text}
+              {renderInlineCode(card.analogy.text)}
             </div>
           </details>
         )}
@@ -63,11 +63,10 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
 
   if (card.type === 'diagram') {
     return (
-      <section className="jc-section">
-        <h2 style={{ marginBottom: 'var(--jm-space-2)' }}>{card.title}</h2>
+      <section className="jc-section jc-section--flow">
         <ArchitectureDiagram spec={card.diagram} />
         <p className="jc-prose" style={{ margin: 'var(--jm-space-4) 0 0' }}>
-          <strong>Takeaway:</strong> {card.takeaway}
+          {renderInlineCode(card.takeaway)}
         </p>
       </section>
     );
@@ -75,7 +74,7 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
 
   if (card.type === 'tradeoff') {
     return (
-      <section className="jc-section">
+      <section className="jc-section jc-section--flow">
         <h2 style={{ marginBottom: 'var(--jm-space-3)' }}>{card.title}</h2>
         <div
           className="jm-table-wrap"
@@ -95,10 +94,10 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
               {card.options.map((opt) => (
                 <tr key={opt.name}>
                   <td>
-                    <strong>{opt.name}</strong>
+                    <strong>{renderInlineCode(opt.name)}</strong>
                   </td>
-                  <td>{opt.whenToUse}</td>
-                  <td className="jm-secondary-text">{opt.watchOut}</td>
+                  <td>{renderInlineCode(opt.whenToUse)}</td>
+                  <td className="jm-secondary-text">{renderInlineCode(opt.watchOut)}</td>
                 </tr>
               ))}
             </tbody>
@@ -109,14 +108,14 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
   }
 
   return (
-    <section className="jc-section">
+    <section className="jc-section jc-section--prompt">
       <h2 style={{ marginBottom: 'var(--jm-space-2)' }}>{card.title}</h2>
       <p className="jc-prose" style={{ margin: 0 }}>
-        {card.explanation}
+        {renderInlineCode(card.explanation)}
       </p>
       <div className="jc-prompt-figure">
         <div className="jc-prompt-figure__bar">
-          <span>What to tell your AI</span>
+          <span>Prompt</span>
           <button
             type="button"
             className="jm-button jm-button--secondary"
@@ -147,7 +146,7 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
           style={{ margin: 'var(--jm-space-3) 0 0', fontSize: 'var(--jm-font-size-md)', lineHeight: 1.6 }}
         >
           <strong style={{ color: 'var(--jm-colour-error-text)' }}>Avoid this:</strong>{' '}
-          {card.antiPattern}
+          {renderInlineCode(card.antiPattern)}
         </p>
       )}
     </section>

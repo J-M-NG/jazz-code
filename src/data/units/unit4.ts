@@ -91,7 +91,7 @@ export const unit4: Unit = {
           context: 'Your AI wrote prompt text saying "Return ONLY valid JSON with no markdown backticks", yet 1 in 20 production calls still wraps the JSON in ```json fences and crashes `JSON.parse()`.',
           prompt: 'What is the most reliable fix?',
           choices: [
-            { id: 'a', text: 'Use the provider’s native Structured Outputs / `response_format` JSON schema parameter and validate with Zod on the server' },
+            { id: 'a', text: 'Use native Structured Outputs / `response_format` with Zod validation' },
             { id: 'b', text: 'Add "IMPORTANT: DO NOT USE BACKTICKS OR YOU WILL BE PENALISED" in all caps to the system prompt' },
             { id: 'c', text: 'Switch from `POST` to `GET` so the response is URL-encoded instead' },
             { id: 'd', text: 'Run `eval()` in the browser instead of `JSON.parse()`' },
@@ -210,7 +210,7 @@ export const unit4: Unit = {
           context: 'Your `/api/webhooks/stripe` route calls `const body = await req.json()` and passes `JSON.stringify(body)` into `stripe.webhooks.constructEvent(...)`. Every real Stripe webhook fails with `No signatures found matching the expected signature`.',
           prompt: 'Why is signature verification failing?',
           choices: [
-            { id: 'a', text: 'Parsing and re-stringifying JSON alters whitespace/key order, breaking the cryptographic signature computed over the exact raw request bytes (`await req.text()`)' },
+            { id: 'a', text: 'Re-stringifying JSON alters whitespace, breaking the raw-bytes signature check' },
             { id: 'b', text: 'Stripe webhooks only work over HTTP, not HTTPS' },
             { id: 'c', text: '`constructEvent` requires your Stripe publishable key (`pk_live_...`) instead of `whsec_...`' },
             { id: 'd', text: 'Webhook routes must include user session authentication middleware' },
@@ -275,7 +275,7 @@ export const unit4: Unit = {
           context: 'In SparkNote, generating a long weekly review works locally in 14 seconds, yet frequently fails with `504 Gateway Timeout` on your free-tier serverless deployment.',
           prompt: 'Why does switching to a streamed response help both UX and reliability here?',
           choices: [
-            { id: 'a', text: 'Streaming begins sending response headers and initial bytes within hundreds of milliseconds, keeping the connection active and giving immediate visual progress' },
+            { id: 'a', text: 'It sends initial headers and chunks fast, avoiding timeouts and frozen spinners' },
             { id: 'b', text: 'Streaming reduces the number of input tokens OpenAI bills you for by 80%' },
             { id: 'c', text: 'Streaming moves LLM inference onto the user’s GPU in the browser' },
             { id: 'd', text: 'Streaming bypasses backend authentication checks' },
@@ -389,7 +389,7 @@ export const unit4: Unit = {
           context: 'Your AI adds rate limiting to a Vercel serverless function using `const ipCounts = new Map<string, number>()` at the top of `api/summarise.ts`.',
           prompt: 'Why will determined bots still bypass this rate limiter under load?',
           choices: [
-            { id: 'a', text: 'Each concurrent serverless container has its own isolated memory `Map`, and cold starts wipe it clean; shared state like Redis or Postgres is required' },
+            { id: 'a', text: 'Each serverless instance has its own isolated `Map`, so counters need Redis or Postgres' },
             { id: 'b', text: 'JavaScript `Map` objects clear themselves every 60 seconds' },
             { id: 'c', text: 'Serverless functions cannot read request headers to identify users' },
             { id: 'd', text: 'HTTP 429 responses automatically retry on the server' },
@@ -489,7 +489,7 @@ export const unit4: Unit = {
           topicTag: 'Incident prevention',
           prompt: 'You want SparkNote to refresh a note’s AI summary after the user edits a note, without risking infinite loops or billing spikes on every keystroke. Which design is safest?',
           choices: [
-            { id: 'a', text: 'Trigger summary generation from an explicit "Update summary" button (or server-side on explicit Save when content hash changed), backed by a per-minute server rate limit' },
+            { id: 'a', text: 'Run it on explicit "Update summary" clicks, backed by a server rate limit' },
             { id: 'b', text: 'Put `fetch("/api/summarise")` inside `useEffect` watching `[noteText, summary]`' },
             { id: 'c', text: 'Call `/api/summarise` directly inside the `<textarea onChange={...} />` handler on every keypress' },
             { id: 'd', text: 'Poll `/api/summarise` inside `setInterval` every 3 seconds' },
@@ -550,7 +550,7 @@ export const unit4: Unit = {
           topicTag: 'Cost control',
           prompt: 'Even after adding authentication and per-user rate limits in your code, why should you still configure a hard monthly spend limit in OpenAI / Anthropic’s dashboard?',
           choices: [
-            { id: 'a', text: 'It acts as an independent circuit breaker if a bug in your own code or a leaked server key bypasses your app’s rate limiter' },
+            { id: 'a', text: 'It acts as a hard circuit breaker if a bug or leaked key bypasses your app' },
             { id: 'b', text: 'LLM APIs reject all requests until a monthly cap is lowered below $50' },
             { id: 'c', text: 'Setting a billing limit automatically enables JSON Structured Outputs' },
             { id: 'd', text: 'It prevents browser CORS errors on `/api` routes' },

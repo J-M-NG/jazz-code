@@ -63,7 +63,7 @@ export const unit5: Unit = {
           context: 'You ask your AI to send a daily 8am digest email using `node-cron` (`cron.schedule("0 8 * * *", ...)`) inside `server.ts`, then deploy to Vercel serverless functions. No emails ever send at 8am.',
           prompt: 'Why did `node-cron` never fire?',
           choices: [
-            { id: 'a', text: 'Serverless functions sleep when no HTTP request is active; scheduled work on serverless requires external/platform Cron triggers hitting an HTTP route' },
+            { id: 'a', text: 'Serverless functions sleep between requests; scheduled jobs need a Cron trigger' },
             { id: 'b', text: '`node-cron` only runs in browser tabs' },
             { id: 'c', text: 'Vercel blocks outbound email ports unless CORS is enabled' },
             { id: 'd', text: 'Cron expressions use local laptop timezone instead of UTC' },
@@ -161,7 +161,7 @@ export const unit5: Unit = {
           context: 'You update `VITE_SUPABASE_URL` in your Netlify dashboard from a staging project to your production project and refresh your live site immediately. The browser Network tab still sends requests to the old staging URL.',
           prompt: 'Why is the live site still using the old URL?',
           choices: [
-            { id: 'a', text: '`VITE_*` variables are statically embedded during `npm run build`, so you must trigger a new build/deploy for the updated value to take effect' },
+            { id: 'a', text: '`VITE_*` variables are baked in at build time, so you must trigger a new deploy' },
             { id: 'b', text: 'Netlify caches DNS records for 48 hours after editing environment variables' },
             { id: 'c', text: 'Supabase URLs are stored permanently in browser `localStorage`' },
             { id: 'd', text: 'You must rename the variable without the `VITE_` prefix so Vite reads it dynamically' },
@@ -256,7 +256,7 @@ export const unit5: Unit = {
           context: 'To silence a CORS error in React, an AI adds `mode: "no-cors"` to `fetch("https://api.example.com/notes")`. The red CORS error disappears, yet `await res.json()` now throws `SyntaxError: Unexpected end of input`.',
           prompt: 'Why did `mode: "no-cors"` break reading the JSON?',
           choices: [
-            { id: 'a', text: '`mode: "no-cors"` returns an opaque response with status 0 and an unreadable empty body by design; CORS must be enabled on the backend server (or routed via your own backend proxy)' },
+            { id: 'a', text: '`no-cors` hides the response body by design; CORS must be set on the backend' },
             { id: 'b', text: '`no-cors` requires XML instead of JSON' },
             { id: 'c', text: 'You also need `"Access-Control-Allow-Origin": "*"` inside the `fetch` request headers' },
             { id: 'd', text: 'Browsers strip JSON bodies over HTTP/2 when `no-cors` is set' },
@@ -422,7 +422,7 @@ export const unit5: Unit = {
           topicTag: 'Refactoring',
           prompt: 'What is the safest rule when asking an AI assistant to break up a large, tangled file?',
           choices: [
-            { id: 'a', text: 'Do a pure refactor with zero feature changes first, verify `tsc` and tests pass, commit to Git, and add new features in the next prompt' },
+            { id: 'a', text: 'Run a pure refactor with no feature changes, pass tests, then add new features' },
             { id: 'b', text: 'Combine splitting 6 files with adding Stripe billing and redesigning the UI in one prompt to save tokens' },
             { id: 'c', text: 'Disable TypeScript strict mode (`any` everywhere) so extracted files compile faster' },
             { id: 'd', text: 'Put every function into its own 5-line file across 200 folders' },
@@ -457,7 +457,7 @@ export const unit5: Unit = {
           topicTag: 'Hosting runtimes',
           prompt: 'You are building a collaborative whiteboard that keeps live WebSocket rooms in memory and converts recordings with `ffmpeg` over 90 seconds. Which hosting tier fits naturally?',
           choices: [
-            { id: 'a', text: 'An always-on container/server (Railway, Fly.io, Render) plus background workers' },
+            { id: 'a', text: 'An always-on container (Railway / Fly.io) plus a worker' },
             { id: 'b', text: 'GitHub Pages static hosting' },
             { id: 'c', text: 'Default 10-second serverless functions with no external state' },
             { id: 'd', text: 'A DNS CNAME record alone' },
@@ -472,7 +472,7 @@ export const unit5: Unit = {
           topicTag: 'CORS & third-party APIs',
           prompt: 'Your React frontend calls `https://api.notion.com/v1/pages` directly with a Notion token and gets blocked by CORS. What is the right architectural fix?',
           choices: [
-            { id: 'a', text: 'Call Notion from your own backend `/api/notion` route (which hides your Notion secret AND bypasses browser CORS since server-to-server HTTP has no CORS restriction)' },
+            { id: 'a', text: 'Call Notion from your own backend `/api/notion` route' },
             { id: 'b', text: 'Add `mode: "no-cors"` to the browser `fetch` call' },
             { id: 'c', text: 'Ask Notion support to add `http://localhost:5173` to their CORS header' },
             { id: 'd', text: 'Prefix the Notion token with `VITE_` in `.env`' },

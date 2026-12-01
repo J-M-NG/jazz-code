@@ -110,7 +110,7 @@ export const unit3: Unit = {
           context: 'You committed `.env` once yesterday on a local branch, then added `.env` to `.gitignore` today before pushing to GitHub.',
           prompt: 'What happens when you run `git push`?',
           choices: [
-            { id: 'a', text: 'Your secret key is still pushed inside yesterday’s commit, AND Git keeps tracking `.env` until you untrack it and rotate the key' },
+            { id: 'a', text: 'Yesterday’s commit still leaks the key, and Git keeps tracking `.env` until untracked' },
             { id: 'b', text: '`.gitignore` automatically scrubs `.env` out of all previous commits before uploading' },
             { id: 'c', text: 'GitHub rejects the push automatically for every file named `.env`' },
             { id: 'd', text: 'The key is safe as long as you rename `.env` to `.env.production` afterwards' },
@@ -209,7 +209,7 @@ export const unit3: Unit = {
           context: 'You spot two keys in a Next.js + Supabase + OpenAI project: `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_OPENAI_API_KEY`.',
           prompt: 'Which statement accurately assesses these two variables?',
           choices: [
-            { id: 'a', text: 'The Supabase anon key is designed to be public (when paired with RLS), whereas `NEXT_PUBLIC_OPENAI_API_KEY` leaks your billing key to every visitor and must move to a server-only variable' },
+            { id: 'a', text: 'Supabase anon is meant to be public with RLS; `NEXT_PUBLIC_OPENAI_API_KEY` leaks your key' },
             { id: 'b', text: 'Both are safe as long as `.env.local` is in `.gitignore`' },
             { id: 'c', text: 'Both must be hidden on the server because no key may ever appear in browser requests' },
             { id: 'd', text: 'Renaming `NEXT_PUBLIC_OPENAI_API_KEY` to `VITE_OPENAI_API_KEY` hides it from DevTools' },
@@ -274,7 +274,7 @@ export const unit3: Unit = {
           context: 'After Google OAuth works on `localhost:5173`, you deploy SparkNote to `https://sparknote.app`. Clicking "Sign in with Google" logs in and then unexpectedly redirects users back to `http://localhost:5173`!',
           prompt: 'Where is the misconfiguration?',
           choices: [
-            { id: 'a', text: 'Your auth provider’s Site URL / Redirect URLs still default to `http://localhost:5173` instead of `https://sparknote.app`' },
+            { id: 'a', text: 'Your auth provider’s Site URL still defaults to `http://localhost:5173`' },
             { id: 'b', text: 'Google OAuth requires a separate Google Cloud project for localhost and production' },
             { id: 'c', text: 'Your DNS CNAME record is pointing back to 127.0.0.1' },
             { id: 'd', text: 'Cookies cannot be set over HTTPS without disabling CORS' },
@@ -379,7 +379,7 @@ export const unit3: Unit = {
           context: 'You enable RLS on your `notes` table in Supabase, and suddenly your own backend API route stops returning any notes: so your AI switches the backend client to use `SUPABASE_SERVICE_ROLE_KEY` and writes `supabase.from("notes").select("*").eq("id", req.query.noteId)`.',
           prompt: 'What subtle vulnerability did your AI just introduce?',
           choices: [
-            { id: 'a', text: 'The `service_role` key bypasses RLS completely, and the query only filters by `id` without `.eq("user_id", currentUser.id)`, letting any user read any note ID' },
+            { id: 'a', text: '`service_role` bypasses RLS and the query omits `.eq("user_id", currentUser.id)`' },
             { id: 'b', text: '`service_role` keys expire every 60 minutes in production' },
             { id: 'c', text: 'Enabling RLS prevents `service_role` from reading rows unless you disable RLS again' },
             { id: 'd', text: 'Using `.eq("id", ...)` exposes your database connection string in the response headers' },
@@ -512,7 +512,7 @@ export const unit3: Unit = {
           topicTag: 'Secret boundaries',
           prompt: 'Your API route `POST /api/notes/delete` expects `{ "noteId": "99", "userId": "7" }` in the request body and runs `DELETE FROM notes WHERE id = body.noteId AND user_id = body.userId`. Is this secure?',
           choices: [
-            { id: 'a', text: 'No: an attacker can pass someone else’s `userId` in the JSON body; `userId` must come from the verified server session/JWT, never the request body' },
+            { id: 'a', text: 'No: `userId` must come from the verified server session, never the JSON body' },
             { id: 'b', text: 'Yes, because the SQL query checks both `id` and `user_id`' },
             { id: 'c', text: 'Yes, as long as the site uses HTTPS so nobody on Wi-Fi can edit the JSON' },
             { id: 'd', text: 'No, because `DELETE` queries should only run in browser localStorage' },
@@ -540,7 +540,7 @@ export const unit3: Unit = {
           topicTag: 'Private -> public repos',
           prompt: 'You developed SparkNote in a private GitHub repo where you committed `.env` two weeks ago, deleted `.env` last week, and now want to switch the repo visibility to Public. What is true?',
           choices: [
-            { id: 'a', text: 'Making the repo public exposes the entire commit history including two weeks ago, so you must rotate any secrets that ever touched the repo first' },
+            { id: 'a', text: 'Old commits stay in Git history, so rotate any secrets before going public' },
             { id: 'b', text: 'GitHub hides commits made while the repo was private' },
             { id: 'c', text: 'Deleting `.env` on `main` automatically purges it from older commits' },
             { id: 'd', text: 'Only repo collaborators can run `git log` on public repositories' },

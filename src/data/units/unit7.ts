@@ -116,7 +116,7 @@ export const unit7: Unit = {
           context: 'To make `POST /api/import` feel instant on Vercel, your AI removes `await` in front of `importAll300Pages(userId)` and immediately returns `200 OK`. In production, imports stop randomly after 2 or 3 pages with zero errors.',
           prompt: 'Why did removing `await` break the import in production after working on localhost?',
           choices: [
-            { id: 'a', text: 'Local Node keeps running after sending a response, whereas serverless runtimes freeze/terminate CPU execution the instant the HTTP response is returned' },
+            { id: 'a', text: 'Serverless runtimes freeze CPU the moment an HTTP response is returned' },
             { id: 'b', text: 'TypeScript strips un-awaited async functions during `npm run build`' },
             { id: 'c', text: 'Postgres rolls back queries that are not awaited on the client' },
             { id: 'd', text: 'HTTPS closes outbound sockets when status 200 is used instead of 201' },
@@ -181,7 +181,7 @@ export const unit7: Unit = {
           context: 'SparkNote goes viral. Your Vercel functions scale effortlessly to 300 concurrent invocations, yet requests start failing with `too many clients already` from Postgres.',
           prompt: 'What is the immediate fix?',
           choices: [
-            { id: 'a', text: 'Point runtime serverless functions at your Postgres provider’s pooled connection string (e.g. PgBouncer / Supavisor transaction pooler) instead of the direct database port' },
+            { id: 'a', text: 'Switch runtime functions to the Postgres transaction pooler URL (port `6543`)' },
             { id: 'b', text: 'Move your database connection string into a `VITE_` variable so browsers connect directly' },
             { id: 'c', text: 'Create a new `PostgresClient` inside every component render' },
             { id: 'd', text: 'Switch all `SELECT` queries to `POST` requests' },
@@ -298,7 +298,7 @@ export const unit7: Unit = {
           context: 'An AI builds `GET /api/health` to verify "all systems operational" by running `SELECT 1` on Postgres AND sending a `"ping"` prompt to OpenAI every time `/api/health` is called. Your load balancer checks health every 5 seconds across 3 regions.',
           prompt: 'What goes wrong in production?',
           choices: [
-            { id: 'a', text: 'The load balancer triggers ~50,000 paid OpenAI calls per day even with zero users, AND if OpenAI has a brief hiccup, your load balancer marks your entire app dead (503) even for non-AI note reading!' },
+            { id: 'a', text: 'Health pings rack up OpenAI bills, and an OpenAI blip takes the whole site down' },
             { id: 'b', text: 'Load balancers only support `POST /api/health` requests' },
             { id: 'c', text: '`SELECT 1` deletes the first row of your database' },
             { id: 'd', text: 'Health checks fail unless they return HTML instead of JSON' },
@@ -368,7 +368,7 @@ export const unit7: Unit = {
           context: 'To prevent duplicate webhook processing, your AI writes: `const seen = await db.findEvent(id); if (seen) return 200; await grantCredits(userId, 100); await db.saveEvent(id);`. Two identical webhook deliveries arrive 5ms apart, and the user gets 200 credits!',
           prompt: 'Why did the `if (seen)` check fail to stop double credits?',
           choices: [
-            { id: 'a', text: 'Classic check-then-act race condition: both concurrent requests ran `findEvent(id)` before either reached `saveEvent(id)`; an atomic `UNIQUE` insert inside a DB transaction prevents the race' },
+            { id: 'a', text: 'Both requests ran `findEvent` before `saveEvent`; use an atomic `UNIQUE` insert' },
             { id: 'b', text: 'Stripe changes `event.id` on every webhook retry' },
             { id: 'c', text: '`async/await` runs single-threaded across separate serverless containers' },
             { id: 'd', text: 'Returning HTTP 200 tells Stripe to retry the webhook again' },
@@ -420,7 +420,7 @@ export const unit7: Unit = {
           context: 'SparkNote launches on Product Hunt: 400 concurrent serverless requests hit your app, power users complain the sidebar takes 5 seconds, and Postgres starts rejecting connections.',
           prompt: 'Which set of changes fixes both the connection errors and the 5-second sidebar?',
           choices: [
-            { id: 'a', text: 'Switch runtime functions to the Postgres transaction pooler URL (co-located in the same region), index `notes(user_id, updated_at DESC)`, and paginate `GET /api/notes` selecting only lightweight metadata columns' },
+            { id: 'a', text: 'Use a same-region DB pooler, index `notes(user_id, updated_at)`, and paginate metadata' },
             { id: 'b', text: 'Add `Cache-Control: public, s-maxage=600` to `GET /api/notes` and move API functions to global edge nodes far from Postgres' },
             { id: 'c', text: 'Move `notes` into a local SQLite file inside the Vercel function container' },
             { id: 'd', text: 'Fetch each note’s tags inside a sequential `for (... await ...)` loop so each query is smaller' },

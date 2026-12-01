@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { BookOpen, Check, Copy } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
 import { ALL_UNITS } from '../data/units';
+import { renderInlineCode } from '../utils/formatText';
 
 interface PromptEntry {
   id: string;
@@ -143,9 +144,9 @@ export const PromptsView: React.FC<PromptsViewProps> = ({ onOpenLesson }) => {
               </div>
               <p
                 className="jm-secondary-text"
-                style={{ margin: '0 0 var(--jm-space-3)', fontSize: 'var(--jm-font-size-sm)' }}
+                style={{ margin: '0 0 var(--jm-space-3)', fontSize: 'var(--jm-font-size-md)' }}
               >
-                {item.explanation}
+                {renderInlineCode(item.explanation)}
               </p>
               <div className="jc-prompt-figure">
                 <div className="jc-prompt-figure__bar">

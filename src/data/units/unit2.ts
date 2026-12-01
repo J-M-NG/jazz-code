@@ -167,7 +167,7 @@ export const unit2: Unit = {
           context: 'You let users attach screenshots to notes in SparkNote by converting PNGs to base64 strings and saving them in `localStorage`. After 4 screenshots, saving silently stops working.',
           prompt: 'What limit did SparkNote hit?',
           choices: [
-            { id: 'a', text: 'Browsers cap `localStorage` at roughly 5 MB per origin, and base64 images quickly throw a `QuotaExceededError`' },
+            { id: 'a', text: 'Browsers cap `localStorage` at ~5 MB per site, triggering `QuotaExceededError`' },
             { id: 'b', text: '`localStorage` automatically expires keys larger than 100 KB after 5 minutes' },
             { id: 'c', text: '`JSON.stringify` strips image strings for CORS security' },
             { id: 'd', text: 'React truncates state arrays once they exceed 4 items' },
@@ -192,7 +192,7 @@ export const unit2: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Match your database to your hosting model',
-          body: 'When SparkNote outgrows localStorage, AI tools usually suggest either SQLite or Postgres. SQLite stores your entire database in a single file on disk: fast and simple on an always-on server, but broken on serverless platforms (like Vercel functions) whose temporary disks reset constantly. Managed Postgres (Supabase, Neon) runs over the network and works everywhere.',
+          body: 'Once your app outgrows `localStorage`, AI tools usually suggest SQLite or Postgres. SQLite keeps the whole database in one local file. That is simple on an always-on server, but on serverless hosts like Vercel the temporary disk wipes between runs. Managed Postgres (Supabase or Neon) runs over the network and works everywhere.',
         },
         {
           type: 'tradeoff',
@@ -207,7 +207,7 @@ export const unit2: Unit = {
             {
               name: 'Local SQLite file',
               whenToUse: 'Desktop apps, CLI tools, or single-VPS apps (Fly.io/Railway) with an attached persistent volume.',
-              watchOut: 'Never store a SQLite `.db` file on an ephemeral serverless filesystem: every deploy or cold start wipes user data.',
+              watchOut: 'Never store a SQLite `.db` file on a temporary serverless disk: every deploy or restart wipes user data.',
             },
           ],
         },
@@ -229,9 +229,9 @@ export const unit2: Unit = {
           context: 'You deploy a Next.js app using Prisma with `provider = "sqlite"` (`file:./prod.db`) to Vercel. Signups appear to work, then vanish 15 minutes later.',
           prompt: 'Why did the rows disappear?',
           choices: [
-            { id: 'a', text: 'Serverless functions run in short-lived read-only/ephemeral containers, so local disk writes vanish when instances recycle' },
+            { id: 'a', text: 'Serverless containers use temporary disks that wipe when instances recycle' },
             { id: 'b', text: 'SQLite deletes unindexed tables automatically when idle' },
-            { id: 'c', text: 'Prisma requires a paid license to persist rows in production' },
+            { id: 'c', text: 'Prisma requires a paid license to save rows in production' },
             { id: 'd', text: 'Vercel rolls back databases whenever a user logs out' },
           ],
           correctChoiceId: 'a',
@@ -316,7 +316,7 @@ export const unit2: Unit = {
           context: 'Your AI proposes storing all of a user’s notes as a JSON array inside a single `users.notes_json` column.',
           prompt: 'What will hurt most if you accept this design?',
           choices: [
-            { id: 'a', text: 'Editing a single note requires overwriting the entire array, risking lost edits across tabs and making pagination or per-note sharing awkward' },
+            { id: 'a', text: 'Editing one note overwrites the whole array, making pagination and sharing awkward' },
             { id: 'b', text: 'Postgres cannot store JSON strings longer than 255 characters' },
             { id: 'c', text: 'Foreign keys stop working across the rest of the database' },
             { id: 'd', text: 'TypeScript cannot parse arrays returned from SQL queries' },

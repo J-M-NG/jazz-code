@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
 import type { DiagramNode, DiagramNodeKind, DiagramSpec } from '../types/curriculum';
+import { renderInlineCode } from '../utils/formatText';
 
 const KIND_ROLE: Record<DiagramNodeKind, string> = {
   browser: 'Runs in the visitor’s web browser. Anything sent here is public.',
@@ -15,15 +16,12 @@ const KIND_ROLE: Record<DiagramNodeKind, string> = {
   external: 'Third-party service outside your app communicating over the network.',
 };
 
-const NODE_W = 152;
-const NODE_H = 58;
-
-function getNodeCenter(col: number, row: number): { x: number; y: number } {
-  return {
-    x: 84 + col * 156,
-    y: 44 + row * 76,
-  };
-}
+const NODE_W = 140;
+const NODE_H = 54;
+const COL_STEP = 236;
+const ROW_STEP = 108;
+const PAD_X = 36;
+const PAD_Y = 28;
 
 function getEdgeEndpoints(
   x1: number,
@@ -37,8 +35,8 @@ function getEdgeEndpoints(
     return { sx: x1, sy: y1, ex: x2, ey: y2 };
   }
 
-  const halfW = NODE_W / 2 + 3;
-  const halfH = NODE_H / 2 + 3;
+  const halfW = NODE_W / 2 + 4;
+  const halfH = NODE_H / 2 + 4;
 
   const scale1 = Math.min(
     dx !== 0 ? halfW / Math.abs(dx) : Infinity,
@@ -46,8 +44,8 @@ function getEdgeEndpoints(
   );
 
   const scale2 = Math.min(
-    dx !== 0 ? (halfW + 5) / Math.abs(dx) : Infinity,
-    dy !== 0 ? (halfH + 5) / Math.abs(dy) : Infinity
+    dx !== 0 ? (halfW + 6) / Math.abs(dx) : Infinity,
+    dy !== 0 ? (halfH + 6) / Math.abs(dy) : Infinity
   );
 
   return {
@@ -75,6 +73,24 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
   const nodeMap = new Map(spec.nodes.map((n) => [n.id, n]));
   const totalSteps = spec.edges.length;
 
+  const cols = spec.nodes.map((n) => n.col);
+  const rows = spec.nodes.map((n) => n.row);
+  const minCol = cols.length ? Math.min(...cols) : 0;
+  const maxCol = cols.length ? Math.max(...cols) : 0;
+  const minRow = rows.length ? Math.min(...rows) : 0;
+  const maxRow = rows.length ? Math.max(...rows) : 0;
+
+  const colCount = Math.max(1, maxCol - minCol + 1);
+  const rowCount = Math.max(1, maxRow - minRow + 1);
+
+  const viewWidth = PAD_X * 2 + (colCount - 1) * COL_STEP + NODE_W;
+  const viewHeight = PAD_Y * 2 + (rowCount - 1) * ROW_STEP + NODE_H;
+
+  const getNodeCenter = (node: DiagramNode): { x: number; y: number } => ({
+    x: PAD_X + NODE_W / 2 + (node.col - minCol) * COL_STEP,
+    y: PAD_Y + NODE_H / 2 + (node.row - minRow) * ROW_STEP,
+  });
+
   const activeEdge =
     stepIndex !== null && stepIndex >= 0 && stepIndex < totalSteps
       ? spec.edges[stepIndex]
@@ -101,7 +117,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
     setSelectedNodeId(null);
   };
 
-  let inspectorTitle = 'Overview';
+  let inspectorTitle: string | null = null;
   let inspectorBody = spec.caption;
 
   if (activeEdge && stepIndex !== null) {
@@ -112,7 +128,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
     if (activeEdge.detail) {
       inspectorBody = activeEdge.detail;
     } else if (activeEdge.danger) {
-      inspectorBody = `Failure or blocked path between ${fromNode?.label ?? 'source'} and ${toNode?.label ?? 'destination'}. ${toNode ? describeNode(toNode) : ''}`;
+      inspectorBody = `Blocked or failing path between ${fromNode?.label ?? 'source'} and ${toNode?.label ?? 'destination'}. ${toNode ? describeNode(toNode) : ''}`;
     } else {
       inspectorBody = `${fromNode?.label ?? 'Source'} communicates with ${toNode?.label ?? 'destination'}${hopLabel}. ${toNode ? describeNode(toNode) : ''}`;
     }
@@ -180,7 +196,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
                     fontSize: 'var(--jm-font-size-xs)',
                   }}
                 >
-                  <RotateCcw size={12} aria-hidden="true" /> All
+                  <RotateCcw size={12} aria-hidden="true" /> Reset
                 </button>
               </>
             )}
@@ -190,11 +206,11 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
 
       <div className="jm-diagram__canvas">
         <svg
-          viewBox="0 0 640 240"
+          viewBox={`0 0 ${viewWidth} ${viewHeight}`}
           width="100%"
           role="img"
           aria-label={spec.title}
-          style={{ display: 'block', height: 'auto' }}
+          style={{ display: 'block', height: 'auto', margin: '0 auto' }}
         >
           <defs>
             <marker
@@ -232,27 +248,25 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
             </marker>
           </defs>
 
+          {/* Pass 1: edge lines & arrowheads */}
           {spec.edges.map((edge, idx) => {
             const fromNode = nodeMap.get(edge.from);
             const toNode = nodeMap.get(edge.to);
             if (!fromNode || !toNode) return null;
 
-            const p1 = getNodeCenter(fromNode.col, fromNode.row);
-            const p2 = getNodeCenter(toNode.col, toNode.row);
+            const p1 = getNodeCenter(fromNode);
+            const p2 = getNodeCenter(toNode);
             const { sx, sy, ex, ey } = getEdgeEndpoints(p1.x, p1.y, p2.x, p2.y);
-
-            const mx = (sx + ex) / 2;
-            const my = (sy + ey) / 2;
             const isStepActive = stepIndex === idx;
 
             let stroke = 'var(--jm-colour-border-strong)';
             let markerEnd = 'url(#jm-diagram-arrow)';
-            let strokeWidth = 1.5;
+            let strokeWidth = 1.6;
 
             if (edge.danger) {
               stroke = 'var(--jm-colour-error)';
               markerEnd = 'url(#jm-diagram-arrow-danger)';
-              strokeWidth = isStepActive ? 2.75 : 1.75;
+              strokeWidth = isStepActive ? 2.75 : 1.85;
             } else if (isStepActive) {
               stroke = 'var(--jm-colour-accent)';
               markerEnd = 'url(#jm-diagram-arrow-active)';
@@ -263,66 +277,25 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
             }
 
             return (
-              <g
-                key={`${edge.from}-${edge.to}-${idx}`}
+              <line
+                key={`line-${edge.from}-${edge.to}-${idx}`}
+                x1={sx}
+                y1={sy}
+                x2={ex}
+                y2={ey}
+                stroke={stroke}
+                strokeWidth={strokeWidth}
+                strokeDasharray={edge.dashed ? '5 4' : undefined}
+                markerEnd={markerEnd}
                 style={{ cursor: 'pointer' }}
                 onClick={() => handleStep(idx)}
-              >
-                <line
-                  x1={sx}
-                  y1={sy}
-                  x2={ex}
-                  y2={ey}
-                  stroke={stroke}
-                  strokeWidth={strokeWidth}
-                  strokeDasharray={edge.dashed ? '5 4' : undefined}
-                  markerEnd={markerEnd}
-                />
-                {edge.label && (
-                  <g transform={`translate(${mx}, ${my})`}>
-                    <rect
-                      x={-Math.max(28, edge.label.length * 3.9 + 10)}
-                      y={-11}
-                      width={Math.max(56, edge.label.length * 7.8 + 20)}
-                      height={22}
-                      rx={4}
-                      fill={
-                        isStepActive
-                          ? 'var(--jm-colour-accent-container)'
-                          : 'var(--jm-colour-surface)'
-                      }
-                      stroke={
-                        edge.danger
-                          ? 'var(--jm-colour-error)'
-                          : isStepActive
-                            ? 'var(--jm-colour-accent)'
-                            : 'var(--jm-colour-border-strong)'
-                      }
-                      strokeWidth={isStepActive ? '1.5' : '1'}
-                    />
-                    <text
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      fontSize="11"
-                      fontWeight={isStepActive ? '700' : '500'}
-                      fill={
-                        edge.danger
-                          ? 'var(--jm-colour-error-text)'
-                          : isStepActive
-                            ? 'var(--jm-colour-on-accent-container)'
-                            : 'var(--jm-colour-text)'
-                      }
-                    >
-                      {edge.label}
-                    </text>
-                  </g>
-                )}
-              </g>
+              />
             );
           })}
 
+          {/* Pass 2: node boxes */}
           {spec.nodes.map((node) => {
-            const { x, y } = getNodeCenter(node.col, node.row);
+            const { x, y } = getNodeCenter(node);
             const isSelected = selectedNodeId === node.id;
             const isInActiveStep =
               activeEdge !== null &&
@@ -375,10 +348,10 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
                 />
                 <text
                   x={NODE_W / 2}
-                  y={node.sublabel ? 22 : 29}
+                  y={node.sublabel ? 20 : 27}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fontSize="13.5"
+                  fontSize="13"
                   fontWeight="700"
                   fill="var(--jm-colour-text)"
                 >
@@ -387,10 +360,10 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
                 {node.sublabel && (
                   <text
                     x={NODE_W / 2}
-                    y={40}
+                    y={37}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize="11.5"
+                    fontSize="11"
                     fill="var(--jm-colour-text-secondary)"
                   >
                     {node.sublabel}
@@ -399,27 +372,81 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ spec }
               </g>
             );
           })}
+
+          {/* Pass 3: edge label pills rendered on top so they are never covered by nodes */}
+          {spec.edges.map((edge, idx) => {
+            if (!edge.label) return null;
+            const fromNode = nodeMap.get(edge.from);
+            const toNode = nodeMap.get(edge.to);
+            if (!fromNode || !toNode) return null;
+
+            const p1 = getNodeCenter(fromNode);
+            const p2 = getNodeCenter(toNode);
+            const { sx, sy, ex, ey } = getEdgeEndpoints(p1.x, p1.y, p2.x, p2.y);
+
+            const isHorizontal = Math.abs(p1.y - p2.y) < 1;
+            const mx = (sx + ex) / 2;
+            const my = (sy + ey) / 2 + (isHorizontal ? -16 : 0);
+            const isStepActive = stepIndex === idx;
+            const pillW = Math.max(54, edge.label.length * 6.8 + 16);
+
+            return (
+              <g
+                key={`label-${edge.from}-${edge.to}-${idx}`}
+                transform={`translate(${mx}, ${my})`}
+                style={{ cursor: 'pointer' }}
+                onClick={() => handleStep(idx)}
+              >
+                <rect
+                  x={-pillW / 2}
+                  y={-10}
+                  width={pillW}
+                  height={20}
+                  rx={4}
+                  fill={
+                    isStepActive
+                      ? 'var(--jm-colour-accent-container)'
+                      : 'var(--jm-colour-surface)'
+                  }
+                  stroke={
+                    edge.danger
+                      ? 'var(--jm-colour-error)'
+                      : isStepActive
+                        ? 'var(--jm-colour-accent)'
+                        : 'var(--jm-colour-border-strong)'
+                  }
+                  strokeWidth={isStepActive ? '1.5' : '1'}
+                />
+                <text
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize="10.5"
+                  fontWeight={isStepActive ? '700' : '500'}
+                  fill={
+                    edge.danger
+                      ? 'var(--jm-colour-error-text)'
+                      : isStepActive
+                        ? 'var(--jm-colour-on-accent-container)'
+                        : 'var(--jm-colour-text)'
+                  }
+                >
+                  {edge.label}
+                </text>
+              </g>
+            );
+          })}
         </svg>
       </div>
 
       <div className="jm-diagram__inspector" aria-live="polite">
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            gap: 'var(--jm-space-2)',
-            marginBottom: '2px',
-          }}
-        >
-          <strong>{inspectorTitle}</strong>
-          <span className="jm-secondary-text" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
-            {selectedNode || activeEdge
-              ? 'Select another box or "All" to reset'
-              : 'Select any box to inspect its role'}
-          </span>
-        </div>
-        <p style={{ margin: 0, color: 'var(--jm-colour-text-secondary)' }}>{inspectorBody}</p>
+        {inspectorTitle && (
+          <div style={{ fontWeight: 'var(--jm-font-weight-semibold)', marginBottom: '2px' }}>
+            {inspectorTitle}
+          </div>
+        )}
+        <p style={{ margin: 0, color: 'var(--jm-colour-text-secondary)' }}>
+          {renderInlineCode(inspectorBody)}
+        </p>
       </div>
     </figure>
   );

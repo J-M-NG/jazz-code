@@ -1,32 +1,37 @@
-# React + TypeScript + Vite
+# Jazz Code
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+System design for vibecoders: learn the architectural decisions behind what your AI builds, one bite-sized lesson at a time.
 
-Currently, two official plugins are available:
+**Live site:** [https://j-m-ng.github.io/jazz-code/](https://j-m-ng.github.io/jazz-code/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What is inside
 
-## React Compiler
+- **7-unit, 40-lesson curriculum:** Follows **SparkNote**, a fictional AI-powered notes app, from a weekend browser prototype to user accounts, AI summaries, payments, caching, and scaling.
+- **Interactive checks:** Multiple-choice, step-ordering, and concept-matching questions with plain-English explanations.
+- **Declarative architecture diagrams:** Visual SVG diagrams showing how browsers, APIs, databases, caches, queues, and secrets connect.
+- **Copyable AI prompt rules:** Every lesson includes a practical "What to tell your AI" rule, plus a searchable **Prompts** library across all 40 lessons.
+- **Daily Tradeoff & Review Queue:** A deterministic daily decision question, spaced-repetition review for missed questions, XP, streaks, 6 vibecoder ranks, and a **Jump anywhere** toggle.
+- **100% client-side:** Zero backend or account required. Progress persists in `localStorage` (`jazz_code_progress_v1`) with JSON export and import backup.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech stack
 
-## Expanding the Oxlint configuration
+- React 19 + TypeScript + Vite (`base: './'`)
+- [J-M-NG/ui-kit](https://github.com/J-M-NG/ui-kit) (`ui-kit.css` + `presets/teal.css`, WCAG 2.2 AA verified)
+- `lucide-react` icons
+- Vitest for curriculum, gamification, and storage tests
+- GitHub Actions deployment to GitHub Pages
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Local development
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Checks and build
+
+```bash
+npx tsc --noEmit
+npm test
+npm run build
+```

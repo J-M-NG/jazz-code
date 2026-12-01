@@ -3,7 +3,6 @@ import { ArrowRight } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
 import { ALL_LESSONS, ALL_UNITS } from '../data/units';
 import { useProgress } from '../state/ProgressContext';
-import { SparkNoteMap } from './SparkNoteMap';
 
 interface TrackViewProps {
   onStartLesson: (lesson: Lesson) => void;
@@ -84,22 +83,23 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
               {missedCount > 0 ? ` · ${missedCount} to review` : ''}
             </div>
           </div>
-          <button
-            type="button"
-            className="jm-button"
-            onClick={() => onStartLesson(nextUnreadLesson)}
-          >
-            Read Chapter {nextUnreadLesson.dayNumber}{' '}
-            <ArrowRight size={16} aria-hidden="true" />
-          </button>
-        </div>
-
-        <div style={{ marginTop: 'var(--jm-space-6)' }}>
-          <SparkNoteMap
-            compact
-            onOpenLesson={onStartLesson}
-            onOpenFullMap={onOpenFullMap}
-          />
+          <div className="jm-cluster">
+            <button
+              type="button"
+              className="jm-button jm-button--secondary"
+              onClick={onOpenFullMap}
+            >
+              Architecture map
+            </button>
+            <button
+              type="button"
+              className="jm-button"
+              onClick={() => onStartLesson(nextUnreadLesson)}
+            >
+              Read Chapter {nextUnreadLesson.dayNumber}{' '}
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
 

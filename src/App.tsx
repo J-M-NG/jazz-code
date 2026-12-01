@@ -8,27 +8,36 @@ import { SparkNoteMap } from './components/SparkNoteMap';
 import { DailyView } from './components/DailyView';
 import { ReviewView } from './components/ReviewView';
 import { PromptsView } from './components/PromptsView';
+import { GlossaryView } from './components/GlossaryView';
+import { GLOSSARY_BY_ID } from './data/glossary';
 import { LessonPlayer } from './components/LessonPlayer';
 import { SettingsModal } from './components/SettingsModal';
 
-function parseHash(): { tab: AppTab; lessonId: string | null } {
+function parseHash(): { tab: AppTab; lessonId: string | null; glossaryTermId: string | null } {
   const raw = window.location.hash.replace(/^#/, '');
   if (raw.startsWith('lesson/')) {
     const id = raw.slice('lesson/'.length);
     if (LESSON_BY_ID.has(id)) {
-      return { tab: 'contents', lessonId: id };
+      return { tab: 'contents', lessonId: id, glossaryTermId: null };
     }
   }
-  if (raw === 'map' || raw === 'daily' || raw === 'review' || raw === 'prompts') {
-    return { tab: raw, lessonId: null };
+  if (raw.startsWith('glossary/')) {
+    const termId = raw.slice('glossary/'.length);
+    if (GLOSSARY_BY_ID.has(termId)) {
+      return { tab: 'glossary', lessonId: null, glossaryTermId: termId };
+    }
   }
-  return { tab: 'contents', lessonId: null };
+  if (raw === 'map' || raw === 'daily' || raw === 'review' || raw === 'prompts' || raw === 'glossary') {
+    return { tab: raw, lessonId: null, glossaryTermId: null };
+  }
+  return { tab: 'contents', lessonId: null, glossaryTermId: null };
 }
 
 const AppShell: React.FC = () => {
   const initial = parseHash();
   const [activeTab, setActiveTab] = useState<AppTab>(initial.tab);
   const [activeLessonId, setActiveLessonId] = useState<string | null>(initial.lessonId);
+  const [glossaryTermId, setGlossaryTermId] = useState<string | null>(initial.glossaryTermId);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const activeLesson = activeLessonId ? LESSON_BY_ID.get(activeLessonId) ?? null : null;
@@ -38,6 +47,7 @@ const AppShell: React.FC = () => {
       const next = parseHash();
       setActiveTab(next.tab);
       setActiveLessonId(next.lessonId);
+      setGlossaryTermId(next.glossaryTermId);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -45,6 +55,7 @@ const AppShell: React.FC = () => {
 
   const navigateTab = useCallback((tab: AppTab) => {
     setActiveLessonId(null);
+    setGlossaryTermId(null);
     setActiveTab(tab);
     window.location.hash = tab;
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -106,6 +117,9 @@ const AppShell: React.FC = () => {
           {activeTab === 'daily' && <DailyView />}
           {activeTab === 'review' && <ReviewView onOpenLesson={openLesson} />}
           {activeTab === 'prompts' && <PromptsView onOpenLesson={openLesson} />}
+          {activeTab === 'glossary' && (
+            <GlossaryView selectedTermId={glossaryTermId} onOpenLesson={openLesson} />
+          )}
         </>
       )}
 

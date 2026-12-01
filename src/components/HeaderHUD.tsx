@@ -2,7 +2,7 @@ import React from 'react';
 import { Monitor, Moon, Settings, Sun } from 'lucide-react';
 import { useProgress } from '../state/ProgressContext';
 
-export type AppTab = 'contents' | 'map' | 'daily' | 'review' | 'prompts';
+export type AppTab = 'contents' | 'map' | 'daily' | 'review' | 'prompts' | 'glossary';
 
 interface HeaderHUDProps {
   activeTab: AppTab;
@@ -91,6 +91,16 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
                 onClick={() => onSelectTab('prompts')}
               >
                 Prompts
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                className="jc-nav-link"
+                aria-current={!inChapter && activeTab === 'glossary' ? 'page' : undefined}
+                onClick={() => onSelectTab('glossary')}
+              >
+                Glossary
               </button>
             </li>
           </ul>

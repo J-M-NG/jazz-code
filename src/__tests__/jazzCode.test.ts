@@ -242,3 +242,36 @@ describe('TrackView TOC Scroll-Spy', () => {
     ).toBe(7);
   });
 });
+
+import { GLOSSARY_TERMS } from '../data/glossary';
+import { LESSON_BY_ID } from '../data/units';
+import { tokenizeGlossaryText } from '../utils/formatText';
+
+describe('Glossary Integrity & Inline Matcher', () => {
+  it('has unique IDs, valid related lesson IDs, and zero em dashes', () => {
+    const ids = new Set<string>();
+    for (const entry of GLOSSARY_TERMS) {
+      expect(ids.has(entry.id)).toBe(false);
+      ids.add(entry.id);
+      expect(entry.shortDefinition.includes('—')).toBe(false);
+      expect(entry.explanation.includes('—')).toBe(false);
+      expect(entry.relatedLessonIds.length).toBeGreaterThanOrEqual(1);
+      for (const lessonId of entry.relatedLessonIds) {
+        expect(LESSON_BY_ID.has(lessonId)).toBe(true);
+      }
+    }
+  });
+
+  it('highlights only the first occurrence per paragraph and respects longest-first and case rules', () => {
+    const seen = new Set<string>();
+    const segments = tokenizeGlossaryText(
+      'Row-Level Security protects Postgres, and Postgres plus RLS work together. MySQL is not matched for SQL.',
+      seen
+    );
+    const matchedIds = segments
+      .filter((s) => s.type === 'term')
+      .map((s) => (s.type === 'term' ? s.term.id : ''));
+
+    expect(matchedIds).toEqual(['rls', 'postgres', 'sql']);
+  });
+});

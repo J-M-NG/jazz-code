@@ -166,14 +166,14 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
 
       {question.context && (
         <p className="jc-analogy" style={{ margin: 0 }}>
-          {renderInlineCode(question.context)}
+          {renderInlineCode(question.context, { glossary: false })}
         </p>
       )}
 
       {question.kind === 'mcq' && (
         <fieldset className="jm-fieldset">
           <legend className="jm-label jm-label--large" style={{ marginBottom: 'var(--jm-space-3)' }}>
-            {renderInlineCode(question.prompt)}
+            {renderInlineCode(question.prompt, { glossary: false })}
           </legend>
           <div className="jm-choices">
             {shuffledMcqChoices.map((choice) => {
@@ -198,7 +198,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                     onChange={() => setSelectedChoice(choice.id)}
                   />
                   <label htmlFor={inputId} className="jm-choice__label">
-                    {renderInlineCode(choice.text)}
+                    {renderInlineCode(choice.text, { glossary: false })}
                     {statusLabel && (
                       <span
                         className={`jm-tag ${isRight ? 'jm-tag--success' : 'jm-tag--error'}`}
@@ -218,7 +218,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
       {question.kind === 'order' && (
         <div className="jm-stack jm-stack--tight">
           <p className="jm-label jm-label--large" style={{ margin: 0 }}>
-            {renderInlineCode(question.prompt)}
+            {renderInlineCode(question.prompt, { glossary: false })}
           </p>
           <ol className="jc-order-list">
             {orderItems.map((item, idx) => {
@@ -229,7 +229,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
               return (
                 <li key={item.id} className={cls}>
                   <span className="jm-tag jm-num">{idx + 1}</span>
-                  <span style={{ flex: 1 }}>{renderInlineCode(item.text)}</span>
+                  <span style={{ flex: 1 }}>{renderInlineCode(item.text, { glossary: false })}</span>
                   {!submitted && (
                     <div className="jm-cluster">
                       <button
@@ -270,7 +270,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
       {question.kind === 'match' && (
         <div className="jm-stack jm-stack--tight">
           <p className="jm-label jm-label--large" style={{ margin: 0 }}>
-            {renderInlineCode(question.prompt)}
+            {renderInlineCode(question.prompt, { glossary: false })}
           </p>
           <p className="jm-hint" style={{ margin: 0 }}>
             Select an item on the left, then select its match on the right.
@@ -297,7 +297,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                     disabled={submitted}
                     onClick={() => handleClickLeft(pair.id)}
                   >
-                    <span>{renderInlineCode(pair.left)}</span>
+                    <span>{renderInlineCode(pair.left, { glossary: false })}</span>
                     <span className="jm-tag jm-tag--info jm-num">{idx + 1}</span>
                   </button>
                 );
@@ -325,7 +325,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                     disabled={submitted}
                     onClick={() => handleClickRight(r.id)}
                   >
-                    <span>{renderInlineCode(r.text)}</span>
+                    <span>{renderInlineCode(r.text, { glossary: false })}</span>
                     {matchedLeft && (
                       <span className="jm-tag jm-tag--info jm-num">{matchedLeftIndex + 1}</span>
                     )}

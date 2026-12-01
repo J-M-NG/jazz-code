@@ -526,3 +526,183 @@ dialog.jm-dialog {
     display: none;
   }
 }
+
+/* Inline glossary term & interim .jm-popover pattern */
+.jc-term-wrap {
+  position: relative;
+  display: inline;
+}
+
+.jc-term-trigger {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: help;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--jm-colour-border-strong);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+}
+
+.jc-term-trigger:hover,
+.jc-term-trigger:focus-visible,
+.jc-term-trigger[aria-expanded="true"] {
+  color: var(--jm-colour-link);
+  text-decoration-color: var(--jm-colour-link);
+}
+
+.jm-popover {
+  position: absolute;
+  left: 0;
+  top: calc(100% + var(--jm-space-2));
+  z-index: 40;
+  width: min(21rem, calc(100vw - 2rem));
+  padding: var(--jm-space-3);
+  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
+  border-radius: var(--jm-radius-sm);
+  background-color: var(--jm-colour-surface);
+  color: var(--jm-colour-text);
+  font-family: var(--jm-font-family);
+  font-size: var(--jm-font-size-sm);
+  font-weight: var(--jm-font-weight-normal);
+  line-height: 1.5;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: var(--jm-space-2);
+}
+
+.jm-popover--right {
+  left: auto;
+  right: 0;
+}
+
+.jm-popover__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--jm-space-2);
+}
+
+.jm-popover__title {
+  font-weight: var(--jm-font-weight-semibold);
+  color: var(--jm-colour-text);
+}
+
+.jm-popover__body {
+  color: var(--jm-colour-text-secondary);
+}
+
+.jm-popover__link {
+  color: var(--jm-colour-link);
+  font-weight: var(--jm-font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  align-self: flex-start;
+}
+
+.jm-popover__link:hover {
+  color: var(--jm-colour-link-hover);
+}
+
+/* Glossary page */
+.jc-glossary-alpha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jm-space-1);
+  margin-bottom: var(--jm-space-5);
+  padding-bottom: var(--jm-space-4);
+  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+}
+
+.jc-glossary-alpha__btn {
+  min-width: 1.9rem;
+  height: 1.9rem;
+  padding: 0 var(--jm-space-1);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-radius: var(--jm-radius-xs);
+  background-color: var(--jm-colour-surface);
+  color: var(--jm-colour-text);
+  font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.jc-glossary-alpha__btn:hover:not(:disabled) {
+  border-color: var(--jm-colour-border-strong);
+  background-color: var(--jm-colour-surface-sunken);
+}
+
+.jc-glossary-alpha__btn:disabled {
+  background-color: var(--jm-colour-disabled-background);
+  color: var(--jm-colour-disabled-text);
+  border-color: var(--jm-colour-border);
+  cursor: default;
+}
+
+.jc-glossary-list {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.jc-glossary-entry {
+  padding: var(--jm-space-4) 0;
+  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+  scroll-margin-top: var(--jm-toc-offset);
+}
+
+.jc-glossary-entry--highlighted {
+  padding-left: var(--jm-space-3);
+  border-left: var(--jm-border-width-thick) solid var(--jm-colour-accent);
+  background-color: var(--jm-colour-surface-sunken);
+}
+
+.jc-glossary-entry__term {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--jm-space-2);
+  font-family: var(--jm-font-family-heading);
+  font-size: var(--jm-font-size-lg);
+  font-weight: var(--jm-font-weight-semibold);
+  color: var(--jm-colour-text);
+  margin-bottom: var(--jm-space-2);
+}
+
+.jc-glossary-entry__body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--jm-space-2);
+}
+
+.jc-glossary-entry__short {
+  margin: 0;
+  font-size: var(--jm-font-size-md);
+  font-weight: var(--jm-font-weight-medium);
+  color: var(--jm-colour-text);
+  line-height: 1.55;
+}
+
+.jc-glossary-entry__explanation {
+  margin: 0;
+  font-size: var(--jm-font-size-md);
+  line-height: 1.65;
+}
+
+.jc-glossary-entry__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jm-space-2);
+  margin-top: var(--jm-space-1);
+}
+

@@ -22,19 +22,19 @@ export const unit1: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Start with fewer moving parts',
-          body: 'Ask an AI to build a notes app like SparkNote and it will happily generate twenty files, a server, and a database before you have typed a single note. Most prototypes do not need all that. If you are testing an idea for yourself on one laptop, extra machinery slows you down before you know whether the interface works.\n\nEvery web app comes down to three parts: the frontend (what runs inside the visitor’s browser), the backend (private code on a server you control), and the database (where records live permanently on disk). The frontend draws buttons, shortcuts, and layouts, and anyone can inspect its code in browser DevTools. The backend holds secret API keys (private passwords for external services) and checks permissions before asking the database to save or fetch rows.\n\nAI coding tools love generating full-stack boilerplate because they are trained on large production apps. Give a vague prompt and the AI assumes you need user logins, an API server, and Postgres on day one. Worse, if it skips the backend while keeping a cloud database, it sometimes places database keys straight inside frontend code where visitors can copy them.\n\nStart SparkNote v1 with the frontend alone and save notes in `localStorage` (a small storage space built into your browser). Add a backend and a database only when you genuinely need secret API keys, user accounts, or multi-device sync.',
+          body: 'When you ask an AI tool to build a simple notes app like SparkNote, it will often generate twenty files, a backend server, and a cloud database before you have typed a single note. Most early ideas do not need any of that. If you are still figuring out whether the editor feels good on your own laptop, extra infrastructure only gives you more things to configure and break.\n\nEvery web app is built from at most three pieces. The frontend is the code that runs inside your visitor’s browser to draw buttons, forms, and layouts. Because it runs on their machine, anyone can open browser DevTools and read every line of it. The backend is private code running on a server you control: it holds secret keys, checks who is allowed to do what, and talks to outside services. The database is where information is stored permanently on disk so accounts and notes survive restarts and sync across devices.\n\nAI models default to full-stack setups because most of the public code they learned from comes from large production apps. Give a broad prompt and the model assumes you want user accounts, an API server, and Postgres on day one. Worse, if you tell it to skip the server while keeping a cloud database, it will sometimes put database credentials straight into your frontend code, where any visitor can copy them.\n\nA cleaner habit is to start SparkNote v1 with the frontend alone and save notes in `localStorage`, the small storage area built into every browser. Add a backend and a database later, only when you actually need secret keys, logins, or multi-device sync.',
           symptom: {
-            heading: 'What breaks when you over-build too early',
-            text: 'Instead of editing a note in SparkNote, you spend your first evening staring at a crashed terminal because the app refuses to boot without a database connection string.',
+            heading: 'What happens when you over-build too early',
+            text: 'Instead of testing your note editor, you spend your first evening staring at a crashed terminal because the generated server refuses to start without a database password.',
             snippet: 'Error: Missing environment variable DATABASE_URL (server exited with code 1)',
           },
           analogy: {
             label: 'Analogy',
-            text: 'Picture a restaurant: the dining room is the frontend, the kitchen is the backend, and the pantry is the database. If you are just making toast at home, you do not need a commercial kitchen.',
+            text: 'Picture a restaurant: the dining room is the frontend, the kitchen is the backend, and the pantry is the database. If you are only making toast at home, you do not need a commercial kitchen.',
           },
           goDeeper: {
             label: 'Go deeper: why browser code can never hold secrets',
-            text: 'To show your page, the browser downloads every JavaScript file from your host and runs it locally on the visitor’s device. Anything sent to the browser can be read in plain text inside the Sources or Network tab of DevTools.\n\nIf you place an OpenAI key or database password in frontend code, automated scanners reading public bundles can copy it quickly. Keeping a clean storage helper in SparkNote v1 lets you swap `localStorage` for a real backend API later without rewriting your UI.',
+            text: 'To show a web page, the browser has to download every JavaScript file from your host and run it locally on the visitor’s device. That means anything included in frontend code can be read in plain text inside DevTools.\n\nKeeping a small storage helper file in SparkNote v1 gives you the best of both worlds: your UI talks to one simple interface today, and you can swap `localStorage` for a real backend later without rewriting your screens.',
           },
         },
         {
@@ -134,19 +134,19 @@ export const unit1: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Why your localhost link failed for your friend',
-          body: 'SparkNote runs smoothly at `http://localhost:5173` on your laptop, so you copy the link and message it to a friend for feedback. Seconds later, they send back a screenshot showing a dead page. Nothing is wrong with your code; the address itself only makes sense on the machine where you started it.\n\n`localhost` is not a place on the public internet. It is a reserved loopback name (an internal address that loops straight back to your own device) pointing to whichever computer or phone is opening the link. When you run `npm run dev`, Vite starts a temporary development server in your laptop’s memory on port `5173`, and the moment you close your lid, that server stops.\n\nAI assistants often hardcode `http://localhost:3000` or `http://localhost:5173` inside `fetch` calls (code that requests data over the network) because everything works during your local session. Even after you deploy SparkNote to a public host like Vercel, those hardcoded links keep working on your laptop while your terminal stays open. On anyone else’s phone, the browser looks for port `3000` on their own phone and fails.\n\nRun `npm run build` locally before pushing, because the production bundler catches TypeScript and path mistakes that dev mode forgives. Use relative paths such as `/api/notes` or environment variables (per-environment settings stored outside your code) so live builds point to your public host.',
+          body: 'SparkNote opens cleanly at `http://localhost:5173` on your laptop, so you copy the address and send it to a friend to try. A minute later they reply with a screenshot of an error page. Your code is fine; the problem is that the address itself only points to the machine you are sitting at.\n\n`localhost` is not a website on the public internet. It is a special shorthand that always means "this device right here". When you run `npm run dev`, Vite starts a temporary development server inside your laptop’s memory on port `5173`. It only listens on your machine, and the moment you close your terminal or shut your laptop, it disappears.\n\nA subtle version of this bug often survives deployment. During a local session, an AI tool may write a hardcoded address like `http://localhost:3000/api/notes` inside a `fetch` call. Once you deploy SparkNote to Vercel or GitHub Pages, that button still appears to work on your own laptop because your local terminal happens to be running in the background. On anyone else’s phone, the browser asks their phone for port `3000` and immediately fails.\n\nBefore you push, run `npm run build` locally so the production bundler catches broken paths and TypeScript errors that dev mode lets slide. Keep API calls on relative paths like `/api/notes`, or read the server address from environment variables so live builds never look back at your laptop.',
           symptom: {
             heading: 'What your friend sees in their browser',
-            text: 'Opening a localhost URL on another device, or clicking a button that still calls a hardcoded localhost API, fails immediately with a connection refusal.',
+            text: 'Opening a localhost link on another device, or clicking a button that still points to a local port, fails straight away with a refused connection.',
             snippet: 'ERR_CONNECTION_REFUSED: This site can’t be reached (localhost refused to connect)',
           },
           analogy: {
             label: 'Analogy',
-            text: 'Sending someone a localhost URL is like texting them "look in the top kitchen drawer." They look in their own kitchen, not yours.',
+            text: 'Texting someone a localhost URL is like telling them to "look in the top kitchen drawer". They check their own kitchen, not yours.',
           },
           goDeeper: {
             label: 'Go deeper: what a port number and a build actually do',
-            text: 'Every `localhost` address resolves to the loopback IP `127.0.0.1`. The number after the colon (such as `:5173`) is the port, which identifies which local application on your machine should answer.\n\nIn development, Vite compiles TypeScript files on the fly in memory. When you deploy, your host runs `npm run build` to bundle everything into a static `dist/` folder of plain HTML, CSS, and JavaScript files that stay online 24/7.',
+            text: 'Under the hood, `localhost` always points to the loopback address `127.0.0.1`. The number after the colon, such as `:5173`, is the port: it tells your computer which local programme should answer that request.\n\nIn development mode, Vite translates your TypeScript files on the fly in memory. When you deploy, your host runs `npm run build` to compile everything into plain HTML, CSS, and JavaScript files inside a `dist/` folder that stays online whether your laptop is open or not.',
           },
         },
         {
@@ -229,7 +229,7 @@ export const unit1: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'This is a classic trap: on your own laptop, adeployed page calling `http://localhost:3000` can accidentally reach your still-running local terminal! On any other device, localhost points to that device and refuses the connection.',
+            'On your own laptop, a deployed page calling `http://localhost:3000` can quietly reach your still-running local terminal. On any other device, `localhost` points to that device and refuses the connection.',
         },
       ],
     },
@@ -247,19 +247,19 @@ export const unit1: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Connecting a custom domain',
-          body: 'Your SparkNote deploy works on a long random host URL, so you buy `sparknote.app` to share something memorable. Right after buying the domain, typing `sparknote.app` into a browser still shows a parking page or an error. Owning a name only reserves it; you still need to tell the internet which server holds your app.\n\nComputers route network traffic using numeric IP addresses (unique numbered street addresses for servers, such as `76.76.21.21`), not words. DNS (Domain Name System) is the public directory that translates `sparknote.app` into that IP address before the browser fetches a single byte. Inside your registrar (where you bought the domain, like Cloudflare or Namecheap), you point the root domain with an `A` record (mapping a name to an IP) and point `www` with a `CNAME` record (aliasing one name to another).\n\nAI tools often give generic DNS advice from memory, leaving default registrar records in place alongside your new ones. When two conflicting `A` records exist, some requests hit your app while others land on an old parking page. Switching on proxy clouds before your host verifies the domain can also block the free TLS certificate (the padlock encryption for HTTPS) from issuing.\n\nFollow your host’s exact domain screen for the required `A` and `CNAME` values, and delete any leftover defaults. Give changes time to settle, because resolvers cache old answers until their TTL (Time To Live, the expiry timer on a DNS record) reaches zero.',
+          body: 'SparkNote is live on a long auto-generated hosting link, so you register `sparknote.app` to give it a proper home. Five minutes later you type `sparknote.app` into your browser and see a blank parking page. Buying a domain only reserves the name; until you point it at your host, the internet has no idea where your site actually lives.\n\nComputers do not route traffic by human names. Every server on the internet has a numeric IP address such as `76.76.21.21`, and DNS is the public directory that translates `sparknote.app` into that number before your browser loads a single file. Inside your registrar, such as Cloudflare or Namecheap, you usually add two entries: an `A` record pointing the root domain (`sparknote.app`) to your host’s IP address, and a `CNAME` record pointing `www.sparknote.app` to your host’s domain name.\n\nTwo small mistakes cause almost all custom-domain headaches. First, leaving the registrar’s default parking `A` record alongside your new one means some visitors hit your live app while others land on a dead page. Second, turning on a proxy option like Cloudflare’s orange cloud before your host verifies the domain can block your host from issuing the free HTTPS padlock certificate.\n\nCopy the exact `A` and `CNAME` values shown on your host’s domain screen, delete any leftover default records, and give the change a little time. Internet providers cache old DNS answers until each record’s TTL timer runs out.',
           symptom: {
             heading: 'What goes wrong during domain setup',
-            text: 'While old records remain cached or conflicting A records point to the wrong server, the browser fails to locate your host or rejects an unissued HTTPS certificate.',
+            text: 'While old records are still cached or conflicting records point to the wrong server, browsers either cannot find your site or warn that the HTTPS certificate does not match.',
             snippet: 'DNS_PROBE_FINISHED_NXDOMAIN  |  NET::ERR_CERT_COMMON_NAME_INVALID',
           },
           analogy: {
             label: 'Analogy',
-            text: 'Your registrar is where you reserve your business name; DNS records are the forwarding address you file with the post office so mail reaches your actual building.',
+            text: 'Your registrar is where you reserve your shop name; DNS records are the forwarding address you file so post reaches your actual building.',
           },
           goDeeper: {
-            label: 'Go deeper: how DNS caching and TLS verification work',
-            text: 'Your browser checks its own cache first, then your operating system, and then your internet provider’s recursive DNS resolver. Each layer holds onto the previous answer for the number of seconds set in the record’s TTL.\n\nLowering TTL to 60 or 300 seconds before moving hosts makes cutovers much faster. Once DNS points cleanly to your host’s IP, the host proves domain ownership and automatically issues an HTTPS TLS certificate.',
+            label: 'Go deeper: how DNS caching and HTTPS verification work',
+            text: 'When you type a web address, your browser checks its own memory first, then your operating system, and finally your internet provider’s DNS resolver. Each layer remembers the previous answer for the number of seconds set in the record’s TTL (Time To Live).\n\nIf you plan to move a live site to a new host, lowering the TTL to 60 or 300 seconds a day beforehand makes the switch settle much faster. Once DNS points cleanly to the new host, the host proves you control the domain and issues an encrypted HTTPS certificate automatically.',
           },
         },
         {
@@ -363,19 +363,19 @@ export const unit1: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Every network action is an envelope',
-          body: 'You click Save in SparkNote and nothing happens, or a loading spinner freezes forever. Without a way to inspect network traffic, every bug feels like guesswork. Opening the Network tab in browser DevTools (the built-in inspector inside Chrome, Firefox, or Safari) reveals every conversation between your page and the server.\n\nWhenever SparkNote loads notes or saves a new one, the browser sends an HTTP request (a structured network message) with a method describing the action, such as `GET` to read data or `POST` to create something new. The server replies with an HTTP response stamped with a three-digit status code. Codes in the `2xx` range mean success, `4xx` means the browser sent invalid input or lacked permission, and `5xx` means the backend crashed.\n\nAI-generated API routes frequently wrap failures inside a `200 OK` response, returning `{ ok: false, error: "Not saved" }` under a green status badge. That hides errors from your browser code and makes DevTools look healthy when nothing was saved. Elsewhere, an AI may return `500` for a missing form field that was actually a `400` input mistake, sending you into server logs for no reason.\n\nOpen the DevTools Network tab first whenever a button fails, and read the status code before editing code. A `4xx` tells you to inspect what the browser sent (URL, body, or login header); a `5xx` tells you to open your server logs and read the crash.',
+          body: 'You click Save in SparkNote and nothing happens, or a spinner keeps turning with no error on screen. Without looking at the network traffic, debugging feels like guessing in the dark. Opening the Network tab in browser DevTools shows every single message your page sends to the server and every reply that comes back.\n\nEach message is an HTTP request carrying a verb that states what the browser wants: `GET` reads data, `POST` creates something new, and `DELETE` removes it. The server replies with a three-digit status code that tells you who is at fault. Anything in the `200`s succeeded. Anything in the `400`s means the browser sent bad data, asked for a missing path, or lacked permission. Anything in the `500`s means your backend code crashed while trying to handle a valid request.\n\nAI-generated API routes often hide failures inside a `200 OK` response, returning `{ ok: false, error: "Not saved" }` under a green status badge. That makes DevTools look healthy when nothing was written. Another common quirk is returning `500` for a missing form field that should have been `400`, sending you hunting through server logs for a simple input mistake.\n\nMake the Network tab your first stop whenever a button fails. Read the status code before touching any code: a `4xx` points you to what the browser sent, while a `5xx` points you straight to your server logs.',
           symptom: {
             heading: 'Reading a failed save in DevTools Network',
-            text: 'When saving a note fails, the Network tab lists the exact route, HTTP method, and status code. A red 401 or 500 immediately tells you which side failed.',
+            text: 'When saving a note fails, the Network tab shows the exact route, HTTP method, and status code. A red 401 or 500 tells you immediately which side broke.',
             snippet: 'POST /api/notes   Status: 500 Internal Server Error   (Payload: { "title": "Meeting notes" })',
           },
           analogy: {
             label: 'Analogy',
-            text: '4xx means "you filled out the form wrong or forgot your ID badge." 5xx means "our back-office computer caught fire while processing your valid form."',
+            text: 'A 4xx response means you filled in the form wrong or forgot your ID badge. A 5xx response means the back-office computer caught fire while processing your valid form.',
           },
           goDeeper: {
             label: 'Go deeper: headers and bodies inside an HTTP message',
-            text: 'Every HTTP request and response has two parts: headers (key-value metadata lines like `Content-Type: application/json` or `Authorization: Bearer ...`) and an optional body carrying JSON data.\n\nIf you forget the `Content-Type` header on a `POST` request, many backend frameworks leave the parsed body empty and reply with `400 Bad Request`. Checking Request Headers and Response in DevTools confirms both sides in seconds.',
+            text: 'Every HTTP message has two parts: headers, which are short metadata lines such as `Content-Type: application/json` or `Authorization: Bearer ...`, and an optional body carrying the actual JSON data.\n\nIf a `POST` request omits the `Content-Type` header, many backend frameworks leave the request body empty and reply with `400 Bad Request`. Clicking a failed row in DevTools and checking both Request Headers and Response usually reveals the mismatch in seconds.',
           },
         },
         {
@@ -445,19 +445,19 @@ export const unit1: Unit = {
           type: 'story',
           badge: 'Incident',
           title: 'Works when clicking, 404s on refresh',
-          body: 'You deploy SparkNote to production and test it by clicking from the home screen into a note at `/notes/42`. Everything renders smoothly, so you copy that link and send it to a teammate. The moment they open the link, or the moment you press Refresh on that page, the live site throws a stark `404 Not Found` screen.\n\nSingle-page apps (web apps that load one `index.html` file and swap views in JavaScript) use client-side routing to change the address bar without contacting the server. Clicking a link inside SparkNote is handled in memory by React Router, so the server never hears about `/notes/42`. Press Refresh, however, and the browser sends a real `GET /notes/42` request to your static host, which looks inside your built `dist/` folder for a file at `/notes/42/index.html` and finds nothing.\n\nDuring local development, Vite’s dev server includes an automatic SPA fallback (a rule that serves `index.html` for unknown page paths), so this bug stays invisible on your laptop. Most AI tools build React Router pages without adding the matching production hosting config, because `npm run build` succeeds without warning. The failure only surfaces once a visitor refreshes or bookmarks a sub-page.\n\nWhenever you use clean sub-page URLs on a static host, add a rewrite rule (a server rule that maps unknown paths to a fallback file) returning `/index.html` with status `200`, while keeping `/api/*` routes separate. If your host does not support rewrites, use hash routing such as `/#/notes/42` instead.',
+          body: 'You deploy SparkNote, open the home screen, and click into a note at `/notes/42`. Everything looks fine, so you copy the link and send it to a colleague. When they open it, or when you press Refresh yourself, the browser shows a stark `404 Not Found` page.\n\nThis happens because React builds a single-page app: your host only stores one real HTML file, `index.html`, alongside your JavaScript bundle. When you click links inside SparkNote, React intercepts the click in memory, updates the address bar to `/notes/42`, and swaps the screen without ever asking the server for a new page. Pressing Refresh bypasses React completely. The browser sends a fresh `GET /notes/42` request to your static host, which looks inside your `dist/` folder for a file at `/notes/42/index.html`, finds nothing, and replies with `404`.\n\nYou rarely see this on your laptop because Vite’s local development server quietly serves `index.html` for every unknown page path. Most AI tools set up React Router without adding the matching production config file, and `npm run build` succeeds without warning, so the bug waits until someone shares or refreshes a sub-page on the live site.\n\nTo fix it on a static host like Vercel or Netlify, add a rewrite rule telling the host to serve `/index.html` with status `200` for any non-file route, while leaving `/api/*` paths untouched. On hosts that do not support custom rewrites, such as GitHub Pages, switch to hash URLs like `/#/notes/42` instead.',
           symptom: {
             heading: 'What appears after pressing F5 on a deep link',
-            text: 'Clicking to `/notes/42` from the home page works, but refreshing the browser or opening the URL directly triggers the hosting provider’s 404 error page.',
+            text: 'Clicking to `/notes/42` from the home page works, but refreshing the browser or opening the link directly hits the host’s 404 page.',
             snippet: '404: NOT_FOUND - This page could not be found (GET https://sparknote.app/notes/42 -> 404)',
           },
           analogy: {
             label: 'Analogy',
-            text: 'Client-side routing is like walking between rooms inside a building using internal doors. Refreshing the page knocks on an outside wall from the street: unless the concierge redirects every knock to the main reception (`index.html`), the visitor gets turned away.',
+            text: 'Clicking inside the app is like walking between rooms using internal doors. Refreshing the page knocks on an outside wall from the street: unless reception redirects every knock to the front entrance (`index.html`), the visitor gets turned away.',
           },
           goDeeper: {
             label: 'Go deeper: exact fallback rules for static hosts',
-            text: 'On Vercel, add a `vercel.json` file at the project root that rewrites every path except real files or `/api/*` routes to `/index.html`:\n`{ "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }] }`\n\nOther static hosts use their own config files (such as a `_redirects` rule) to serve `/index.html` with HTTP `200`. Returning `200` rather than `404` lets React Router boot and read `/notes/42` from the address bar.',
+            text: 'On Vercel, add a `vercel.json` file at the root of your repo so every non-API path falls back to `/index.html`:\n`{ "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }] }`\n\nOn Netlify, add a `public/_redirects` file containing `/* /index.html 200`. Returning status `200` rather than `404` lets the browser boot React, which then reads `/notes/42` from the address bar and renders the right note.',
           },
         },
         {
@@ -557,21 +557,8 @@ export const unit1: Unit = {
         {
           type: 'story',
           badge: 'Checkpoint',
-          title: 'Reviewing Part 1',
-          body: 'You now have the full mental map for how SparkNote travels from your laptop to someone else’s browser. Before moving into databases and user accounts, connect every piece into one end-to-end story. When a live app breaks, knowing which box owns each step stops you from editing the wrong file.\n\nTrace a single visit to `sparknote.app/notes/42` from start to finish. First, the browser asks a DNS resolver for the IP address behind `sparknote.app`, then opens an encrypted HTTPS connection to your host. Your host matches the path (using a SPA rewrite rule if it is a client route) and replies with `200 OK` plus `index.html` and your JavaScript bundle, which runs React in the browser to draw SparkNote and send `GET` or `POST` requests.\n\nWhen you paste a vague complaint like "SparkNote is broken" into an AI chat, the model often guesses blindly. It might rewrite React components when the real problem is a missing rewrite rule, or tell you to wait for DNS when your backend actually crashed with `500`. Guessing wastes prompts and layers new bugs onto the original fault.\n\nDebug in order from outside to inside: check whether DNS found your host, whether the host returned `200` or `404` for the page, and what status code your API calls returned in DevTools Network. Once you can tell a browser mistake (`4xx`) apart from a backend crash (`5xx`), you are ready for Part 2.',
-          symptom: {
-            heading: 'How to narrow down any Part 1 failure',
-            text: 'Each failure leaves a distinct fingerprint: an unreachable domain points to DNS or localhost, a 404 on refresh points to missing SPA rewrites, and a 500 points to your server logs.',
-            snippet: 'NXDOMAIN -> check DNS  |  Refresh 404 -> check host rewrite  |  API 500 -> check server logs',
-          },
-          analogy: {
-            label: 'Analogy',
-            text: 'Tracing a web request is like tracking a parcel: first check the address book (DNS), then check whether the front door exists (host rewrite and 404), and only then inspect what happened inside the warehouse (500 server logs).',
-          },
-          goDeeper: {
-            label: 'Go deeper: your pre-deploy Part 1 checklist',
-            text: 'Before sharing any new build of SparkNote, run three quick checks: confirm `npm run build` passes locally with no hardcoded `localhost` URLs, verify that refreshing a sub-page on your live URL loads cleanly instead of returning `404`, and watch the Network tab while saving one item.\n\nIf all three pass, your frontend, domain, hosting rewrites, and HTTP boundaries are solid.',
-          },
+          title: 'Putting Part 1 together',
+          body: 'Before moving into databases and user accounts, trace one full visit to `sparknote.app/notes/42` in your head. DNS translates the domain into a server IP address, the browser opens an HTTPS connection to your host, a rewrite rule hands back `index.html` with status `200`, and React boots in the browser to draw the page and send `GET` or `POST` requests.\n\nWhen something breaks in production, work from the outside in: check DNS and localhost first, then host rewrites (`404`), then the Network tab (`4xx` vs `5xx`). Test that instinct across the three scenarios below.',
         },
       ],
       checks: [
@@ -583,7 +570,7 @@ export const unit1: Unit = {
           pairs: [
             { id: 'm1', left: 'Keyboard shortcuts and note editor layout', right: 'Frontend (Browser)' },
             { id: 'm2', left: 'Verifying who owns a note and calling OpenAI', right: 'Backend (Server)' },
-            { id: 'm3', left: 'Storing notes durability across devices', right: 'Database' },
+            { id: 'm3', left: 'Storing notes durably across devices', right: 'Database' },
           ],
           explanation:
             'Interactive UI belongs in the browser, secrets and permission checks belong on the server, and durable shared state belongs in the database.',

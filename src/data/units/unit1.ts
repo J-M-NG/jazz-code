@@ -485,9 +485,9 @@ export const unit1: Unit = {
           prompt: 'What is the cleanest fix?',
           choices: [
             { id: 'a', text: 'Add a `public/_redirects` rule (`/* /index.html 200`) so Netlify serves `index.html` for client routes' },
-            { id: 'b', text: 'Change `base: "./"` in `vite.config.ts` to `base: "/archive"`' },
-            { id: 'c', text: 'Add a CNAME record for `/archive` in your domain DNS settings' },
-            { id: 'd', text: 'Convert every route component to call `window.location.reload()` on mount' },
+            { id: 'b', text: 'Update `base` in `vite.config.ts` to `"/archive"` so Netlify resolves static page routes from that subpath' },
+            { id: 'c', text: 'Create a DNS CNAME record in your domain settings to forward `/archive` requests straight to `index.html`' },
+            { id: 'd', text: 'Move `/archive` state into `localStorage` and call `window.location.reload()` inside each route component' },
           ],
           correctChoiceId: 'a',
           explanation:

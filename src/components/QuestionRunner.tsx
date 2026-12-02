@@ -7,8 +7,13 @@ import type {
   Question,
 } from '../types/curriculum';
 import { renderInlineCode } from '../utils/formatText';
+import { getLocalDateString } from '../state/gamification';
 
-function seededShuffle<T>(items: T[], seedStr: string): T[] {
+export function getDailyShuffleSeed(baseSeed: string, date?: Date): string {
+  return `${baseSeed}-${getLocalDateString(date)}`;
+}
+
+export function seededShuffle<T>(items: T[], seedStr: string): T[] {
   const arr = [...items];
   let seed = 0;
   for (let i = 0; i < seedStr.length; i++) {
@@ -48,12 +53,12 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
 
   const shuffledMcqChoices = useMemo(() => {
     if (question.kind !== 'mcq') return [];
-    return seededShuffle(question.choices, `${question.id}-mcq`);
+    return seededShuffle(question.choices, getDailyShuffleSeed(`${question.id}-mcq`));
   }, [question]);
 
   const initialOrder = useMemo(() => {
     if (question.kind !== 'order') return [];
-    const shuffled = seededShuffle(question.correctOrder, question.id);
+    const shuffled = seededShuffle(question.correctOrder, getDailyShuffleSeed(question.id));
     if (
       shuffled.length > 1 &&
       shuffled.every((item, idx) => item.id === question.correctOrder[idx].id)
@@ -72,7 +77,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
     if (question.kind !== 'match') return [];
     return seededShuffle(
       question.pairs.map((p) => ({ id: p.id, text: p.right })),
-      `${question.id}-right`
+      getDailyShuffleSeed(`${question.id}-right`)
     );
   }, [question]);
 

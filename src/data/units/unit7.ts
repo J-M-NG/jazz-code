@@ -183,8 +183,8 @@ export const unit7: Unit = {
           choices: [
             { id: 'a', text: 'Switch runtime functions to the Postgres transaction pooler URL (port `6543`)' },
             { id: 'b', text: 'Move your database connection string into a `VITE_` variable so browsers connect directly' },
-            { id: 'c', text: 'Create a new `PostgresClient` inside every component render' },
-            { id: 'd', text: 'Switch all `SELECT` queries to `POST` requests' },
+            { id: 'c', text: 'Instantiate a fresh `PostgresClient` inside every serverless request handler' },
+            { id: 'd', text: 'Route every `SELECT` query through `POST` endpoints to avoid connection limits' },
           ],
           correctChoiceId: 'a',
           explanation:
@@ -299,9 +299,9 @@ export const unit7: Unit = {
           prompt: 'What goes wrong in production?',
           choices: [
             { id: 'a', text: 'Health pings rack up OpenAI bills, and an OpenAI blip takes the whole site down' },
-            { id: 'b', text: 'Load balancers only support `POST /api/health` requests' },
-            { id: 'c', text: '`SELECT 1` deletes the first row of your database' },
-            { id: 'd', text: 'Health checks fail unless they return HTML instead of JSON' },
+            { id: 'b', text: 'Load balancers reject `GET /api/health` and require `POST` requests with a JSON body' },
+            { id: 'c', text: 'Running `SELECT 1` repeatedly locks the first row of Postgres against user writes' },
+            { id: 'd', text: 'Load balancers fail health checks unless `/api/health` returns rendered HTML' },
           ],
           correctChoiceId: 'a',
           explanation:
@@ -369,9 +369,9 @@ export const unit7: Unit = {
           prompt: 'Why did the `if (seen)` check fail to stop double credits?',
           choices: [
             { id: 'a', text: 'Both requests ran `findEvent` before `saveEvent`; use an atomic `UNIQUE` insert' },
-            { id: 'b', text: 'Stripe changes `event.id` on every webhook retry' },
-            { id: 'c', text: '`async/await` runs single-threaded across separate serverless containers' },
-            { id: 'd', text: 'Returning HTTP 200 tells Stripe to retry the webhook again' },
+            { id: 'b', text: 'Stripe generates a brand-new `event.id` string on every automatic webhook retry' },
+            { id: 'c', text: 'Postgres caches `findEvent` `SELECT` results across serverless containers for 30s' },
+            { id: 'd', text: 'Returning HTTP `200` early signals Stripe to keep retrying the same webhook event' },
           ],
           correctChoiceId: 'a',
           explanation:
@@ -405,9 +405,9 @@ export const unit7: Unit = {
           prompt: 'Which architecture is safe to put on the public internet?',
           choices: [
             { id: 'a', text: 'Supabase Auth + RLS on `notes`, calling a backend `/api/rewrite` route that verifies the session JWT, enforces a Postgres/Redis per-user rate limit, bounds input/output tokens, and reads `ANTHROPIC_API_KEY` server-side' },
-            { id: 'b', text: 'Calling Anthropic from React using `VITE_ANTHROPIC_API_KEY` stored in a gitignored `.env` file, protected by hiding the button unless `user.isPro` is true in React state' },
-            { id: 'c', text: 'Backend `/api/rewrite` using `SUPABASE_SERVICE_ROLE_KEY` that trusts `req.body.userId` and tracks rate limits in a global `new Map()`' },
-            { id: 'd', text: 'Upgrading `user.isPro = true` when the browser lands on `/billing/success` and caching `/api/me` with `Cache-Control: public, s-maxage=300`' },
+            { id: 'b', text: 'Supabase Auth + RLS on `notes`, calling Anthropic straight from React with `VITE_ANTHROPIC_API_KEY` in a gitignored `.env` file while gating the rewrite button behind `user.isPro` in client state' },
+            { id: 'c', text: 'Backend `/api/rewrite` using `SUPABASE_SERVICE_ROLE_KEY` that skips RLS, trusts `req.body.userId` from the client payload, bounds token counts, and stores per-user rate limits in an in-memory `new Map()`' },
+            { id: 'd', text: 'Backend `/api/rewrite` reading `ANTHROPIC_API_KEY` server-side, upgrading `user.isPro = true` when the browser visits `/billing/success`, and speeding up `/api/me` with `Cache-Control: public, s-maxage=300`' },
           ],
           correctChoiceId: 'a',
           explanation:

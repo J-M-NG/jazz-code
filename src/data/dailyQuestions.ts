@@ -84,9 +84,9 @@ export const DAILY_QUESTIONS: Question[] = [
     prompt: 'How can a logged-in attacker still delete someone else’s note?',
     choices: [
       { id: 'a', text: 'By sending their own cookie while passing the victim’s `userId` in JSON' },
-      { id: 'b', text: 'By disabling CORS in their browser settings' },
-      { id: 'c', text: 'By changing the request method from `POST` to `GET`' },
-      { id: 'd', text: 'By clearing `localStorage` before sending the request' },
+      { id: 'b', text: 'By forging the `Origin` header in `curl` to bypass cookie authentication' },
+      { id: 'c', text: 'By switching the HTTP method from `POST` to `GET` to skip auth middleware' },
+      { id: 'd', text: 'By editing `userId` inside browser `localStorage` before sending the JSON' },
     ],
     correctChoiceId: 'a',
     explanation:
@@ -100,9 +100,9 @@ export const DAILY_QUESTIONS: Question[] = [
     prompt: 'What is the main flaw in this billing design?',
     choices: [
       { id: 'a', text: 'Anyone can hit `/api/mark-pro` for free, and closing the tab skips it' },
-      { id: 'b', text: 'Stripe redirects strip query parameters over HTTPS' },
-      { id: 'c', text: 'React components cannot send `POST` requests on mount' },
-      { id: 'd', text: 'Stripe Checkout only supports annual plans without webhooks' },
+      { id: 'b', text: 'Browsers strip query parameters like `?upgraded=true` on HTTPS redirects' },
+      { id: 'c', text: 'React components cannot fire `POST` requests inside `useEffect` on mount' },
+      { id: 'd', text: 'Stripe Checkout cancels the subscription if the redirect hits a React SPA' },
     ],
     correctChoiceId: 'a',
     explanation:
@@ -190,9 +190,9 @@ export const DAILY_QUESTIONS: Question[] = [
     prompt: 'Why is this insufficient to stop an automated script from draining your OpenAI credits?',
     choices: [
       { id: 'a', text: 'Each serverless instance has its own `Map`; counters need Redis or Postgres' },
-      { id: 'b', text: 'JavaScript `Map` keys cannot store IPv6 strings' },
-      { id: 'c', text: 'Netlify strips client IP addresses from all incoming requests' },
-      { id: 'd', text: 'OpenAI ignores rate limits unless returned with HTTP 200' },
+      { id: 'b', text: 'JavaScript `Map` keys cannot store IPv6 strings reliably across HTTP requests' },
+      { id: 'c', text: 'Netlify Functions strip client IP headers before running `api/chat.ts` code' },
+      { id: 'd', text: 'Rate limits in `api/chat.ts` only count browser traffic, not `curl` scripts' },
     ],
     correctChoiceId: 'a',
     explanation:
@@ -206,9 +206,9 @@ export const DAILY_QUESTIONS: Question[] = [
     prompt: 'Why did that single header leak private data?',
     choices: [
       { id: 'a', text: '`public, s-maxage` cached User A’s response at the CDN edge for everyone' },
-      { id: 'b', text: '`s-maxage` disables Row-Level Security inside Postgres' },
-      { id: 'c', text: 'CDNs overwrite session cookies when `120` seconds is used' },
-      { id: 'd', text: 'HTTPS encryption is bypassed for cached JSON responses' },
+      { id: 'b', text: 'Adding `s-maxage` causes Postgres to disable Row-Level Security on reads' },
+      { id: 'c', text: 'CDNs share and overwrite user session cookies whenever `public` is cached' },
+      { id: 'd', text: 'Setting `public` tells the browser to share its cache across user logins' },
     ],
     correctChoiceId: 'a',
     explanation:
@@ -254,9 +254,9 @@ export const DAILY_QUESTIONS: Question[] = [
     prompt: 'Who can read and delete rows in `invoices` right now?',
     choices: [
       { id: 'a', text: 'Anyone on the internet using your public `SUPABASE_ANON_KEY` in DevTools' },
-      { id: 'b', text: 'Nobody, because tables created via SQL deny all access by default' },
-      { id: 'c', text: 'Only logged-in users who own the matching `user_id` row' },
-      { id: 'd', text: 'Only requests originating from your custom domain' },
+      { id: 'b', text: 'Nobody at all, because raw SQL tables in Supabase deny all reads by default' },
+      { id: 'c', text: 'Only logged-in users whose JWT matches the row’s `user_id` column value' },
+      { id: 'd', text: 'Only browser requests originating from your allowed CORS production domain' },
     ],
     correctChoiceId: 'a',
     explanation:
@@ -286,9 +286,9 @@ export const DAILY_QUESTIONS: Question[] = [
     prompt: 'What is the standard fix for serverless-to-Postgres traffic?',
     choices: [
       { id: 'a', text: 'Use your provider’s transaction connection pooler URL (port `6543`)' },
-      { id: 'b', text: 'Wrap every SQL query in a `setTimeout` of 5 seconds' },
-      { id: 'c', text: 'Switch from `async/await` to synchronous XMLHttpRequests' },
-      { id: 'd', text: 'Disable TLS on the database connection' },
+      { id: 'b', text: 'Delay every SQL query with a 5-second `setTimeout` before connecting' },
+      { id: 'c', text: 'Switch from `async/await` queries to synchronous blocking SQL drivers' },
+      { id: 'd', text: 'Disable TLS verification on port `5432` to speed up connection handshakes' },
     ],
     correctChoiceId: 'a',
     explanation:
@@ -318,9 +318,9 @@ export const DAILY_QUESTIONS: Question[] = [
     prompt: 'Why did `REFERENCES folders(id)` not make `WHERE folder_id = $1` fast?',
     choices: [
       { id: 'a', text: 'Postgres skips indexing foreign keys; add `CREATE INDEX ON notes(folder_id)`' },
-      { id: 'b', text: 'Foreign keys force Postgres to lock the entire database on `SELECT`' },
-      { id: 'c', text: 'UUIDs are compared as images rather than bytes' },
-      { id: 'd', text: 'Indexes only apply when `SELECT *` is used' },
+      { id: 'b', text: 'Foreign key constraints lock the whole `notes` table on every `SELECT` query' },
+      { id: 'c', text: 'Postgres cannot index `UUID` columns; you must switch `folder_id` to `TEXT`' },
+      { id: 'd', text: 'Postgres only uses foreign-key indexes when `SELECT *` is written in queries' },
     ],
     correctChoiceId: 'a',
     explanation:
@@ -376,9 +376,9 @@ export const DAILY_QUESTIONS: Question[] = [
     prompt: 'What is the immediate risk?',
     choices: [
       { id: 'a', text: 'Updating `translated` loops `useEffect`, firing non-stop paid API calls' },
-      { id: 'b', text: 'React blocks `fetch` inside `useEffect` in production builds' },
-      { id: 'c', text: 'The browser caches `POST` requests forever by default' },
-      { id: 'd', text: 'State updates inside `useEffect` wipe `localStorage`' },
+      { id: 'b', text: 'React throws a runtime error if `fetch` runs inside `useEffect` in prod' },
+      { id: 'c', text: 'Browsers cache identical `/api/translate` requests forever by default' },
+      { id: 'd', text: 'Calling `setTranslated` inside `useEffect` clears browser `localStorage`' },
     ],
     correctChoiceId: 'a',
     explanation:
@@ -408,9 +408,9 @@ export const DAILY_QUESTIONS: Question[] = [
     prompt: 'How do you prevent a slow third-party API from hanging your backend?',
     choices: [
       { id: 'a', text: 'Pass `signal: AbortSignal.timeout(8000)` to outbound `fetch()` calls' },
-      { id: 'b', text: 'Remove `await` so errors are ignored' },
-      { id: 'c', text: 'Add more CSS loading skeletons on the frontend' },
-      { id: 'd', text: 'Retry immediately 50 times in a `for` loop with zero delay' },
+      { id: 'b', text: 'Drop the `await` keyword so hanging `fetch()` calls fail silently instead' },
+      { id: 'c', text: 'Add CSS loading skeletons on the frontend while the Node worker waits' },
+      { id: 'd', text: 'Retry the hanging `fetch(url)` 50 times in a `for` loop with zero delay' },
     ],
     correctChoiceId: 'a',
     explanation:

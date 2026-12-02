@@ -390,9 +390,9 @@ export const unit4: Unit = {
           prompt: 'Why will determined bots still bypass this rate limiter under load?',
           choices: [
             { id: 'a', text: 'Each serverless instance has its own isolated `Map`, so counters need Redis or Postgres' },
-            { id: 'b', text: 'JavaScript `Map` objects clear themselves every 60 seconds' },
-            { id: 'c', text: 'Serverless functions cannot read request headers to identify users' },
-            { id: 'd', text: 'HTTP 429 responses automatically retry on the server' },
+            { id: 'b', text: 'JavaScript `Map` entries automatically expire after 60 seconds inside V8 serverless runtimes' },
+            { id: 'c', text: 'Serverless functions strip client IP headers by default, so every caller shares one `Map` key' },
+            { id: 'd', text: 'Returning HTTP 429 causes Vercel’s edge router to replay the request until it succeeds' },
           ],
           correctChoiceId: 'a',
           explanation:

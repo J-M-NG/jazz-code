@@ -137,6 +137,12 @@ describe('Content Integrity', () => {
           if (card.goDeeper) texts.push(card.goDeeper.text);
         } else if (card.type === 'diagram') {
           texts.push(card.takeaway);
+        } else if (card.type === 'comparison') {
+          texts.push(card.title, card.takeaway);
+          for (const col of card.columns) {
+            texts.push(col.label, col.summary, ...col.points);
+            if (col.tag) texts.push(col.tag);
+          }
         } else if (card.type === 'ai-prompt') {
           texts.push(card.explanation);
           if (card.antiPattern) texts.push(card.antiPattern);
@@ -163,5 +169,17 @@ describe('Content Integrity', () => {
     }
 
     expect(violations).toEqual([]);
+  });
+
+  it('ensures every non-checkpoint lesson has at least one diagram or comparison card', () => {
+    const missingVisualIds = ALL_LESSONS.filter(
+      (lesson) =>
+        lesson.kind !== 'checkpoint' &&
+        !lesson.cards.some(
+          (card) => card.type === 'diagram' || card.type === 'comparison'
+        )
+    ).map((lesson) => lesson.id);
+
+    expect(missingVisualIds).toEqual([]);
   });
 });

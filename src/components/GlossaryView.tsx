@@ -17,6 +17,15 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [unitFilter, setUnitFilter] = useState<string>('all');
+  const [trackedTermId, setTrackedTermId] = useState<string | null>(selectedTermId);
+
+  if (trackedTermId !== selectedTermId) {
+    setTrackedTermId(selectedTermId);
+    if (selectedTermId) {
+      setQuery('');
+      setUnitFilter('all');
+    }
+  }
 
   const sortedTerms = useMemo(
     () =>
@@ -55,8 +64,6 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({
 
   useEffect(() => {
     if (!selectedTermId) return;
-    setQuery('');
-    setUnitFilter('all');
 
     const timer = window.setTimeout(() => {
       const el = document.getElementById(`glossary-${selectedTermId}`);

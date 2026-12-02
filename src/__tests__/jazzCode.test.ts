@@ -203,7 +203,7 @@ describe('SparkNote Interactive Sandbox', () => {
   });
 });
 
-import { findActiveUnitNumber } from '../components/TrackView';
+import { findActiveUnitNumber } from '../utils/scrollSpy';
 
 describe('TrackView TOC Scroll-Spy', () => {
   const sampleSections = [

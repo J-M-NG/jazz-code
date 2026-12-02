@@ -59,6 +59,15 @@ export const PromptsView: React.FC<PromptsViewProps> = ({ onOpenLesson }) => {
     });
   }, [allPrompts, query, unitFilter]);
 
+  const hasQuery = query.trim().length > 0;
+
+  const groupedByPart = useMemo(() => {
+    return ALL_UNITS.map((unit) => ({
+      unit,
+      items: filtered.filter((p) => p.unitNumber === unit.number),
+    })).filter((group) => group.items.length > 0);
+  }, [filtered]);
+
   const handleCopy = async (id: string, text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -120,64 +129,77 @@ export const PromptsView: React.FC<PromptsViewProps> = ({ onOpenLesson }) => {
         </p>
       ) : (
         <div className="jc-prompt-index">
-          {filtered.map((item) => (
-            <section key={item.id} className="jc-prompt-entry">
-              <div
-                className="jm-cluster"
-                style={{ justifyContent: 'space-between', marginBottom: 'var(--jm-space-1)' }}
-              >
-                <h2 style={{ margin: 0, fontSize: 'var(--jm-font-size-lg)' }}>
-                  {item.promptTitle}
-                </h2>
-                <button
-                  type="button"
-                  className="jm-button jm-button--ghost"
-                  onClick={() => onOpenLesson(item.lesson)}
-                  style={{
-                    padding: 'var(--jm-space-1) var(--jm-space-2)',
-                    fontSize: 'var(--jm-font-size-xs)',
-                  }}
-                >
-                  <BookOpen size={13} aria-hidden="true" /> Chapter{' '}
-                  {item.lesson.dayNumber}
-                </button>
+          {groupedByPart.map((group) => (
+            <details
+              key={group.unit.id}
+              className="jm-details jc-prompt-group"
+              open={hasQuery}
+            >
+              <summary className="jc-prompt-group__summary">
+                Part {group.unit.number}: {group.unit.title} ({group.items.length})
+              </summary>
+              <div className="jc-prompt-group__body">
+                {group.items.map((item) => (
+                  <section key={item.id} className="jc-prompt-entry">
+                    <div
+                      className="jm-cluster"
+                      style={{ justifyContent: 'space-between', marginBottom: 'var(--jm-space-1)' }}
+                    >
+                      <h2 style={{ margin: 0, fontSize: 'var(--jm-font-size-lg)' }}>
+                        {item.promptTitle}
+                      </h2>
+                      <button
+                        type="button"
+                        className="jm-button jm-button--ghost"
+                        onClick={() => onOpenLesson(item.lesson)}
+                        style={{
+                          padding: 'var(--jm-space-1) var(--jm-space-2)',
+                          fontSize: 'var(--jm-font-size-xs)',
+                        }}
+                      >
+                        <BookOpen size={13} aria-hidden="true" /> Chapter{' '}
+                        {item.lesson.dayNumber}
+                      </button>
+                    </div>
+                    <p
+                      className="jm-secondary-text"
+                      style={{ margin: '0 0 var(--jm-space-3)', fontSize: 'var(--jm-font-size-md)' }}
+                    >
+                      {renderInlineCode(item.explanation)}
+                    </p>
+                    <div className="jc-prompt-figure">
+                      <div className="jc-prompt-figure__bar">
+                        <span>
+                          Part {item.unitNumber} · {item.lesson.title}
+                        </span>
+                        <button
+                          type="button"
+                          className="jm-button jm-button--secondary"
+                          onClick={() => handleCopy(item.id, item.promptText)}
+                          style={{
+                            padding: 'var(--jm-space-1) var(--jm-space-2)',
+                            fontSize: 'var(--jm-font-size-xs)',
+                          }}
+                        >
+                          {copiedId === item.id ? (
+                            <>
+                              <Check size={13} aria-hidden="true" /> Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy size={13} aria-hidden="true" /> Copy prompt
+                            </>
+                          )}
+                        </button>
+                      </div>
+                      <pre className="jc-prompt-figure__pre">
+                        <code>{item.promptText}</code>
+                      </pre>
+                    </div>
+                  </section>
+                ))}
               </div>
-              <p
-                className="jm-secondary-text"
-                style={{ margin: '0 0 var(--jm-space-3)', fontSize: 'var(--jm-font-size-md)' }}
-              >
-                {renderInlineCode(item.explanation)}
-              </p>
-              <div className="jc-prompt-figure">
-                <div className="jc-prompt-figure__bar">
-                  <span>
-                    Part {item.unitNumber} · {item.lesson.title}
-                  </span>
-                  <button
-                    type="button"
-                    className="jm-button jm-button--secondary"
-                    onClick={() => handleCopy(item.id, item.promptText)}
-                    style={{
-                      padding: 'var(--jm-space-1) var(--jm-space-2)',
-                      fontSize: 'var(--jm-font-size-xs)',
-                    }}
-                  >
-                    {copiedId === item.id ? (
-                      <>
-                        <Check size={13} aria-hidden="true" /> Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={13} aria-hidden="true" /> Copy prompt
-                      </>
-                    )}
-                  </button>
-                </div>
-                <pre className="jc-prompt-figure__pre">
-                  <code>{item.promptText}</code>
-                </pre>
-              </div>
-            </section>
+            </details>
           ))}
         </div>
       )}

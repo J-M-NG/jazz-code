@@ -159,6 +159,7 @@
 }
 
 .jc-chapter-title {
+  min-width: 0;
   font-weight: var(--jm-font-weight-medium);
   font-size: var(--jm-font-size-lg);
   color: var(--jm-colour-text);
@@ -171,12 +172,24 @@
 
 .jc-chapter-meta {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--jm-space-2);
   font-size: var(--jm-font-size-sm);
   color: var(--jm-colour-text-secondary);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+}
+
+@media (max-width: 559px) {
+  .jc-chapter-link {
+    grid-template-columns: 2.1rem 1fr;
+  }
+
+  .jc-chapter-meta {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
 }
 
 /* Continuous Chapter Reader */

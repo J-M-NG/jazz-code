@@ -1,12 +1,54 @@
-import type { MissedQuestionRecord, ThemePreference, UserProgress } from '../types/progress';
+import { DAILY_QUESTIONS } from '../data/dailyQuestions';
+import type {
+  LessonStatus,
+  MissedQuestionRecord,
+  ReviewScheduleItem,
+  ThemePreference,
+  UserProgress,
+} from '../types/progress';
+import { getLocalDateString } from './gamification';
 
 export const STORAGE_KEY = 'jazz_code_progress_v1';
-export const CURRENT_VERSION = 1;
+export const CURRENT_VERSION = 2;
+
+export const LEITNER_INTERVALS_DAYS: Record<1 | 2 | 3 | 4, number> = {
+  1: 1,
+  2: 3,
+  3: 7,
+  4: 21,
+};
+
+export function addDaysToDateString(dateStr: string, days: number): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (match) {
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    return getLocalDateString(new Date(year, month - 1, day + days));
+  }
+  const parsed = new Date(dateStr);
+  if (!Number.isNaN(parsed.getTime())) {
+    parsed.setDate(parsed.getDate() + days);
+    return getLocalDateString(parsed);
+  }
+  const fallback = new Date();
+  fallback.setDate(fallback.getDate() + days);
+  return getLocalDateString(fallback);
+}
+
+export function shuffleDailyIds(ids?: string[]): string[] {
+  const copy = [...(ids ?? DAILY_QUESTIONS.map((q) => q.id))];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 let skipSaveDueToFutureVersion = false;
 
 export const DEFAULT_PROGRESS: UserProgress = {
-  version: 1,
+  version: 2,
   xp: 0,
   streakCount: 0,
   longestStreak: 0,
@@ -14,6 +56,10 @@ export const DEFAULT_PROGRESS: UserProgress = {
   completedLessonIds: [],
   dailyCompletedDates: [],
   missedQueue: {},
+  lessonStatus: {},
+  reviewSchedule: {},
+  dailyOrder: DAILY_QUESTIONS.map((q) => q.id),
+  dailyIndex: 0,
   totalAnswered: 0,
   totalCorrect: 0,
   jumpAnywhereEnabled: true,
@@ -26,6 +72,9 @@ function createDefaultProgress(): UserProgress {
     completedLessonIds: [],
     dailyCompletedDates: [],
     missedQueue: {},
+    lessonStatus: {},
+    reviewSchedule: {},
+    dailyOrder: [...DEFAULT_PROGRESS.dailyOrder],
   };
 }
 
@@ -69,9 +118,89 @@ function sanitizeMissedQueue(raw: unknown): Record<string, MissedQuestionRecord>
   return result;
 }
 
-export function sanitize(raw: Record<string, unknown>): UserProgress {
+function sanitizeLessonStatus(raw: unknown): Record<string, LessonStatus> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const result: Record<string, LessonStatus> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    if (value === 'read' || value === 'mastered') {
+      result[key] = value;
+    }
+  }
+  return result;
+}
+
+function isValidDueDate(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split('-').map(Number);
+    const parsed = new Date(year, month - 1, day);
+    return (
+      parsed.getFullYear() === year &&
+      parsed.getMonth() === month - 1 &&
+      parsed.getDate() === day
+    );
+  }
+  return !Number.isNaN(Date.parse(value));
+}
+
+function sanitizeReviewSchedule(raw: unknown): Record<string, ReviewScheduleItem> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const result: Record<string, ReviewScheduleItem> = {};
+  for (const [key, entry] of Object.entries(raw)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const record = entry as Record<string, unknown>;
+    if (
+      (record.box === 1 || record.box === 2 || record.box === 3 || record.box === 4) &&
+      isValidDueDate(record.dueAt)
+    ) {
+      result[key] = {
+        box: record.box,
+        dueAt: record.dueAt,
+      };
+    }
+  }
+  return result;
+}
+
+export function migrate(
+  raw: Record<string, unknown>,
+  today: string = getLocalDateString()
+): Record<string, unknown> {
+  if (raw.version !== 1) {
+    return { ...raw };
+  }
+
+  const lessonStatus: Record<string, LessonStatus> = {};
+  if (Array.isArray(raw.completedLessonIds)) {
+    for (const id of raw.completedLessonIds) {
+      if (typeof id !== 'string') continue;
+      if (id === '__proto__' || id === 'constructor' || id === 'prototype') continue;
+      lessonStatus[id] = 'mastered';
+    }
+  }
+
+  const reviewSchedule: Record<string, ReviewScheduleItem> = {};
+  if (raw.missedQueue && typeof raw.missedQueue === 'object' && !Array.isArray(raw.missedQueue)) {
+    for (const id of Object.keys(raw.missedQueue)) {
+      if (id === '__proto__' || id === 'constructor' || id === 'prototype') continue;
+      reviewSchedule[id] = { box: 1, dueAt: today };
+    }
+  }
+
   return {
-    version: 1,
+    ...raw,
+    version: 2,
+    lessonStatus,
+    reviewSchedule,
+  };
+}
+
+export function sanitize(raw: Record<string, unknown>): UserProgress {
+  const sanitizedDailyOrder = sanitizeStringArray(raw.dailyOrder);
+  return {
+    version: 2,
     xp: sanitizeNonNegInt(raw.xp, DEFAULT_PROGRESS.xp),
     streakCount: sanitizeNonNegInt(raw.streakCount, DEFAULT_PROGRESS.streakCount),
     longestStreak: sanitizeNonNegInt(raw.longestStreak, DEFAULT_PROGRESS.longestStreak),
@@ -79,6 +208,10 @@ export function sanitize(raw: Record<string, unknown>): UserProgress {
     completedLessonIds: sanitizeStringArray(raw.completedLessonIds),
     dailyCompletedDates: sanitizeStringArray(raw.dailyCompletedDates),
     missedQueue: sanitizeMissedQueue(raw.missedQueue),
+    lessonStatus: sanitizeLessonStatus(raw.lessonStatus),
+    reviewSchedule: sanitizeReviewSchedule(raw.reviewSchedule),
+    dailyOrder: sanitizedDailyOrder.length > 0 ? sanitizedDailyOrder : shuffleDailyIds(),
+    dailyIndex: sanitizeNonNegInt(raw.dailyIndex, DEFAULT_PROGRESS.dailyIndex),
     totalAnswered: sanitizeNonNegInt(raw.totalAnswered, DEFAULT_PROGRESS.totalAnswered),
     totalCorrect: sanitizeNonNegInt(raw.totalCorrect, DEFAULT_PROGRESS.totalCorrect),
     jumpAnywhereEnabled:
@@ -110,10 +243,10 @@ export function loadProgress(): UserProgress {
       skipSaveDueToFutureVersion = true;
       return createDefaultProgress();
     }
-    if (record.version !== CURRENT_VERSION) {
+    if (record.version !== 1 && record.version !== CURRENT_VERSION) {
       return createDefaultProgress();
     }
-    return sanitize(record);
+    return sanitize(migrate(record));
   } catch {
     return createDefaultProgress();
   }
@@ -148,19 +281,20 @@ export function parseImportedProgress(
     ) {
       return { ok: false, error: 'This backup was made by a newer version of Jazz Code.' };
     }
-    if (record.version !== CURRENT_VERSION) {
-      return { ok: false, error: 'Unsupported backup version. Expected version 1.' };
+    if (record.version !== 1 && record.version !== CURRENT_VERSION) {
+      return { ok: false, error: 'Unsupported backup version. Expected version 1 or 2.' };
     }
-    if (
-      typeof record.xp !== 'number' ||
-      !Number.isFinite(record.xp) ||
-      !Array.isArray(record.completedLessonIds)
-    ) {
+    const hasLessonsField =
+      Array.isArray(record.completedLessonIds) ||
+      (record.lessonStatus !== null &&
+        typeof record.lessonStatus === 'object' &&
+        !Array.isArray(record.lessonStatus));
+    if (typeof record.xp !== 'number' || !Number.isFinite(record.xp) || !hasLessonsField) {
       return { ok: false, error: 'Backup file is missing required Jazz Code progress fields.' };
     }
 
     skipSaveDueToFutureVersion = false;
-    return { ok: true, progress: sanitize(record) };
+    return { ok: true, progress: sanitize(migrate(record)) };
   } catch {
     return {
       ok: false,

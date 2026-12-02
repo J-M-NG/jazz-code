@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, Trash2, Upload } from 'lucide-react';
 import type { ThemePreference } from '../types/progress';
+import { ALL_LESSONS } from '../data/units';
 import { useProgress } from '../state/ProgressContext';
 import { exportProgressJson, parseImportedProgress } from '../state/storage';
 
@@ -10,6 +11,16 @@ interface SettingsModalProps {
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
   const { progress, setTheme, importProgress, resetProgress } = useProgress();
+
+  const masteredCount = ALL_LESSONS.filter(
+    (l) => progress.lessonStatus[l.id] === 'mastered'
+  ).length;
+  const readCount = ALL_LESSONS.filter(
+    (l) =>
+      progress.lessonStatus[l.id] === 'read' ||
+      progress.lessonStatus[l.id] === 'mastered' ||
+      progress.completedLessonIds.includes(l.id)
+  ).length;
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -76,7 +87,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
       </div>
 
       <div className="jm-dialog__body jm-stack">
-        <div className="jm-field">
+        <div className="jm-stack jm-stack--tight">
+          <strong>Reading progress</strong>
+          <p className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-sm)', margin: 0 }}>
+            {readCount} of {ALL_LESSONS.length} chapters read · {masteredCount} of{' '}
+            {ALL_LESSONS.length} mastered
+          </p>
+        </div>
+
+        <div
+          className="jm-field"
+          style={{
+            paddingTop: 'var(--jm-space-3)',
+            borderTop: 'var(--jm-border-width) solid var(--jm-colour-border)',
+          }}
+        >
           <label className="jm-label" htmlFor="jc-theme-select">
             Appearance
           </label>
@@ -160,7 +185,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
           ) : (
             <div className="jm-cluster">
               <span style={{ fontSize: 'var(--jm-font-size-sm)', color: 'var(--jm-colour-error-text)' }}>
-                Clear completed chapters, streak, and review queue?
+                Clear chapter progress and review schedule?
               </span>
               <button
                 type="button"

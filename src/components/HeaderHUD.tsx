@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { Monitor, Moon, Settings, Sun } from 'lucide-react';
-import { useProgress } from '../state/ProgressContext';
+import { ALL_LESSONS } from '../data/units';
+import { getDueReviewIds, useProgress } from '../state/ProgressContext';
+import { getLocalDateString } from '../state/gamification';
 
 export type AppTab = 'contents' | 'map' | 'daily' | 'review' | 'prompts' | 'glossary';
 
@@ -19,7 +21,10 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
 }) => {
   const { progress, cycleTheme } = useProgress();
   const navRef = useRef<HTMLElement>(null);
-  const missedCount = Object.keys(progress.missedQueue).length;
+  const dueCount = getDueReviewIds(progress.reviewSchedule, getLocalDateString()).length;
+  const masteredCount = ALL_LESSONS.filter(
+    (l) => progress.lessonStatus[l.id] === 'mastered'
+  ).length;
 
   useEffect(() => {
     const activeLink = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
@@ -84,8 +89,8 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
                 onClick={() => onSelectTab('review')}
               >
                 Review
-                {missedCount > 0 && (
-                  <span className="jm-tag jm-tag--warning jm-num">{missedCount}</span>
+                {dueCount > 0 && (
+                  <span className="jm-tag jm-tag--warning jm-num">{dueCount}</span>
                 )}
               </button>
             </li>
@@ -113,6 +118,13 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
         </nav>
 
         <div className="jc-header-actions">
+          <span
+            className="jm-tag jm-num"
+            aria-label={`${masteredCount} of ${ALL_LESSONS.length} chapters mastered`}
+          >
+            {masteredCount} / {ALL_LESSONS.length} mastered
+          </span>
+
           <button
             type="button"
             className="jm-button jm-button--ghost"

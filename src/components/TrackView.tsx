@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
 import { ALL_LESSONS, ALL_UNITS } from '../data/units';
-import { useProgress } from '../state/ProgressContext';
+import { getDueReviewIds, useProgress } from '../state/ProgressContext';
+import { getLocalDateString } from '../state/gamification';
 import { findActiveUnitNumber } from '../utils/scrollSpy';
 
 interface TrackViewProps {
@@ -17,11 +18,16 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
     `Part 1: ${ALL_UNITS[0].title}`
   );
 
-  const nextUnreadLesson =
-    ALL_LESSONS.find((l) => !progress.completedLessonIds.includes(l.id)) ?? ALL_LESSONS[0];
+  const getLessonStatus = (lessonId: string): 'unread' | 'read' | 'mastered' =>
+    progress.lessonStatus[lessonId] ??
+    (progress.completedLessonIds.includes(lessonId) ? 'read' : 'unread');
 
-  const readCount = progress.completedLessonIds.length;
-  const missedCount = Object.keys(progress.missedQueue).length;
+  const nextUnreadLesson =
+    ALL_LESSONS.find((l) => getLessonStatus(l.id) === 'unread') ?? ALL_LESSONS[0];
+
+  const readCount = ALL_LESSONS.filter((l) => getLessonStatus(l.id) !== 'unread').length;
+  const masteredCount = ALL_LESSONS.filter((l) => getLessonStatus(l.id) === 'mastered').length;
+  const dueCount = getDueReviewIds(progress.reviewSchedule, getLocalDateString()).length;
 
   useEffect(() => {
     const sections = ALL_UNITS.map((u) => ({
@@ -107,9 +113,8 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
               className="jm-secondary-text jm-num"
               style={{ fontSize: 'var(--jm-font-size-md)', marginTop: 'var(--jm-space-1)' }}
             >
-              {readCount} of {ALL_LESSONS.length} chapters read
-              {progress.streakCount > 0 ? ` · ${progress.streakCount}-day streak` : ''}
-              {missedCount > 0 ? ` · ${missedCount} to review` : ''}
+              {readCount} of {ALL_LESSONS.length} chapters read · {masteredCount} mastered
+              {dueCount > 0 ? ` · ${dueCount} due today` : ''}
             </div>
           </div>
           <div className="jm-cluster">
@@ -163,8 +168,8 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
 
       <div className="jm-with-toc__main">
         {ALL_UNITS.map((unit) => {
-          const completedInUnit = unit.lessons.filter((l) =>
-            progress.completedLessonIds.includes(l.id)
+          const masteredInUnit = unit.lessons.filter(
+            (l) => getLessonStatus(l.id) === 'mastered'
           ).length;
 
           return (
@@ -179,13 +184,13 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
                   Part {unit.number}: {unit.title}
                 </h2>
                 <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-md)' }}>
-                  {completedInUnit} of {unit.lessons.length}
+                  {masteredInUnit} / {unit.lessons.length} mastered
                 </span>
               </div>
 
               <ol className="jc-chapter-index">
                 {unit.lessons.map((lesson) => {
-                  const completed = progress.completedLessonIds.includes(lesson.id);
+                  const status = getLessonStatus(lesson.id);
                   const isNext = lesson.id === nextUnreadLesson.id;
 
                   return (
@@ -205,8 +210,12 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
                           {lesson.kind === 'checkpoint' && (
                             <span className="jm-tag jm-tag--info">Checkpoint</span>
                           )}
-                          {completed && (
-                            <span className="jm-tag jm-tag--success">Read</span>
+                          {status === 'mastered' ? (
+                            <span className="jm-tag jm-tag--success">Mastered</span>
+                          ) : status === 'read' ? (
+                            <span className="jm-tag jm-tag--info">Read</span>
+                          ) : (
+                            <span className="jm-tag">Unread</span>
                           )}
                           <span>{lesson.estimatedMinutes} min</span>
                         </span>

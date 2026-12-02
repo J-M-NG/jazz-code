@@ -24,15 +24,19 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 }) => {
   const { progress, completeLesson, recordAnswer } = useProgress();
   const [answeredIds, setAnsweredIds] = useState<Record<string, boolean>>({});
+  const [sessionHadMisses, setSessionHadMisses] = useState(false);
   const [markedCompleteInSession, setMarkedCompleteInSession] = useState(false);
   const [showChecks, setShowChecks] = useState(lesson.kind === 'checkpoint');
 
   const unit = ALL_UNITS.find((u) => u.id === lesson.unitId);
-  const isCompleted =
-    markedCompleteInSession || progress.completedLessonIds.includes(lesson.id);
+  const storedStatus =
+    progress.lessonStatus[lesson.id] ??
+    (progress.completedLessonIds.includes(lesson.id) ? 'read' : undefined);
+  const isCompleted = markedCompleteInSession || storedStatus !== undefined;
 
   useEffect(() => {
     setAnsweredIds({});
+    setSessionHadMisses(false);
     setMarkedCompleteInSession(false);
     setShowChecks(lesson.kind === 'checkpoint');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -40,11 +44,15 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
   const handleAnswered = (questionId: string, isCorrect: boolean) => {
     recordAnswer(questionId, isCorrect, 'lesson');
+    const nextHadMisses = sessionHadMisses || !isCorrect;
+    if (!isCorrect) {
+      setSessionHadMisses(true);
+    }
     const next = { ...answeredIds, [questionId]: true };
     setAnsweredIds(next);
     const allAnswered = lesson.checks.every((q) => next[q.id]);
     if (allAnswered && !markedCompleteInSession) {
-      completeLesson(lesson.id, lesson.xpReward);
+      completeLesson(lesson.id, lesson.xpReward, nextHadMisses);
       setMarkedCompleteInSession(true);
     }
   };
@@ -98,11 +106,15 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             {lesson.kind === 'checkpoint' && (
               <span className="jm-tag jm-tag--info">Checkpoint</span>
             )}
-            {isCompleted && (
+            {storedStatus === 'mastered' ? (
               <span className="jm-tag jm-tag--success">
+                <Check size={12} aria-hidden="true" /> Mastered
+              </span>
+            ) : isCompleted ? (
+              <span className="jm-tag jm-tag--info">
                 <Check size={12} aria-hidden="true" /> Read
               </span>
-            )}
+            ) : null}
           </div>
           <h1 style={{ margin: 0 }}>{lesson.title}</h1>
           <p className="jc-chapter__deck">{renderInlineCode(lesson.subtitle)}</p>
@@ -175,14 +187,20 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
               {isCompleted && (
                 <div
-                  className="jm-banner jm-banner--success"
+                  className={`jm-banner ${
+                    storedStatus === 'mastered' ? 'jm-banner--success' : 'jm-banner--info'
+                  }`}
                   role="status"
                   style={{ marginTop: 'var(--jm-space-5)' }}
                 >
                   <p className="jm-banner__title">
-                    Chapter {lesson.dayNumber} marked as read
+                    {storedStatus === 'mastered'
+                      ? `Chapter ${lesson.dayNumber} mastered`
+                      : `Chapter ${lesson.dayNumber} marked as read`}
                   </p>
                   <p style={{ margin: 0 }}>
+                    {storedStatus !== 'mastered' &&
+                      'Missed checks were scheduled in Review. '}
                     {nextLesson
                       ? `Up next: Chapter ${nextLesson.dayNumber}, ${nextLesson.title}.`
                       : 'You have reached the final chapter of Jazz Code.'}

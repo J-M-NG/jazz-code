@@ -73,7 +73,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   onClose();
                 }}
               >
-                Part {unit.number}: {unit.title}
+                <span className="jc-crumb-full">
+                  Part {unit.number}: {unit.title}
+                </span>
+                <span className="jc-crumb-short">Part {unit.number}</span>
               </a>
             </li>
           )}

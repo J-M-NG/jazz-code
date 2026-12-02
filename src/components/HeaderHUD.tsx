@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Monitor, Moon, Settings, Sun } from 'lucide-react';
 import { useProgress } from '../state/ProgressContext';
 
@@ -18,7 +18,13 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
   onOpenSettings,
 }) => {
   const { progress, cycleTheme } = useProgress();
+  const navRef = useRef<HTMLElement>(null);
   const missedCount = Object.keys(progress.missedQueue).length;
+
+  useEffect(() => {
+    const activeLink = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    activeLink?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
+  }, [activeTab, inChapter]);
 
   const themeLabel =
     progress.theme === 'system'
@@ -38,7 +44,7 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
           Jazz Code
         </button>
 
-        <nav className="jm-header__nav" aria-label="Primary">
+        <nav ref={navRef} className="jm-header__nav" aria-label="Primary">
           <ul>
             <li>
               <button

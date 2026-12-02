@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
 import type { DiagramNode, DiagramNodeKind, DiagramSpec } from '../types/curriculum';
 import { renderInlineCode } from '../utils/formatText';
@@ -19,9 +19,9 @@ const KIND_ROLE: Record<DiagramNodeKind, string> = {
 const PUBLIC_KINDS = new Set<DiagramNodeKind>(['browser', 'user']);
 const PRIVATE_KINDS = new Set<DiagramNodeKind>(['server', 'database', 'secret', 'queue']);
 
-const NODE_W = 152;
+const NODE_W = 172;
 const NODE_H = 60;
-const COL_STEP = 248;
+const COL_STEP = 264;
 const ROW_STEP = 114;
 const PAD_X = 36;
 const PAD_Y = 36;
@@ -157,6 +157,15 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
 }) => {
   const [stepIndex, setStepIndex] = useState<number | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const flowItemRefs = useRef<(HTMLLIElement | null)[]>([]);
+
+  useEffect(() => {
+    if (stepIndex === null || stepIndex >= spec.edges.length) return;
+    const el = flowItemRefs.current[stepIndex];
+    if (el && el.offsetParent !== null) {
+      el.scrollIntoView?.({ block: 'nearest' });
+    }
+  }, [stepIndex, spec.edges.length]);
 
   const nodeMap = new Map(spec.nodes.map((n) => [n.id, n]));
   const totalSteps = spec.edges.length;
@@ -306,13 +315,25 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
         )}
       </div>
 
-      <div className="jm-diagram__canvas">
+      <p className="jm-diagram__scroll-hint">Scroll to see the full diagram</p>
+
+      <div
+        className="jm-diagram__canvas"
+        role="region"
+        tabIndex={0}
+        aria-label="Diagram, scroll horizontally"
+      >
         <svg
           viewBox={`0 0 ${viewWidth} ${viewHeight}`}
           width="100%"
           role="img"
           aria-label={spec.title}
-          style={{ display: 'block', height: 'auto', margin: '0 auto' }}
+          style={{
+            display: 'block',
+            height: 'auto',
+            margin: '0 auto',
+            minWidth: `${Math.round(viewWidth * 0.85)}px`,
+          }}
         >
           <defs>
             <marker
@@ -366,7 +387,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
                 x={boundaryX - 8}
                 y={17}
                 textAnchor="end"
-                fontSize="9.5"
+                fontSize="11"
                 fontWeight="600"
                 fill="var(--jm-colour-text-secondary)"
               >
@@ -376,7 +397,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
                 x={boundaryX + 8}
                 y={17}
                 textAnchor="start"
-                fontSize="9.5"
+                fontSize="11"
                 fontWeight="600"
                 fill="var(--jm-colour-text-secondary)"
               >
@@ -512,7 +533,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
                   y={node.sublabel ? 22 : 30}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fontSize="12.5"
+                  fontSize="14"
                   fontWeight="700"
                   fill="var(--jm-colour-text)"
                 >
@@ -524,7 +545,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
                     y={41}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize="10.5"
+                    fontSize="12"
                     fill="var(--jm-colour-text-secondary)"
                   >
                     {node.sublabel}
@@ -549,7 +570,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
             const mx = (sx + ex) / 2;
             const my = (sy + ey) / 2 + (isHorizontal ? -16 : 0);
             const isStepActive = stepIndex === idx;
-            const pillW = Math.max(54, edge.label.length * 6.8 + 16);
+            const pillW = Math.max(58, edge.label.length * 7.6 + 18);
 
             return (
               <g
@@ -560,9 +581,9 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
               >
                 <rect
                   x={-pillW / 2}
-                  y={-10}
+                  y={-11}
                   width={pillW}
-                  height={20}
+                  height={22}
                   rx={4}
                   fill={
                     isStepActive
@@ -581,7 +602,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
                 <text
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fontSize="10.5"
+                  fontSize="12"
                   fontWeight={isStepActive ? '700' : '500'}
                   fill={
                     edge.danger
@@ -598,6 +619,39 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
           })}
         </svg>
       </div>
+
+      {spec.edges.length > 0 && (
+        <ol className="jm-diagram__flow-list" aria-label={`${spec.title} flow steps`}>
+          {spec.edges.map((edge, idx) => {
+            const fromLabel = nodeMap.get(edge.from)?.label ?? edge.from;
+            const toLabel = nodeMap.get(edge.to)?.label ?? edge.to;
+            const isStepActive = stepIndex === idx;
+            const summary = edge.label
+              ? `${fromLabel} to ${toLabel}: ${edge.label}`
+              : `${fromLabel} to ${toLabel}`;
+
+            return (
+              <li
+                key={`flow-${edge.from}-${edge.to}-${idx}`}
+                ref={(el) => {
+                  flowItemRefs.current[idx] = el;
+                }}
+                className={`jm-diagram__flow-item${
+                  isStepActive ? ' jm-diagram__flow-item--active' : ''
+                }`}
+                aria-current={isStepActive ? 'step' : undefined}
+              >
+                <span className="jm-diagram__flow-summary">{summary}</span>
+                {edge.detail && (
+                  <span className="jm-diagram__flow-detail">
+                    {renderInlineCode(edge.detail)}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
 
       {(!hideCaptionInspector || inspectorTitle) && (
         <div className="jm-diagram__inspector" aria-live="polite">

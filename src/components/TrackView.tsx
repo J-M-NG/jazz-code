@@ -3,38 +3,11 @@ import { ArrowRight } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
 import { ALL_LESSONS, ALL_UNITS } from '../data/units';
 import { useProgress } from '../state/ProgressContext';
+import { findActiveUnitNumber } from '../utils/scrollSpy';
 
 interface TrackViewProps {
   onStartLesson: (lesson: Lesson) => void;
   onOpenFullMap: () => void;
-}
-
-export interface SectionPosition {
-  unitNumber: number;
-  top: number;
-}
-
-export function findActiveUnitNumber(
-  sections: SectionPosition[],
-  options: {
-    thresholdTop: number;
-    atBottom: boolean;
-  }
-): number | null {
-  if (sections.length === 0) return null;
-  if (options.atBottom) {
-    return sections[sections.length - 1].unitNumber;
-  }
-
-  let active = sections[0].unitNumber;
-  for (const section of sections) {
-    if (section.top <= options.thresholdTop) {
-      active = section.unitNumber;
-    } else {
-      break;
-    }
-  }
-  return active;
 }
 
 export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullMap }) => {

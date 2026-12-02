@@ -15,7 +15,15 @@ interface PopoverCoords {
 
 export const TermTooltip: React.FC<TermTooltipProps> = ({ term, label }) => {
   const [open, setOpen] = useState(false);
+  const [prevOpen, setPrevOpen] = useState(open);
   const [coords, setCoords] = useState<PopoverCoords | null>(null);
+
+  if (prevOpen !== open) {
+    setPrevOpen(open);
+    if (!open) {
+      setCoords(null);
+    }
+  }
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const popoverRef = useRef<HTMLSpanElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -53,10 +61,7 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({ term, label }) => {
   }, []);
 
   useLayoutEffect(() => {
-    if (!open) {
-      setCoords(null);
-      return;
-    }
+    if (!open) return;
     updatePosition();
   }, [open, updatePosition]);
 

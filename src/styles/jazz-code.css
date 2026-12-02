@@ -981,3 +981,89 @@ dialog.jm-dialog {
   margin-top: var(--jm-space-1);
 }
 
+/* Mid-chapter visual interleaving & Comparison cards */
+.jc-interleaved-visual {
+  margin: var(--jm-space-5) 0;
+}
+
+.jc-interleaved-visual > .jc-section {
+  margin-bottom: 0;
+}
+
+.jc-comparison {
+  margin: var(--jm-space-4) 0 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.jc-comparison__title {
+  font-family: var(--jm-font-family-heading);
+  font-size: var(--jm-font-size-xl);
+  font-weight: var(--jm-font-weight-semibold);
+  color: var(--jm-colour-text);
+  margin-bottom: var(--jm-space-3);
+}
+
+.jc-comparison__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--jm-space-3);
+  min-width: 0;
+}
+
+.jc-comparison__col {
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--jm-space-4);
+  background-color: var(--jm-colour-surface);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-top: var(--jm-border-width-thick) solid var(--jm-colour-border);
+  border-radius: var(--jm-radius-sm);
+  overflow-wrap: break-word;
+}
+
+.jc-comparison__col--good {
+  border-top-color: var(--jm-colour-success);
+}
+
+.jc-comparison__col--warn {
+  border-top-color: var(--jm-colour-warning);
+}
+
+.jc-comparison__col--neutral {
+  border-top-color: var(--jm-colour-border);
+}
+
+.jc-comparison__col-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jm-space-2);
+  margin-bottom: var(--jm-space-2);
+}
+
+.jc-comparison__col-label {
+  margin: 0;
+  font-size: var(--jm-font-size-md);
+  font-weight: var(--jm-font-weight-semibold);
+  color: var(--jm-colour-text);
+}
+
+.jc-comparison__col-summary {
+  margin: 0 0 var(--jm-space-3);
+  font-size: var(--jm-font-size-md);
+  line-height: 1.55;
+  color: var(--jm-colour-text-secondary);
+}
+
+.jc-comparison__points {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--jm-space-2);
+  font-size: var(--jm-font-size-sm);
+  line-height: 1.55;
+  color: var(--jm-colour-text);
+}

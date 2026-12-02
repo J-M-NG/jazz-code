@@ -39,6 +39,48 @@ export const unit5: Unit = {
           },
         },
         {
+          type: 'comparison',
+          badge: 'Comparison',
+          title: 'Three ways to host your app',
+          columns: [
+            {
+              label: 'Static host',
+              tag: 'Frontend only',
+              tone: 'good',
+              summary: 'Serves pre-built files directly from a global network.',
+              points: [
+                'Fast to load and often free on GitHub Pages or Cloudflare Pages.',
+                'No backend runs on arrival, so there are zero wake-up delays.',
+                'Cannot keep secret API keys or run private database code.',
+              ],
+            },
+            {
+              label: 'Serverless',
+              tag: 'Short API calls',
+              tone: 'neutral',
+              summary: 'Wakes up a tiny worker only when a request arrives.',
+              points: [
+                'Scales down to zero when idle and keeps secret keys on the server.',
+                'Cuts off slow jobs after 10 to 60 seconds with a timeout error.',
+                'Wipes temporary files and timers when the worker shuts down.',
+              ],
+            },
+            {
+              label: 'Always-on server',
+              tag: 'Long jobs',
+              tone: 'warn',
+              summary: 'Keeps a backend running in memory day and night.',
+              points: [
+                'Handles live WebSockets, daily schedules, and slow video or AI tasks.',
+                'No cold-start pause because the process stays warm.',
+                'Costs a steady monthly fee starting around £5 even when traffic is quiet.',
+              ],
+            },
+          ],
+          takeaway:
+            'Match your host to your slowest job: static for pure frontends, serverless for quick API calls, and an always-on server for long tasks or timers.',
+        },
+        {
           type: 'tradeoff',
           badge: 'Comparison',
           title: 'Choosing where SparkNote runs',
@@ -334,6 +376,60 @@ export const unit5: Unit = {
             label: 'Go deeper: reading the Network tab without getting lost',
             text: 'A busy web page fires dozens of requests for scripts, fonts, and images. Filter the DevTools Network tab to `Fetch/XHR` so you only see your app’s API calls, and turn on `Preserve log` if a form submission reloads the page.\n\nIf a request shows `(failed)` with no HTTP status code at all, the request never completed: check for a CORS block, an offline local server, or a cancelled navigation.',
           },
+        },
+        {
+          type: 'diagram',
+          badge: 'Architecture',
+          title: 'Where each clue lives',
+          diagram: {
+            title: 'Tracing a bug from browser to server',
+            nodes: [
+              {
+                id: 'con',
+                label: 'Browser Console',
+                sublabel: 'UI errors show here',
+                detail: 'Shows page crashes, blank-screen errors, and the very first red message at the top.',
+                kind: 'browser',
+                col: 0,
+                row: 1,
+              },
+              {
+                id: 'net',
+                label: 'Network Tab',
+                sublabel: 'Request & status code',
+                detail: 'Records every API call, what your browser sent, what came back, and the HTTP status code.',
+                kind: 'browser',
+                col: 1,
+                row: 1,
+              },
+              {
+                id: 'log',
+                label: 'Server Logs',
+                sublabel: '500 crash details',
+                detail: 'Reveals private backend errors, database failures, and Stripe webhooks when Network returns a 500 status.',
+                kind: 'server',
+                col: 2,
+                row: 1,
+                highlight: 'good',
+              },
+            ],
+            edges: [
+              {
+                from: 'con',
+                to: 'net',
+                label: '1. Check request',
+                detail: 'If no UI crash appears in Console, check the Network tab for failed requests and status codes.',
+              },
+              {
+                from: 'net',
+                to: 'log',
+                label: '2. Trace 500 error',
+                detail: 'When Network shows a 500 status, open Server Logs at that timestamp for the real backend cause.',
+              },
+            ],
+            caption: 'Copy the button clicked, Network status code, and exact log line before asking your AI.',
+          },
+          takeaway: 'Check Console for screen crashes, Network for failed requests and status codes, and Server Logs whenever a 500 error hides the backend cause.',
         },
         {
           type: 'tradeoff',

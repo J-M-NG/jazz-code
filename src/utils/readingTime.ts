@@ -23,6 +23,16 @@ export function readingMinutes(lesson: Lesson): number {
         diagramCards += 1;
         words += countWords(card.takeaway);
         break;
+      case 'comparison':
+        diagramCards += 1;
+        for (const col of card.columns) {
+          words += countWords(col.summary);
+          for (const pt of col.points) {
+            words += countWords(pt);
+          }
+        }
+        words += countWords(card.takeaway);
+        break;
       case 'tradeoff':
         for (const opt of card.options) {
           words += countWords(opt.name);

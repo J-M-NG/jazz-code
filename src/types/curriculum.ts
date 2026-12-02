@@ -81,6 +81,19 @@ export type LessonCard =
       }>;
     }
   | {
+      type: 'comparison';
+      badge: string;
+      title: string;
+      columns: Array<{
+        label: string;
+        tag?: string;
+        tone?: 'good' | 'warn' | 'neutral';
+        summary: string;
+        points: string[];
+      }>;
+      takeaway: string;
+    }
+  | {
       type: 'ai-prompt';
       badge: string;
       title: string;

@@ -147,6 +147,36 @@ export const unit2: Unit = {
           },
         },
         {
+          type: 'comparison',
+          badge: 'At a glance',
+          title: 'Browser storage vs cloud database',
+          columns: [
+            {
+              label: 'Browser storage',
+              tag: 'Solo v1',
+              tone: 'good',
+              summary: 'Built into each browser with zero server setup or monthly bill.',
+              points: [
+                'Works offline straight away on one browser and device',
+                'Capped at roughly 5 MB per website, so large files fail',
+                'Wiped if someone clears site data or switches devices',
+              ],
+            },
+            {
+              label: 'Cloud database',
+              tag: 'Multi-device',
+              tone: 'neutral',
+              summary: 'Lives on a remote server so notes follow people everywhere.',
+              points: [
+                'Syncs notes across laptops, phones, and shared links',
+                'Stores large histories safely with automated backups',
+                'Needs user logins, permission rules, and a backend server',
+              ],
+            },
+          ],
+          takeaway: 'Start with browser storage for solo tools with plain text, and move to a cloud database once people expect sync across devices.',
+        },
+        {
           type: 'tradeoff',
           badge: 'Comparison',
           title: 'localStorage vs cloud database',
@@ -220,6 +250,36 @@ export const unit2: Unit = {
             label: 'Go deeper: connection pooling and DATABASE_URL',
             text: 'Local templates often default to `provider = "sqlite"` with `file:./dev.db`, which breaks on serverless hosts. Moving to Postgres uses a network `DATABASE_URL` instead. Because each direct connection to Postgres reserves memory on the database server, 200 serverless functions booting at once during a traffic spike can hit the server’s connection limit and fail with `too many clients already` errors.\n\nManaged Postgres hosts such as Supabase and Neon put a connection pooler like PgBouncer in front of the database. Your deployed API routes use the pooled URL at runtime, while schema migrations use the direct URL.',
           },
+        },
+        {
+          type: 'comparison',
+          badge: 'At a glance',
+          title: 'Single-file SQLite vs managed Postgres',
+          columns: [
+            {
+              label: 'SQLite (single file)',
+              tag: 'Always-on only',
+              tone: 'warn',
+              summary: 'Saves the whole database inside one file next to your app.',
+              points: [
+                'Zero cloud setup on your laptop or a single permanent server',
+                'Temporary serverless hosts wipe the local file on reset or deploy',
+                'Struggles when many visitors write data at the same moment',
+              ],
+            },
+            {
+              label: 'Managed Postgres',
+              tag: 'Works everywhere',
+              tone: 'good',
+              summary: 'Runs on a dedicated server reached over a network address.',
+              points: [
+                'Keeps saved data intact across every deploy and host restart',
+                'Handles many concurrent visitors writing notes safely',
+                'Built-in connection pooling prevents traffic spikes from failing',
+              ],
+            },
+          ],
+          takeaway: 'Pick managed Postgres whenever you deploy to serverless hosts like Vercel or Netlify, and save single-file SQLite for desktop apps or always-on servers with permanent disks.',
         },
         {
           type: 'tradeoff',

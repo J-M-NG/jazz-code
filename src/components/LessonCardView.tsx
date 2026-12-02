@@ -33,9 +33,13 @@ export function splitIntoShortParagraphs(text: string): string[] {
 
 interface LessonCardViewProps {
   card: LessonCard;
+  interleavedVisual?: React.ReactNode;
 }
 
-export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
+export const LessonCardView: React.FC<LessonCardViewProps> = ({
+  card,
+  interleavedVisual,
+}) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopyPrompt = async (text: string) => {
@@ -50,16 +54,32 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
 
   if (card.type === 'story') {
     const paragraphs = splitIntoShortParagraphs(card.body);
+    const shouldInterleave = Boolean(interleavedVisual) && paragraphs.length >= 3;
+    const leadingParagraphs = shouldInterleave ? paragraphs.slice(0, 2) : paragraphs;
+    const trailingParagraphs = shouldInterleave ? paragraphs.slice(2) : [];
+
     return (
       <section className="jc-section jc-section--flow">
         {card.title && <h2 style={{ marginBottom: 'var(--jm-space-3)' }}>{card.title}</h2>}
         <div className="jc-prose-stack">
-          {paragraphs.map((p, idx) => (
+          {leadingParagraphs.map((p, idx) => (
             <p key={idx} className="jc-prose" style={{ margin: 0 }}>
               {renderInlineCode(p)}
             </p>
           ))}
         </div>
+        {shouldInterleave && (
+          <div className="jc-interleaved-visual">{interleavedVisual}</div>
+        )}
+        {trailingParagraphs.length > 0 && (
+          <div className="jc-prose-stack">
+            {trailingParagraphs.map((p, idx) => (
+              <p key={idx + 2} className="jc-prose" style={{ margin: 0 }}>
+                {renderInlineCode(p)}
+              </p>
+            ))}
+          </div>
+        )}
         {card.symptom && (
           <div className="jc-symptom">
             <h3>{card.symptom.heading ?? 'What this looks like when it breaks'}</h3>
@@ -102,6 +122,46 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
     return (
       <section className="jc-section jc-section--flow">
         <ArchitectureDiagram spec={card.diagram} />
+        <p className="jc-prose" style={{ margin: 'var(--jm-space-4) 0 0' }}>
+          {renderInlineCode(card.takeaway)}
+        </p>
+      </section>
+    );
+  }
+
+  if (card.type === 'comparison') {
+    return (
+      <section className="jc-section jc-section--flow">
+        <figure className="jc-comparison">
+          <figcaption className="jc-comparison__title">{card.title}</figcaption>
+          <div className="jc-comparison__grid">
+            {card.columns.map((col, idx) => {
+              const toneClass = col.tone
+                ? ` jc-comparison__col--${col.tone}`
+                : ' jc-comparison__col--neutral';
+              const tagClass =
+                col.tone === 'good'
+                  ? 'jm-tag jm-tag--success'
+                  : col.tone === 'warn'
+                    ? 'jm-tag jm-tag--warning'
+                    : 'jm-tag';
+              return (
+                <div key={`${col.label}-${idx}`} className={`jc-comparison__col${toneClass}`}>
+                  <div className="jc-comparison__col-head">
+                    <h3 className="jc-comparison__col-label">{renderInlineCode(col.label)}</h3>
+                    {col.tag && <span className={tagClass}>{renderInlineCode(col.tag)}</span>}
+                  </div>
+                  <p className="jc-comparison__col-summary">{renderInlineCode(col.summary)}</p>
+                  <ul className="jc-comparison__points">
+                    {col.points.map((pt, pIdx) => (
+                      <li key={pIdx}>{renderInlineCode(pt)}</li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </figure>
         <p className="jc-prose" style={{ margin: 'var(--jm-space-4) 0 0' }}>
           {renderInlineCode(card.takeaway)}
         </p>

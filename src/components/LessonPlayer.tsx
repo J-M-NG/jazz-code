@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
 import { ALL_LESSONS, ALL_UNITS } from '../data/units';
 import { useProgress } from '../state/ProgressContext';
-import { LessonCardView } from './LessonCardView';
+import { LessonCardView, splitIntoShortParagraphs } from './LessonCardView';
 import { QuestionRunner } from './QuestionRunner';
 import { renderInlineCode } from '../utils/formatText';
 import { readingMinutes } from '../utils/readingTime';
@@ -121,9 +121,35 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           <p className="jc-chapter__deck">{renderInlineCode(lesson.subtitle)}</p>
         </header>
 
-        {lesson.cards.map((card, idx) => (
-          <LessonCardView key={`${lesson.id}-card-${idx}`} card={card} />
-        ))}
+        {(() => {
+          const firstStoryIdx = lesson.cards.findIndex((c) => c.type === 'story');
+          const firstVisualIdx = lesson.cards.findIndex(
+            (c) => c.type === 'diagram' || c.type === 'comparison'
+          );
+          const firstStoryCard = firstStoryIdx >= 0 ? lesson.cards[firstStoryIdx] : undefined;
+          const firstVisualCard = firstVisualIdx >= 0 ? lesson.cards[firstVisualIdx] : undefined;
+          const canInterleave =
+            firstStoryCard?.type === 'story' &&
+            firstVisualCard !== undefined &&
+            splitIntoShortParagraphs(firstStoryCard.body).length >= 3;
+
+          return lesson.cards.map((card, idx) => {
+            if (canInterleave && idx === firstVisualIdx) {
+              return null;
+            }
+            return (
+              <LessonCardView
+                key={`${lesson.id}-card-${idx}`}
+                card={card}
+                interleavedVisual={
+                  canInterleave && idx === firstStoryIdx ? (
+                    <LessonCardView card={firstVisualCard} />
+                  ) : undefined
+                }
+              />
+            );
+          });
+        })()}
 
         <section className="jc-check-section" aria-labelledby="jc-check-heading">
           {!showChecks ? (

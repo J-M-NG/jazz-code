@@ -8,7 +8,7 @@ An editorial checklist for writing and reviewing chapters in Jazz Code. Follow t
 - **Voice:** Use the second person ("you"), plain English, and British English spelling throughout. Use `£` consistently for currency in SparkNote examples.
 - **Hard bans (anti-slop):** Never use em dashes, emojis, exclamation marks in prose, ALL-CAPS emphasis (`NEVER`, `AND`), raw `**markdown**` bold inside plain text fields, dramatic adjectives or personification ("stark", "the bug waits", "catches fire", "staring at a crashed terminal"), clickbait ("#1 mistake", "battle-tested"), or invented statistics ("90% of bugs").
 - **Plain English first, label second:** Explain the real-world behaviour before naming the technical term. Weave explanations naturally into sentences instead of stacking `(bracketed definitions)` after every noun. If a technical term is not needed for the chapter's point, cut it.
-- **Natural chapter flow:** Vary how chapters open (a SparkNote moment, a concrete question, a plain observation) rather than repeating the same template opener. Aim for a cohesive 250 to 350 word read per chapter, with short, scannable paragraphs.
+- **Natural chapter flow:** Vary how chapters open (a SparkNote moment, a concrete question, a plain observation) rather than repeating the same template opener. Prefer clarity and completeness over brevity: write 350 to 500 words when needed so a non-coder genuinely understands how and why something works, broken into short, scannable paragraphs.
 
 ## Terms and claims
 

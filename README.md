@@ -17,6 +17,7 @@ A 40-chapter interactive field manual on system design for vibecoders: how web a
 - **Editorial field manual layout:** Built on [J-M-NG/ui-kit](https://github.com/J-M-NG/ui-kit) pure defaults (obsidian neutral accent, ink blue links, Newsreader serif headings, DM Sans body, JetBrains Mono code, OS-driven light/dark theme, WCAG 2.2 AA verified across 228 token pairs).
 - **Static client-side app:** React 19 + TypeScript + Vite (`base: './'`), zero backend or login required.
 - **Automated checks:** Vitest suite + GitHub Actions deployment to GitHub Pages.
+- **Editorial guide:** See [CONTENT-GUIDE.md](./CONTENT-GUIDE.md) for voice, structure, check, and diagram rules.
 
 ## Local development
 

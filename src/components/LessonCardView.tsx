@@ -5,9 +5,19 @@ import { renderInlineCode } from '../utils/formatText';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
 
 /** Splits a long paragraph into airy 2-sentence paragraphs for comfortable reading. */
-function splitIntoShortParagraphs(text: string): string[] {
-  const sentences = text.match(/[^.!?]+[.!?]+(?:\s|$)/g);
-  if (!sentences || sentences.length <= 2) return [text];
+export function splitIntoShortParagraphs(text: string): string[] {
+  if (text.includes('\n\n')) {
+    return text
+      .split(/\n\n+/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+  }
+
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+
+  const sentences = trimmed.split(/(?<=[.!?])\s+(?=[A-Z0-9"“`])/);
+  if (sentences.length <= 2) return [trimmed];
 
   const paragraphs: string[] = [];
   for (let i = 0; i < sentences.length; i += 2) {
@@ -42,6 +52,7 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
     const paragraphs = splitIntoShortParagraphs(card.body);
     return (
       <section className="jc-section jc-section--flow">
+        {card.title && <h2 style={{ marginBottom: 'var(--jm-space-3)' }}>{card.title}</h2>}
         <div className="jc-prose-stack">
           {paragraphs.map((p, idx) => (
             <p key={idx} className="jc-prose" style={{ margin: 0 }}>
@@ -49,11 +60,37 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({ card }) => {
             </p>
           ))}
         </div>
+        {card.symptom && (
+          <div className="jc-symptom">
+            <h3>{card.symptom.heading ?? 'What this looks like when it breaks'}</h3>
+            <p>{renderInlineCode(card.symptom.text)}</p>
+            {card.symptom.snippet && (
+              <pre className="jc-symptom__pre">
+                <code>{card.symptom.snippet}</code>
+              </pre>
+            )}
+          </div>
+        )}
         {card.analogy && (
           <details className="jm-details" style={{ marginTop: 'var(--jm-space-4)' }}>
             <summary>Everyday analogy</summary>
             <div className="jm-details__text" style={{ fontSize: 'var(--jm-font-size-md)', lineHeight: 1.65 }}>
               {renderInlineCode(card.analogy.text)}
+            </div>
+          </details>
+        )}
+        {card.goDeeper && (
+          <details className="jm-details" style={{ marginTop: 'var(--jm-space-3)' }}>
+            <summary>{card.goDeeper.label ?? 'Go deeper'}</summary>
+            <div
+              className="jm-details__text jc-prose-stack"
+              style={{ fontSize: 'var(--jm-font-size-md)', lineHeight: 1.65 }}
+            >
+              {splitIntoShortParagraphs(card.goDeeper.text).map((p, idx) => (
+                <p key={idx} style={{ margin: 0 }}>
+                  {renderInlineCode(p)}
+                </p>
+              ))}
             </div>
           </details>
         )}

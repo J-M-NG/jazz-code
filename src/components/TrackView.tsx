@@ -5,6 +5,7 @@ import { ALL_LESSONS, ALL_UNITS } from '../data/units';
 import { getDueReviewIds, useProgress } from '../state/ProgressContext';
 import { getLocalDateString } from '../state/gamification';
 import { findActiveUnitNumber } from '../utils/scrollSpy';
+import { readingMinutes } from '../utils/readingTime';
 
 interface TrackViewProps {
   onStartLesson: (lesson: Lesson) => void;
@@ -217,7 +218,7 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
                           ) : (
                             <span className="jm-tag">Unread</span>
                           )}
-                          <span>{lesson.estimatedMinutes} min</span>
+                          <span>{readingMinutes(lesson)} min</span>
                         </span>
                       </button>
                     </li>

@@ -114,7 +114,15 @@ describe('Content Integrity', () => {
   });
 
   it('enforces human voice and formatting guardrails on reviewed units', () => {
-    const STRICT_VOICE_UNITS = new Set(['unit-1']);
+    const STRICT_VOICE_UNITS = new Set([
+      'unit-1',
+      'unit-2',
+      'unit-3',
+      'unit-4',
+      'unit-5',
+      'unit-6',
+      'unit-7',
+    ]);
     const violations: Array<{ id: string; issue: string }> = [];
 
     for (const lesson of ALL_LESSONS) {

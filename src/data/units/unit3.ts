@@ -22,10 +22,19 @@ export const unit3: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Secrets never belong in Git commits',
-          body: 'To add AI summaries to SparkNote, you generate an OpenAI or Anthropic API key backed by your payment card. Automated scanners watch public GitHub commits continuously and exploit leaked keys within seconds. Store secrets locally in `.env`, verify `.env` is listed in `.gitignore` before staging files, and commit a `.env.example` with empty placeholders.',
+          body: 'To add AI note summaries to SparkNote, you create an OpenAI or Anthropic API key linked to your payment card. If someone else gets hold of that key, they can run requests against your account until your spending limit runs out. Keeping the key out of your source code and Git history is the first security boundary to put in place.\n\nInstead of pasting the key into a TypeScript file, you store it in a local `.env` file on your machine as a simple `NAME=value` pair, such as `OPENAI_API_KEY=sk-...`. When your server starts, it reads those values from environment variables without hardcoding them in application code. Alongside `.env`, commit a template file called `.env.example` containing only the variable names with blank values or comments, so you and any collaborators know which keys the app needs to run.\n\nBefore staging files, add `.env` and `.env.*` (with an exception for `.env.example`) to `.gitignore`. A `.gitignore` file tells Git which untracked files to skip when you run `git status` or `git add .`. Crucially, `.gitignore` does not delete anything that was already committed, and Git stores a full snapshot of every commit in your repository history. If you accidentally commit `.env` in commit one, deleting the file in commit two only removes it from the latest version. Anyone who views earlier commits or pulls the history can still read the key from commit one.\n\nAutomated scanners watch public GitHub pushes continuously and test leaked keys within seconds. Even on a private repository, a key in Git history becomes a problem if you later open the repo to the public or share it with others. AI coding assistants sometimes create a `.env` file or ask you to paste a key before checking `.gitignore`. Always check `git status` to confirm `.env` is unlisted before running `git commit`. If `.env` was already tracked, run `git rm --cached .env` to stop Git tracking it, and rotate the exposed key immediately.',
+          symptom: {
+            heading: 'What happens when .env is already tracked by Git',
+            text: 'Adding .env to .gitignore after an earlier commit leaves the file in your repository history, and GitHub push protection blocks or flags the secret.',
+            snippet: 'remote: Push declined due to repository rule violations (OpenAI API Key found in .env at commit 8f3a1c2)',
+          },
           analogy: {
             label: 'Analogy',
             text: 'Your code repository is the blueprint of your building; `.env` is the combination to the safe. You can share the blueprint without handing over the combination.',
+          },
+          goDeeper: {
+            label: 'Go deeper: how .gitignore and git rm --cached work',
+            text: 'Git separates your working folder on disk from its staging index and commit history. A rule in `.gitignore` only filters untracked files in your working folder; once Git has recorded a file in a commit, it continues tracking edits to that path.\n\nRunning `git rm --cached .env` removes `.env` from Git’s tracking index while leaving the file safely on your laptop. It stops future commits from including `.env`, though any earlier commit that already uploaded the secret still needs the key rotated.',
           },
         },
         {
@@ -91,7 +100,7 @@ export const unit3: Unit = {
             ],
             caption: 'Verify `git status` never shows `.env` before running `git commit`.',
           },
-          takeaway: 'Adding `.env` to `.gitignore` AFTER you already committed `.env` does not untrack it; you must run `git rm --cached .env` and rotate the key.',
+          takeaway: 'Adding `.env` to `.gitignore` after you already committed `.env` does not untrack it; you must run `git rm --cached .env` and rotate the key.',
         },
         {
           type: 'ai-prompt',
@@ -135,7 +144,20 @@ export const unit3: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Gitignored does not mean hidden from browsers',
-          body: 'Here is the #1 security mistake vibecoders hit: you put `VITE_OPENAI_API_KEY` inside `.env` and gitignore `.env`. You assume it is safe! Then Vite runs `npm run build` and literally pastes that key string directly into `dist/assets/index.js` so the browser can read it. Anyone opening your live site can press F12 -> Network and copy your key.',
+          body: 'You want a "Summarise note" button in SparkNote, so you put `VITE_OPENAI_API_KEY=sk-...` inside `.env`, confirm `.env` is listed in `.gitignore`, and push your code to GitHub. Checking the repository shows no secrets in your source files, so it is natural to assume the key is safe. When you deploy the app, however, that key becomes visible to every visitor.\n\n`.gitignore` only keeps `.env` out of Git; it does not prevent your build tool from reading `.env.local` locally or reading environment variables from your host’s dashboard during deployment. When Vite runs `npm run build`, or Next.js compiles client components, the bundler scans your frontend code for references starting with `VITE_` or `NEXT_PUBLIC_`. Each time it sees `import.meta.env.VITE_OPENAI_API_KEY` or `process.env.NEXT_PUBLIC_OPENAI_API_KEY`, it literally replaces that variable name with the real key string from `.env` inside the compiled JavaScript file in `dist/assets/`.\n\nTo load SparkNote, a visitor’s browser downloads that compiled JavaScript bundle and executes it locally on their device. Although the build step shortens function and variable names, literal strings such as API keys stay intact in plain text. Anyone visiting your site can search the downloaded script in DevTools or open the Network tab when clicking "Summarise", copy your `Authorization: Bearer sk-...` header, and spend against your OpenAI billing account.\n\nPrefixes such as `VITE_` and `NEXT_PUBLIC_` exist for values that are safe to share publicly, such as a Stripe publishable key (`pk_...`) or a Supabase `anon` key backed by Row-Level Security. Secret billing or admin keys (`sk-...`, `service_role`) must stay in unprefixed environment variables read only by backend code. When prototyping quickly without a server, AI tools often suggest calling the OpenAI SDK straight from React with `dangerouslyAllowBrowser: true`. Treat every `VITE_` or `NEXT_PUBLIC_` variable as public text, and move paid or privileged API calls onto a server route such as `/api/summarise` so the secret key never leaves your server.',
+          symptom: {
+            heading: 'What a leaked client key looks like in DevTools',
+            text: 'Even when .env is gitignored, calling a third-party API directly from browser code places your secret key into the compiled bundle and network headers.',
+            snippet: 'POST https://api.openai.com/v1/chat/completions  |  Authorization: Bearer sk-proj-9xK2...',
+          },
+          analogy: {
+            label: 'Analogy',
+            text: 'Putting a secret key in a `VITE_` variable is like locking your spare key in a drawer at home and then printing the drawer code on every leaflet you hand out.',
+          },
+          goDeeper: {
+            label: 'Go deeper: build-time inlining vs server runtime variables',
+            text: 'Client bundlers perform static text replacement at build time because static HTML and JavaScript files have no access to your server’s environment once uploaded to a CDN.\n\nBy contrast, a backend route (such as a Vercel serverless function or Express server) reads `process.env.OPENAI_API_KEY` from the server’s memory at request time. The browser only sends the note text to `/api/summarise`, and the secret header is attached between your server and OpenAI.',
+          },
         },
         {
           type: 'diagram',
@@ -226,18 +248,27 @@ export const unit3: Unit = {
       dayNumber: 15,
       kind: 'lesson',
       title: 'Authentication: login, sessions, and OAuth',
-      subtitle: 'Delegating identity to Battle-tested providers instead of hand-rolling password auth.',
+      subtitle: 'Delegating identity to established auth providers instead of hand-rolling password auth.',
       estimatedMinutes: 3,
       xpReward: 25,
       cards: [
         {
           type: 'story',
           badge: 'Context',
-          title: 'Why custom password auth quietly bites solo builders',
-          body: 'Asking an AI to "build email/password login from scratch" produces code that looks fine on happy-path tests while often missing timing-safe password hashing, CSRF protection, HttpOnly cookie flags, or secure reset tokens. Managed auth (Supabase Auth, Clerk, Better Auth, or Google OAuth) handles session rotation and token verification for you.',
+          title: 'Why custom password auth quietly fails',
+          body: 'When SparkNote grows beyond one device, you need user accounts so people can sign in and see their own notes. If you ask an AI tool to build email and password login from scratch, it will generate a sign-up form, a users table, and a login endpoint in minutes. Testing your own email and password works on the first try, which makes the code look complete.\n\nSecure login has several quiet requirements that rarely show up in a happy-path test. Passwords should never be stored in plain text or scrambled with fast algorithms meant for file checks; they need slow, one-way password hashing so stolen database rows cannot easily be reversed back into real passwords. Password comparisons, email verification, and password-reset tokens also need strict expiry and single-use rules so an old link or subtle timing clue cannot let an attacker into someone else’s account.\n\nOnce a visitor signs in, they should not have to re-type their password on every page load. Instead, the server issues a signed session token, usually stored inside a browser cookie, that the browser sends back automatically with each request so the server knows who is calling. Hand-rolled AI login code often leaves tokens in `localStorage` where any browser script can read them, omits cookie rules that prevent another open tab from triggering unwanted actions on your behalf, or trusts a plain `userId` sent in a request body.\n\nDelegating login to an established provider such as Supabase Auth, Clerk, Better Auth, or Google and GitHub OAuth offloads password hashing, reset emails, and session rotation to specialists. Your main responsibilities are keeping redirect URLs accurate across localhost and production, and verifying the session on every protected `/api/*` route so the server derives the user ID from the signed token rather than trusting any ID sent in the JSON body or query string.',
+          symptom: {
+            heading: 'What happens when OAuth redirect settings still point to localhost',
+            text: 'Sign-in works during local testing, but after deploying SparkNote to production, signing in with Google sends visitors back to a broken localhost URL.',
+            snippet: 'Redirect after Google login -> http://localhost:5173/#access_token=... (ERR_CONNECTION_REFUSED)',
+          },
           analogy: {
             label: 'Analogy',
             text: 'Using OAuth or managed auth is checking government passports at the door rather than printing your own identity cards.',
+          },
+          goDeeper: {
+            label: 'Go deeper: HttpOnly cookies, CSRF, and timing-safe checks',
+            text: 'Established auth libraries handle three subtle browser and server defences automatically:\n\n`HttpOnly` cookies prevent JavaScript running on the page (`document.cookie`) from reading a user’s session token, reducing damage if a third-party script is compromised. `SameSite` cookie attributes and CSRF (Cross-Site Request Forgery) tokens stop another website from silently submitting requests using your visitor’s active cookie. Timing-safe comparisons check secret tokens in constant time so attackers cannot infer matching characters from tiny differences in server response speed.',
           },
         },
         {
@@ -271,7 +302,7 @@ export const unit3: Unit = {
           id: 'u3-l3-q1',
           kind: 'mcq',
           topicTag: 'Authentication',
-          context: 'After Google OAuth works on `localhost:5173`, you deploy SparkNote to `https://sparknote.app`. Clicking "Sign in with Google" logs in and then unexpectedly redirects users back to `http://localhost:5173`!',
+          context: 'After Google OAuth works on `localhost:5173`, you deploy SparkNote to `https://sparknote.app`. Clicking "Sign in with Google" logs in and then unexpectedly redirects users back to `http://localhost:5173`.',
           prompt: 'Where is the misconfiguration?',
           choices: [
             { id: 'a', text: 'Your auth provider’s Site URL still defaults to `http://localhost:5173`' },
@@ -299,10 +330,19 @@ export const unit3: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'The missing WHERE user_id check',
-          body: 'Authentication proves Alice is logged in as user #7. Authorisation checks whether user #7 is allowed to read or delete note #43. If your query only says `DELETE FROM notes WHERE id = 43` (or if you create a Supabase table and forget to turn on Row-Level Security), any visitor can read or wipe everyone else’s notes straight from the browser console.',
+          body: 'Alice signs in to SparkNote with her own account and saves private meeting notes. Suppose she sees `/notes/42` in her browser bar and edits the URL to `/notes/43`, or sends a delete request with `noteId: 43`. Unless your backend or database checks who owns row 43, Alice can read or delete Bob’s private note even though she signed in legitimately.\n\nSecurity depends on two distinct checks. Authentication answers who you are: it verifies Alice’s login token and confirms her user ID is `7`. Authorisation answers which rows you are allowed to touch: it checks whether user `7` owns note `43`. A valid login only passes authentication. If a route runs `DELETE FROM notes WHERE id = 43` without verifying ownership, every logged-in user can modify every other user’s data.\n\nWhen a frontend talks to Supabase directly using the public `anon` key, Postgres handles authorisation through Row-Level Security (RLS). Turning on RLS tells Postgres to attach an automatic filter to every `SELECT`, `INSERT`, `UPDATE`, and `DELETE` query before returning or changing any row. Using the user’s signed login token, a policy such as `auth.uid() = user_id` checks each row against the caller’s ID. Rows owned by other users are filtered out silently, returning an empty list instead of leaking private data.\n\nAI-generated apps often fail here in two ways. First, hiding an Edit or Delete button in React only hides UI controls; anyone can still inspect network requests and call the endpoint or database directly. Second, enabling RLS in Supabase with no policies blocks all queries and returns `200 OK` with `[]`. To get things working again, an AI tool may switch your backend client to the `service_role` key, which runs as a database superuser and skips all RLS policies unless your query explicitly filters by `user_id`.',
+          symptom: {
+            heading: 'What happens when RLS is enabled without policies',
+            text: 'After you turn on Row-Level Security on the notes table, logged-in users receive an empty list because Postgres denies every row until policies explicitly permit matching user IDs.',
+            snippet: 'GET /rest/v1/notes?select=*  ->  200 OK  []  (RLS enabled, 0 matching policies)',
+          },
           analogy: {
             label: 'Analogy',
             text: 'Authentication gets you past hotel reception. Authorisation is why your room key only opens room 204, not room 205.',
+          },
+          goDeeper: {
+            label: 'Go deeper: USING vs WITH CHECK in Postgres policies',
+            text: 'Row-Level Security policies have two clauses depending on the operation.\n\n`USING (auth.uid() = user_id)` controls which existing rows a user is allowed to read, update, or delete. `WITH CHECK (auth.uid() = user_id)` validates new or modified data during `INSERT` and `UPDATE`, preventing a user from saving a new note with someone else’s `user_id`.',
           },
         },
         {
@@ -386,7 +426,7 @@ export const unit3: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'This happens constantly in AI-generated backends: `service_role` is superuser mode that skips all RLS policies! Either pass the user’s JWT to Supabase so RLS runs, or explicitly include `.eq("user_id", sessionUser.id)` on every query.',
+            'This happens constantly in AI-generated backends: `service_role` is superuser mode that skips all RLS policies. Either pass the user’s JWT to Supabase so RLS runs, or explicitly include `.eq("user_id", sessionUser.id)` on every query.',
         },
       ],
     },
@@ -403,8 +443,21 @@ export const unit3: Unit = {
         {
           type: 'story',
           badge: 'Incident',
-          title: 'Seconds matter more than Git cleanup',
-          body: 'You push a commit and immediately receive an automated email from GitGuardian or OpenAI: a live `sk-...` key was detected in your public repo. Your instinct might be to edit the file, commit "remove key", and push. By then, automated bots have already copied the key from the earlier commit. Always kill the key at the provider first.',
+          title: 'Contain the key before cleaning Git',
+          body: 'You push a SparkNote update to a public GitHub repository and receive an automated alert from GitHub or OpenAI stating that a live `sk-...` key appeared in your commit. Your first instinct may be to open the file, delete the key, commit the edit, and push again. That removes the key from the newest version of the file, yet the leaked key remains active and exposed. Taking a calm, ordered approach stops further billing exposure before you spend time tidying your repository.\n\nAutomated scanners watch public GitHub activity continuously and read new commit diffs within seconds of a push. Even if you delete `.env` or overwrite the string in commit two, commit one remains readable in your repository history. The same problem happens if you develop in a private repository with `.env` committed and later switch its visibility to public: every historical commit becomes readable to everyone.\n\nRespond in strict order, starting with containment rather than Git cleanup. First, open the provider’s dashboard (such as OpenAI, Anthropic, or Stripe) and revoke or delete the exposed key immediately. Once revoked, any copy scraped by bots stops working at once. Second, inspect the provider’s usage logs, active keys, and billing screen to verify whether any unauthorised requests, extra keys, or charges occurred during the exposure window, and confirm your account spending limits are set sensibly.\n\nThird, fix the root cause before issuing a replacement key. Confirm `.env` is listed in `.gitignore`, run `git rm --cached .env` if Git was already tracking it, and remove any hardcoded credentials from source files. Fourth, generate a new key and paste it into your local `.env` and production host settings. Only after rotating the key should you consider scrubbing the dead key from past commits, as history cleanup never replaces revoking a live secret and cannot recall copies already cloned or cached by scanners.',
+          symptom: {
+            heading: 'What a secret-scanning alert looks like',
+            text: 'Shortly after a public push, GitHub or your API provider emails you with the exact file path and commit hash where the secret appeared.',
+            snippet: 'Secret scanning alert: OpenAI API key detected in sparknote/.env (commit a41c9e2 on main)',
+          },
+          analogy: {
+            label: 'Analogy',
+            text: 'If you drop a door key in a busy street and someone photographs it, picking the key up later does not secure the door. Change the lock first, then tidy up.',
+          },
+          goDeeper: {
+            label: 'Go deeper: rewriting Git history after a leak',
+            text: 'Once the exposed key is revoked and replaced, you can still remove the dead string from past commits using `git filter-repo` or BFG Repo-Cleaner, followed by a force-push (`git push --force`).\n\nKeep in mind that force-pushing rewrites branch history for anyone else working on the repository, and it cannot erase copies already cloned or cached elsewhere. Treat history cleanup as housekeeping after rotation, never as an emergency fix.',
+          },
         },
         {
           type: 'diagram',
@@ -502,7 +555,7 @@ export const unit3: Unit = {
           type: 'story',
           badge: 'Checkpoint',
           title: 'Reviewing Part 3',
-          body: 'Most security disasters in AI-built apps come down to three mistakes: bundling secret keys into browser JS, trusting user IDs sent from the client, or forgetting row-level ownership checks.',
+          body: 'Before moving on to debugging and deployment, trace the three security boundaries SparkNote relies on. Secrets stay out of Git via `.gitignore` and out of browser JavaScript by staying on the server; login sessions identify users through verified server tokens rather than trusting client JSON; and Postgres Row-Level Security limits every query to rows the signed-in user owns.\n\nWhen reviewing an AI-generated feature, check each boundary in order: repository history, public client bundle, and per-row authorisation. Apply those checks across the three scenarios below.',
         },
       ],
       checks: [

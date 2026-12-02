@@ -22,10 +22,19 @@ export const unit7: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Do not make HTTP requests wait on slow chores',
-          body: 'When a user imports 300 Notion pages or exports a workspace PDF, doing all that work inside `POST /api/import` holds an HTTP connection open for 45 seconds: until proxies time out or the user closes their tab mid-flight. Instead, write a `job` row (`status: "queued"`), push the event to a durable queue (like Inngest, Trigger.dev, or BullMQ), and return `202 Accepted` in 50ms while a background worker processes it reliably.',
+          body: 'When a user imports 300 notes into SparkNote or exports an entire workspace as a PDF, the work can easily take 30 to 60 seconds. If your backend tries to finish the whole job inside `POST /api/import` before sending a response, that single HTTP connection stays open the entire time. Proxies and serverless hosts enforce strict request timeouts, often 10 to 60 seconds, so the gateway cuts the request off or the user closes their browser tab before the work completes.\n\nAI coding tools often try to make a slow route feel instant by removing `await` in front of a helper such as `importAll300Pages(userId)` and returning `200 OK` straight away. That shortcut appears to work on your laptop because your local Node process stays alive in the background. On serverless platforms such as Vercel or AWS Lambda, the runtime freezes the container CPU the moment your handler returns an HTTP response, so the background work stops silently after two or three notes.\n\nTo handle slow work reliably, separate accepting the request from doing the work. When the browser sends `POST /api/import`, the API route validates the user’s permissions, inserts a row into a `jobs` table with `status: "queued"`, and pushes the job payload onto a durable queue such as Inngest, Trigger.dev, or BullMQ. The route then replies within about 50 milliseconds with `202 Accepted` and the new `jobId`.\n\nA separate background worker pulls jobs from the queue and runs outside HTTP request timeouts. Because the job payload is stored durably before the API replies, the queue can automatically retry the task with a delay if the worker restarts or an external service fails mid-way. Meanwhile, the SparkNote frontend displays a progress indicator and polls `GET /api/jobs/:id` every few seconds until the job row changes to `"completed"` or `"failed"`, then loads the finished notes or download link.\n\nKeep standard API routes for actions that finish in a second or two. Any task that loops over hundreds of records, generates PDFs, calls AI models in bulk, or needs automatic retries belongs in a background queue.',
+          symptom: {
+            heading: 'What happens when a slow task runs inside an HTTP route',
+            text: 'Either the hosting proxy cuts off the request with a gateway timeout while the import is still running, or an un-awaited promise freezes mid-task the moment the response is sent.',
+            snippet: 'POST /api/import   Status: 504 Gateway Timeout (Function execution timed out after 10s)',
+          },
           analogy: {
             label: 'Analogy',
             text: 'A synchronous HTTP route is waiting at the chemist counter while pills are compounded; a job queue hands you a numbered ticket so you can sit down until your number is called.',
+          },
+          goDeeper: {
+            label: 'Go deeper: waitUntil vs a durable queue',
+            text: 'Some serverless platforms provide a `waitUntil` helper that keeps a function alive briefly after sending its HTTP response. That suits short side effects such as writing an analytics log that takes under five seconds, because it still shares the function’s short timeout and does not retry if the container crashes.\n\nA durable queue writes the job payload to persistent storage or Redis before the API replies, tracks attempt counts, and hands work to a dedicated worker that can run for minutes and retry automatically on transient errors.',
           },
         },
         {
@@ -94,7 +103,7 @@ export const unit7: Unit = {
                 detail: 'Worker processes job asynchronously with automatic backoff.',
               },
             ],
-            caption: 'Never use fire-and-forget promises (`doSlowWork()` without `await`) in serverless functions!',
+            caption: 'Never use fire-and-forget promises (`doSlowWork()` without `await`) in serverless functions.',
           },
           takeaway: 'On Vercel/Lambda, if you return an HTTP response while an un-awaited background promise is still running, the runtime freezes CPU immediately and your background task silently dies halfway through.',
         },
@@ -123,7 +132,7 @@ export const unit7: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'This catches almost every developer moving from localhost to serverless! Once a serverless handler returns its HTTP response, the container CPU is frozen immediately unless managed by a durable queue/worker.',
+            'This catches almost every developer moving from localhost to serverless. Once a serverless handler returns its HTTP response, the container CPU is frozen immediately unless managed by a durable queue or worker.',
         },
       ],
     },
@@ -141,10 +150,19 @@ export const unit7: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Web servers scale out easily; databases need a bouncer',
-          body: 'When SparkNote hits the front page of Hacker News, horizontal scaling spins up 200 stateless API containers in seconds. Then your app crashes anyway with `FATAL: remaining connection slots are reserved`! Why? Postgres handles ~100 direct TCP connections cleanly, and 200 serverless instances just tried opening 200 direct connections. Using your DB host’s Connection Pooler URL (PgBouncer / Supavisor, usually port `6543`) shares a small pool of database connections safely across thousands of requests.',
+          body: 'Every open connection to a Postgres database carries real cost on the database server. Rather than being a lightweight pointer, each active connection spawns its own backend process and reserves a slice of working memory, even while sitting idle between queries. Because a single server has finite memory, managed Postgres plans cap simultaneous direct connections at roughly 50 to 100.\n\nWhen SparkNote needs more capacity, there are two scaling levers. Vertical scaling means upgrading a machine to a faster CPU and more RAM, which is the simplest first step for your primary database until you reach a single server’s hardware ceiling. Horizontal scaling means running multiple copies of your web or API server side by side. That works smoothly as long as your servers are stateless, meaning they keep no uploaded files or login sessions in local container memory and instead store shared state in Postgres, Redis, or object storage.\n\nThat difference creates a common failure mode during traffic spikes. When SparkNote gets busy, horizontal scaling on a serverless platform can spin up 200 API containers in seconds. If every container opens its own direct TCP connection to Postgres, 200 instances try to claim 200 connection slots at once. Postgres runs out of slots and rejects queries across the entire app, even though your web servers have plenty of spare CPU.\n\nA connection pooler solves this by sitting directly in front of Postgres as a shared gatekeeper. Instead of letting 200 app instances connect straight to the database, every instance sends its queries to the pooler. The pooler maintains a small, fixed pool of real database connections, such as 15 or 20, and lends one out for the few milliseconds each query takes before reusing it for the next waiting request.\n\nKeep your web handlers stateless so they can scale out safely without losing user state, and point your runtime `DATABASE_URL` at your provider’s connection pooler rather than a direct database port.',
+          symptom: {
+            heading: 'What Postgres reports when connection slots run out',
+            text: 'During a traffic spike, serverless API routes spin up normally, then fail on database queries because every available Postgres connection slot is already taken.',
+            snippet: 'FATAL: remaining connection slots are reserved for non-replication superuser connections',
+          },
           analogy: {
             label: 'Analogy',
             text: 'Horizontal API scaling opens 200 ticket booths; a connection pooler makes sure all 200 booths share 20 orderly phone lines into the vault instead of jamming the switchboard.',
+          },
+          goDeeper: {
+            label: 'Go deeper: PgBouncer, Supavisor, and port 6543',
+            text: 'Managed Postgres hosts such as Supabase and Neon place a pooler such as Supavisor or PgBouncer in front of your database. On Supabase, direct connections run on port `5432`, while transaction-mode pooling runs on port `6543`.\n\nIn transaction mode, the pooler assigns a real database connection only for the duration of a single SQL transaction and returns it to the pool immediately afterwards. Set `DATABASE_URL` to the pooled port `6543` URL for runtime serverless queries, and keep a separate `DIRECT_URL` on port `5432` for schema migrations that require a session-level connection.',
           },
         },
         {
@@ -160,7 +178,7 @@ export const unit7: Unit = {
             {
               name: 'Horizontal scaling (more stateless app instances)',
               whenToUse: 'Handling web/API traffic spikes automatically across multiple containers.',
-              watchOut: 'Requires externalising uploads (S3/Storage), sessions, AND routing DB traffic through a connection pooler.',
+              watchOut: 'Requires externalising uploads (S3/Storage), sessions, and routing DB traffic through a connection pooler.',
             },
           ],
         },
@@ -206,7 +224,20 @@ export const unit7: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'How traffic shifts cleanly during a deploy or crash',
-          body: 'When you run multiple server containers on Railway, Fly.io, or Render, a Load Balancer sits at the front door. Before sending live user traffic to a newly deployed container, it pings your health check endpoint (`GET /api/health`). If the new build boots cleanly and returns `200 OK`, traffic shifts over seamlessly; if a startup bug crashes the new container, the load balancer keeps serving users on the previous healthy version!',
+          body: 'If SparkNote runs on a single server container and you deploy a new version, restarting that process drops active connections and leaves visitors looking at error pages until the new code finishes booting. Even worse, if the new build has a missing environment variable or a startup crash, your entire site stays offline until you manually revert the deploy.\n\nWhen you run two or more server containers on a host such as Railway, Fly.io, or Render, a load balancer sits in front of them at a single public address. Every visitor connects to the load balancer, and it forwards each request to whichever healthy container is ready to handle it. Because browsers never talk to individual containers directly, you can add, replace, or remove containers behind the scenes without interrupting traffic.\n\nZero-downtime deploys rely on this layer together with a health check endpoint, usually `GET /api/health`. When you push a new version of SparkNote, the host starts the new container alongside the existing ones without sending it live traffic yet. The load balancer sends test requests to `GET /api/health` on the new container. Once the new build boots cleanly and replies with `200 OK`, the load balancer begins routing user requests to it and lets the old container finish any in-flight requests before shutting down. If the new container crashes or returns `503`, traffic stays on the previous healthy version.\n\nThe load balancer also keeps pinging `/api/health` every few seconds while the app is live so an instance that hangs or runs out of memory is pulled out of rotation automatically. Because those pings run constantly and decide whether your servers stay online, keep `/api/health` fast and self-contained: verify the process is responding and run a lightweight database check such as `SELECT 1` with a two-second timeout. Never call OpenAI or other paid external APIs inside `/api/health`, or health checks will spend money every few seconds and an external outage will take your whole app offline.',
+          symptom: {
+            heading: 'What happens when a bad deploy or external check breaks health routing',
+            text: 'If a newly deployed container fails startup without a working health check, or if `/api/health` depends on a slow third-party API that times out, the load balancer removes instances from rotation and serves gateway errors.',
+            snippet: '502 Bad Gateway - Upstream instance failed health check on GET /api/health (503 Service Unavailable)',
+          },
+          analogy: {
+            label: 'Analogy',
+            text: 'A load balancer with health checks is like a restaurant host checking that a newly opened kitchen station has power and water before seating diners there, rather than walking guests into an unlit room.',
+          },
+          goDeeper: {
+            label: 'Go deeper: connection draining and liveness vs readiness',
+            text: 'During a rolling deploy, the host sends the old container a `SIGTERM` shutdown signal rather than killing it mid-request. The load balancer stops sending new requests to that container and gives active requests a short grace window to finish, known as connection draining.\n\nLarger systems sometimes separate liveness checks (is the process still responsive?) from readiness checks (can it reach the database and accept traffic?). For most SparkNote-sized apps, a single `GET /api/health` route running `SELECT 1` with a two-second timeout serves both roles.',
+          },
         },
         {
           type: 'diagram',
@@ -277,9 +308,9 @@ export const unit7: Unit = {
                 dashed: true,
               },
             ],
-            caption: 'Keep /api/health cheap: never call paid third-party AI APIs inside a health check!',
+            caption: 'Keep /api/health cheap: never call paid third-party AI APIs inside a health check.',
           },
-          takeaway: 'Load balancers ping `/api/health` every few seconds from multiple nodes: if your health check calls OpenAI on every ping, your health check itself will rack up thousands of paid calls a day!',
+          takeaway: 'Load balancers ping `/api/health` every few seconds from multiple nodes: if your health check calls OpenAI on every ping, your health check itself will rack up thousands of paid calls a day.',
         },
         {
           type: 'ai-prompt',
@@ -295,7 +326,7 @@ export const unit7: Unit = {
           id: 'u7-l3-q1',
           kind: 'mcq',
           topicTag: 'Health checks',
-          context: 'An AI builds `GET /api/health` to verify "all systems operational" by running `SELECT 1` on Postgres AND sending a `"ping"` prompt to OpenAI every time `/api/health` is called. Your load balancer checks health every 5 seconds across 3 regions.',
+          context: 'An AI builds `GET /api/health` to verify "all systems operational" by running `SELECT 1` on Postgres and sending a `"ping"` prompt to OpenAI every time `/api/health` is called. Your load balancer checks health every 5 seconds across 3 regions.',
           prompt: 'What goes wrong in production?',
           choices: [
             { id: 'a', text: 'Health pings rack up OpenAI bills, and an OpenAI blip takes the whole site down' },
@@ -305,7 +336,7 @@ export const unit7: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'Health checks run constantly and control whether your entire server stays in rotation! Never put metered APIs or optional external dependencies in a liveness health check; degrade AI features gracefully instead of taking down the whole site.',
+            'Health checks run constantly and control whether your entire server stays in rotation. Never put metered APIs or optional external dependencies in a liveness health check; degrade AI features gracefully instead of taking down the whole site.',
         },
       ],
     },
@@ -323,10 +354,19 @@ export const unit7: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Networks drop acknowledgements all the time',
-          body: 'Imagine your server calls Stripe to charge £10, Stripe charges the card, and a network blip drops the response on the way back. If you retry blindly without an **Idempotency Key**, Stripe sees a brand-new charge and bills £20! Conversely, when Stripe sends webhooks to you, Stripe retries on timeouts: so your webhook handler must store each `event.id` in a `UNIQUE` column to guarantee each event only applies once.',
+          body: 'When your backend calls an external service such as Stripe or OpenAI, the network can stall without closing the connection cleanly. Without an explicit timeout such as `AbortSignal.timeout(10_000)`, an outbound `fetch` call can hang for minutes and tie up your server. Timeouts keep failures bounded, yet they also create an awkward ambiguity: you cannot always tell whether a request failed before arriving or succeeded just before the reply was lost.\n\nSuppose SparkNote calls Stripe to charge a customer £10. Stripe receives the request, charges the card, and sends back a confirmation, but a brief network drop loses that reply on the way back to your server. From your backend’s point of view, the call simply timed out. If your code retries blindly without a shared reference, Stripe treats the second request as a brand-new purchase and bills the customer £20.\n\nAn idempotency key prevents that double charge. Before calling Stripe, your server generates a unique key for that checkout attempt and sends it in the request header. If the reply is lost and your server retries with the exact same idempotency key, Stripe checks its records, sees that the key has already been processed, and returns the original receipt without charging the card a second time.\n\nThe same problem happens in reverse with inbound webhooks. When Stripe sends an event to `/api/webhooks/stripe` and your server takes too long to reply or drops the acknowledgement, Stripe assumes delivery failed and sends the same event again. If your handler checks for duplicates using a `SELECT` query, grants credits, and only saves the event ID afterwards, two retries arriving milliseconds apart can both pass the check before either writes to the database.\n\nTo make webhook handlers safe, store every processed `event.id` in a `UNIQUE` database column inside the same transaction as the state change. Running `INSERT INTO processed_events (event_id) VALUES (...) ON CONFLICT DO NOTHING` lets Postgres enforce uniqueness atomically: the first request inserts the row and applies the update, while any concurrent or retried copy inserts zero rows and returns `200 OK` without duplicating the work.',
+          symptom: {
+            heading: 'What duplicate deliveries look like in billing logs',
+            text: 'When a retry arrives without an idempotency key, or two concurrent webhook deliveries race past a non-atomic check, the customer is charged twice or receives duplicate credits.',
+            snippet: 'POST /api/webhooks/stripe  event=evt_1Qx9  -> 200 OK (14:02:11.004)\nPOST /api/webhooks/stripe  event=evt_1Qx9  -> 200 OK (14:02:11.009)  [Duplicate credits granted]',
+          },
           analogy: {
             label: 'Analogy',
             text: 'Idempotency is writing cheque #1042 on the memo line: even if the bank receives a photocopy of cheque #1042 twice, they only cash #1042 once.',
+          },
+          goDeeper: {
+            label: 'Go deeper: exponential backoff with jitter',
+            text: 'When an external API returns a temporary `429 Too Many Requests` or `503 Service Unavailable`, retrying immediately often makes the outage worse because every failing server sends its retry at the exact same moment.\n\nInstead, increase the wait between attempts, such as 1 second, then 2 seconds, then 4 seconds, and add a small random delay known as jitter. Spreading retries out gives the upstream service room to recover while still completing the work automatically.',
           },
         },
         {
@@ -336,7 +376,7 @@ export const unit7: Unit = {
           options: [
             {
               name: 'Explicit timeouts (`AbortSignal.timeout(10_000)`)',
-              whenToUse: 'Every outbound `fetch` to third-party APIs (Node’s default timeout can hang for minutes!).',
+              whenToUse: 'Every outbound `fetch` to third-party APIs (Node’s default timeout can hang for minutes).',
               watchOut: 'Fail cleanly with a clear retry message instead of hanging workers.',
             },
             {
@@ -347,7 +387,7 @@ export const unit7: Unit = {
             {
               name: 'Idempotency keys (`UNIQUE` constraint)',
               whenToUse: 'Outbound charges/emails and inbound webhook/job handlers.',
-              watchOut: 'Use `INSERT INTO processed_events (event_id) VALUES ($1) ON CONFLICT DO NOTHING` inside the same DB transaction as the state update!',
+              watchOut: 'Use `INSERT INTO processed_events (event_id) VALUES ($1) ON CONFLICT DO NOTHING` inside the same DB transaction as the state update.',
             },
           ],
         },
@@ -365,7 +405,7 @@ export const unit7: Unit = {
           id: 'u7-l4-q1',
           kind: 'mcq',
           topicTag: 'Idempotency & race conditions',
-          context: 'To prevent duplicate webhook processing, your AI writes: `const seen = await db.findEvent(id); if (seen) return 200; await grantCredits(userId, 100); await db.saveEvent(id);`. Two identical webhook deliveries arrive 5ms apart, and the user gets 200 credits!',
+          context: 'To prevent duplicate webhook processing, your AI writes: `const seen = await db.findEvent(id); if (seen) return 200; await grantCredits(userId, 100); await db.saveEvent(id);`. Two identical webhook deliveries arrive 5ms apart, and the user gets 200 credits.',
           prompt: 'Why did the `if (seen)` check fail to stop double credits?',
           choices: [
             { id: 'a', text: 'Both requests ran `findEvent` before `saveEvent`; use an atomic `UNIQUE` insert' },
@@ -393,7 +433,7 @@ export const unit7: Unit = {
           type: 'story',
           badge: 'Capstone',
           title: 'Putting all seven parts together',
-          body: 'You do not need to write compilers from scratch to build serious software with AI. You just need to know where state lives, which boundaries are public, how costs and queries scale, and how distributed calls fail. Test your end-to-end instincts across these four scenarios.',
+          body: 'You do not need to write compilers or distributed databases from scratch to build reliable software with AI. What matters is knowing where state lives, which boundaries are public, how database queries and API costs scale under load, and how network calls fail in production.\n\nAcross these final four scenarios, bring together everything from Parts 1 to 7: server-side secrets, row-level permissions, indexing and connection pooling, background queues, health checks, and idempotent retries.',
         },
       ],
       checks: [

@@ -305,6 +305,46 @@ article {
   color: var(--jm-colour-text);
 }
 
+.jc-symptom {
+  margin-top: var(--jm-space-4);
+  padding: var(--jm-space-3) var(--jm-space-4);
+  background-color: var(--jm-colour-surface);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-left: var(--jm-border-width-thick) solid var(--jm-colour-accent);
+  border-radius: var(--jm-radius-sm);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.jc-symptom h3 {
+  margin: 0 0 var(--jm-space-2);
+  font-size: var(--jm-font-size-md);
+  font-weight: var(--jm-font-weight-semibold);
+}
+
+.jc-symptom p {
+  margin: 0;
+  font-size: var(--jm-font-size-md);
+  line-height: 1.65;
+  color: var(--jm-colour-text-secondary);
+}
+
+.jc-symptom__pre {
+  margin: var(--jm-space-3) 0 0;
+  padding: var(--jm-space-3);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-radius: var(--jm-radius-xs);
+  background-color: var(--jm-colour-surface-sunken);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  font-family: var(--jm-font-family-mono);
+  font-size: var(--jm-font-size-sm);
+  line-height: 1.55;
+  color: var(--jm-colour-text);
+}
+
 /* Interactive Schematic Diagram (.jm-diagram interim pattern) */
 .jm-diagram {
   width: 100%;

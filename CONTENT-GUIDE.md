@@ -4,14 +4,15 @@ An editorial checklist for writing and reviewing chapters in Jazz Code. Follow t
 
 ## Audience and voice
 
-- **Audience:** Write for non-coders building with AI tools. Assume no prior technical jargon.
-- **Voice:** Use the second person ("you"), a calm tone, and plain English. Use British English spelling throughout.
-- **Hard bans:** Never use em dashes, emojis, or invented statistics.
-- **Sentences and paragraphs (soft guideline):** Aim for around 20 words per sentence. Keep paragraphs to 3 sentences or fewer, with one idea per paragraph.
+- **Persona:** Write in a plain, matter-of-fact voice, like a clear handbook (think GOV.UK guidance or good technical documentation). Respect the reader's intelligence: never talk down, never show off with jargon, and avoid dramatic or theatrical framing.
+- **Voice:** Use the second person ("you"), plain English, and British English spelling throughout. Use `£` consistently for currency in SparkNote examples.
+- **Hard bans (anti-slop):** Never use em dashes, emojis, exclamation marks in prose, ALL-CAPS emphasis (`NEVER`, `AND`), raw `**markdown**` bold inside plain text fields, dramatic adjectives or personification ("stark", "the bug waits", "catches fire", "staring at a crashed terminal"), clickbait ("#1 mistake", "battle-tested"), or invented statistics ("90% of bugs").
+- **Plain English first, label second:** Explain the real-world behaviour before naming the technical term. Weave explanations naturally into sentences instead of stacking `(bracketed definitions)` after every noun. If a technical term is not needed for the chapter's point, cut it.
+- **Natural chapter flow:** Vary how chapters open (a SparkNote moment, a concrete question, a plain observation) rather than repeating the same template opener. Prefer clarity and completeness over brevity: write 350 to 500 words when needed so a non-coder genuinely understands how and why something works, broken into short, scannable paragraphs.
 
 ## Terms and claims
 
-- **Define on first use:** Explain every technical term the first time it appears in a chapter, in plain words.
+- **Explain naturally on first use:** Introduce unfamiliar terms through plain context rather than inline dictionary brackets. Rely on the built-in glossary tooltips for quick look-ups.
 - **Shared glossary:** Add any term reused across two or more chapters to `src/data/glossary.ts`.
 - **Link factual claims:** Link claims about how specific tools, platforms, or standards behave to their official documentation.
 
@@ -19,15 +20,15 @@ An editorial checklist for writing and reviewing chapters in Jazz Code. Follow t
 
 Treat this sequence as an editorial guide rather than a rigid schema:
 
-- **Hook:** Show how SparkNote breaks when an AI tool takes a shortcut.
-- **Mental model:** Explain the underlying rule in plain terms, using a concrete analogy where it helps.
-- **Diagram:** Walk through the request or data flow visually.
-- **Symptom (where helpful):** Describe the exact error message or behaviour the reader will see.
-- **Fix & trade-off:** Show how to fix the issue and what you give up by choosing that fix.
+- **Opening:** Ground the chapter in a real SparkNote moment or question.
+- **How it works:** Walk through what actually happens under the hood, step by step, in plain English.
+- **Symptom (where helpful):** Show the exact error message, DevTools view, or failure behaviour the reader will recognise.
+- **Why AI tools miss it:** Name the specific shortcut AI tools take and the practical rule of thumb to carry forward.
+- **Go deeper (optional):** Put one level more technical detail inside a collapsible disclosure so curious readers can expand it without slowing down beginners.
+- **Diagram or trade-off table:** Show the flow or decision visually.
 - **Prompt rule:** Give a short, copyable instruction the reader can paste into their AI tool.
 - **Check(s):** Test understanding with realistic misconception checks.
-- **Recap:** Close with a single takeaway under "If you remember one thing".
-- **Sources:** List official documentation links backing the chapter's claims.
+- **Checkpoints:** Keep checkpoint intros crisp (2 short paragraphs) so readers get straight into the scenarios.
 
 ## Checks
 

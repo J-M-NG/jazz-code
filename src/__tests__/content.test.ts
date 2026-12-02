@@ -112,4 +112,48 @@ describe('Content Integrity', () => {
     expect(fullJson.includes('\u2014')).toBe(false);
     expect(stripSqlAnalyze(fullJson).match(US_SPELLING_REGEX)).toBeNull();
   });
+
+  it('enforces human voice and formatting guardrails on reviewed units', () => {
+    const STRICT_VOICE_UNITS = new Set(['unit-1']);
+    const violations: Array<{ id: string; issue: string }> = [];
+
+    for (const lesson of ALL_LESSONS) {
+      if (!STRICT_VOICE_UNITS.has(lesson.unitId)) continue;
+
+      const texts: string[] = [lesson.title, lesson.subtitle];
+      for (const card of lesson.cards) {
+        if (card.type === 'story') {
+          texts.push(card.body);
+          if (card.symptom) texts.push(card.symptom.text);
+          if (card.analogy) texts.push(card.analogy.text);
+          if (card.goDeeper) texts.push(card.goDeeper.text);
+        } else if (card.type === 'diagram') {
+          texts.push(card.takeaway);
+        } else if (card.type === 'ai-prompt') {
+          texts.push(card.explanation);
+          if (card.antiPattern) texts.push(card.antiPattern);
+        }
+      }
+      for (const check of lesson.checks) {
+        texts.push(check.explanation);
+      }
+
+      const combined = texts.join('\n');
+      const proseOnly = combined.replace(/`[^`]*`/g, '');
+      if (/\*\*[^*]+\*\*/.test(combined)) {
+        violations.push({ id: lesson.id, issue: 'raw **markdown** bold in prose' });
+      }
+      if (/!/.test(proseOnly)) {
+        violations.push({ id: lesson.id, issue: 'exclamation mark in prose' });
+      }
+      if (/\b(NEVER|AND)\b/.test(combined)) {
+        violations.push({ id: lesson.id, issue: 'ALL-CAPS emphasis (NEVER/AND)' });
+      }
+      if (/\$\d+/.test(combined)) {
+        violations.push({ id: lesson.id, issue: 'US dollar currency ($); use £' });
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
 });

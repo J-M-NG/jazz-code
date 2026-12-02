@@ -6,6 +6,7 @@ import { useProgress } from '../state/ProgressContext';
 import { LessonCardView } from './LessonCardView';
 import { QuestionRunner } from './QuestionRunner';
 import { renderInlineCode } from '../utils/formatText';
+import { readingMinutes } from '../utils/readingTime';
 
 interface LessonPlayerProps {
   lesson: Lesson;
@@ -99,7 +100,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               Chapter {lesson.dayNumber} of {ALL_LESSONS.length}
             </span>
             <span aria-hidden="true">·</span>
-            <span>{lesson.estimatedMinutes} min read</span>
+            <span>{readingMinutes(lesson)} min read</span>
             {lesson.kind === 'incident' && (
               <span className="jm-tag jm-tag--error">Incident</span>
             )}

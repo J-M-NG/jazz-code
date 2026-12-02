@@ -49,8 +49,17 @@ export type LessonCard =
       badge: string;
       title: string;
       body: string;
+      symptom?: {
+        heading?: string;
+        text: string;
+        snippet?: string;
+      };
       analogy?: {
         label: string;
+        text: string;
+      };
+      goDeeper?: {
+        label?: string;
         text: string;
       };
     }

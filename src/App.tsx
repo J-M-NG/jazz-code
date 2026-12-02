@@ -1,17 +1,28 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import type { Lesson } from './types/curriculum';
 import { ALL_LESSONS, LESSON_BY_ID } from './data/units';
 import { ProgressProvider } from './state/ProgressContext';
 import { HeaderHUD, type AppTab } from './components/HeaderHUD';
 import { TrackView } from './components/TrackView';
-import { SparkNoteMap } from './components/SparkNoteMap';
-import { DailyView } from './components/DailyView';
-import { ReviewView } from './components/ReviewView';
-import { PromptsView } from './components/PromptsView';
-import { GlossaryView } from './components/GlossaryView';
 import { GLOSSARY_BY_ID } from './data/glossary';
 import { LessonPlayer } from './components/LessonPlayer';
 import { SettingsModal } from './components/SettingsModal';
+
+const SparkNoteMap = React.lazy(() =>
+  import('./components/SparkNoteMap').then((m) => ({ default: m.SparkNoteMap })),
+);
+const DailyView = React.lazy(() =>
+  import('./components/DailyView').then((m) => ({ default: m.DailyView })),
+);
+const ReviewView = React.lazy(() =>
+  import('./components/ReviewView').then((m) => ({ default: m.ReviewView })),
+);
+const PromptsView = React.lazy(() =>
+  import('./components/PromptsView').then((m) => ({ default: m.PromptsView })),
+);
+const GlossaryView = React.lazy(() =>
+  import('./components/GlossaryView').then((m) => ({ default: m.GlossaryView })),
+);
 
 function parseHash(): { tab: AppTab; lessonId: string | null; glossaryTermId: string | null } {
   const raw = window.location.hash.replace(/^#/, '');
@@ -93,35 +104,43 @@ const AppShell: React.FC = () => {
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      {activeLesson ? (
-        <LessonPlayer
-          lesson={activeLesson}
-          prevLesson={prevLesson}
-          nextLesson={nextLesson}
-          onClose={closeLesson}
-          onOpenLesson={openLesson}
-        />
-      ) : (
-        <>
-          {activeTab === 'contents' && (
-            <TrackView
-              onStartLesson={openLesson}
-              onOpenFullMap={() => navigateTab('map')}
-            />
-          )}
-          {activeTab === 'map' && (
-            <main id="main" className="jm-container" style={{ padding: 'var(--jm-space-6) var(--jm-space-4) var(--jm-space-9)' }}>
-              <SparkNoteMap onOpenLesson={openLesson} />
-            </main>
-          )}
-          {activeTab === 'daily' && <DailyView />}
-          {activeTab === 'review' && <ReviewView onOpenLesson={openLesson} />}
-          {activeTab === 'prompts' && <PromptsView onOpenLesson={openLesson} />}
-          {activeTab === 'glossary' && (
-            <GlossaryView selectedTermId={glossaryTermId} onOpenLesson={openLesson} />
-          )}
-        </>
-      )}
+      <Suspense
+        fallback={
+          <main id="main" className="jm-container">
+            <p className="jm-secondary-text">Loading…</p>
+          </main>
+        }
+      >
+        {activeLesson ? (
+          <LessonPlayer
+            lesson={activeLesson}
+            prevLesson={prevLesson}
+            nextLesson={nextLesson}
+            onClose={closeLesson}
+            onOpenLesson={openLesson}
+          />
+        ) : (
+          <>
+            {activeTab === 'contents' && (
+              <TrackView
+                onStartLesson={openLesson}
+                onOpenFullMap={() => navigateTab('map')}
+              />
+            )}
+            {activeTab === 'map' && (
+              <main id="main" className="jm-container" style={{ padding: 'var(--jm-space-6) var(--jm-space-4) var(--jm-space-9)' }}>
+                <SparkNoteMap onOpenLesson={openLesson} />
+              </main>
+            )}
+            {activeTab === 'daily' && <DailyView />}
+            {activeTab === 'review' && <ReviewView onOpenLesson={openLesson} />}
+            {activeTab === 'prompts' && <PromptsView onOpenLesson={openLesson} />}
+            {activeTab === 'glossary' && (
+              <GlossaryView selectedTermId={glossaryTermId} onOpenLesson={openLesson} />
+            )}
+          </>
+        )}
+      </Suspense>
 
       <footer className="jm-footer">
         <div className="jm-footer__inner">

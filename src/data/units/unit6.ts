@@ -217,9 +217,9 @@ export const unit6: Unit = {
           prompt: 'Why did making the API function "globally distributed" actually make Sydney requests SLOWER?',
           choices: [
             { id: 'a', text: 'Sydney API functions made 4 ocean round-trips back to Frankfurt' },
-            { id: 'b', text: 'CDNs cannot compress JSON responses outside the US' },
-            { id: 'c', text: 'Edge functions disable Postgres indexes' },
-            { id: 'd', text: 'HTTPS handshakes run once per SQL row' },
+            { id: 'b', text: 'Edge CDNs cannot gzip dynamic JSON responses outside the US' },
+            { id: 'c', text: 'Distributed edge runtimes disable Postgres indexes on remote queries' },
+            { id: 'd', text: 'Edge runtimes open a fresh TLS handshake for every individual SQL row' },
           ],
           correctChoiceId: 'a',
           explanation:
@@ -287,9 +287,9 @@ export const unit6: Unit = {
           prompt: 'What caused the cross-account data leak?',
           choices: [
             { id: 'a', text: '`public, s-maxage=60` cached User A’s response at the CDN edge' },
-            { id: 'b', text: 'Postgres mixed up connections under load' },
-            { id: 'c', text: '60 seconds is longer than JWT expiration' },
-            { id: 'd', text: 'Browser `localStorage` synced across different computers' },
+            { id: 'b', text: 'Postgres pooled connections mixed up two users’ active sessions' },
+            { id: 'c', text: 'The 60-second cache window outlived the user’s JWT session expiry' },
+            { id: 'd', text: 'Browser `localStorage` synced cached notes across separate accounts' },
           ],
           correctChoiceId: 'a',
           explanation:
@@ -389,9 +389,9 @@ export const unit6: Unit = {
           prompt: 'What surprised you here?',
           choices: [
             { id: 'a', text: 'Postgres skips indexing foreign keys; add `CREATE INDEX`' },
-            { id: 'b', text: 'UUID columns cannot be indexed in Postgres' },
-            { id: 'c', text: 'Indexes stop working once a table exceeds 10,000 rows' },
-            { id: 'd', text: '`REFERENCES` disables query caching' },
+            { id: 'b', text: 'UUID columns cannot use fast B-tree indexes in Postgres' },
+            { id: 'c', text: 'B-tree indexes stop working once a table passes 10,000 rows' },
+            { id: 'd', text: '`REFERENCES` disables Postgres query planning and caching' },
           ],
           correctChoiceId: 'a',
           explanation:

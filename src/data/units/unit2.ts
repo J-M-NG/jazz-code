@@ -168,9 +168,9 @@ export const unit2: Unit = {
           prompt: 'What limit did SparkNote hit?',
           choices: [
             { id: 'a', text: 'Browsers cap `localStorage` at ~5 MB per site, triggering `QuotaExceededError`' },
-            { id: 'b', text: '`localStorage` automatically expires keys larger than 100 KB after 5 minutes' },
-            { id: 'c', text: '`JSON.stringify` strips image strings for CORS security' },
-            { id: 'd', text: 'React truncates state arrays once they exceed 4 items' },
+            { id: 'b', text: '`localStorage` automatically expires keys larger than 100 KB after five minutes' },
+            { id: 'c', text: '`JSON.stringify` strips base64 image strings over 512 KB for browser CORS security' },
+            { id: 'd', text: 'React truncates `useState` arrays once they contain more than four large items' },
           ],
           correctChoiceId: 'a',
           explanation:
@@ -230,9 +230,9 @@ export const unit2: Unit = {
           prompt: 'Why did the rows disappear?',
           choices: [
             { id: 'a', text: 'Serverless containers use temporary disks that wipe when instances recycle' },
-            { id: 'b', text: 'SQLite deletes unindexed tables automatically when idle' },
-            { id: 'c', text: 'Prisma requires a paid license to save rows in production' },
-            { id: 'd', text: 'Vercel rolls back databases whenever a user logs out' },
+            { id: 'b', text: 'SQLite purges unindexed tables automatically after 15 minutes of inactivity' },
+            { id: 'c', text: 'Prisma discards SQLite writes after 15 minutes without a paid production licence' },
+            { id: 'd', text: 'Vercel resets local database files automatically whenever a user session ends' },
           ],
           correctChoiceId: 'a',
           explanation:
@@ -317,9 +317,9 @@ export const unit2: Unit = {
           prompt: 'What will hurt most if you accept this design?',
           choices: [
             { id: 'a', text: 'Editing one note overwrites the whole array, making pagination and sharing awkward' },
-            { id: 'b', text: 'Postgres cannot store JSON strings longer than 255 characters' },
-            { id: 'c', text: 'Foreign keys stop working across the rest of the database' },
-            { id: 'd', text: 'TypeScript cannot parse arrays returned from SQL queries' },
+            { id: 'b', text: 'Postgres truncates JSON array columns once their total size exceeds 255 characters' },
+            { id: 'c', text: 'Adding a JSON column prevents foreign keys from working anywhere else in Postgres' },
+            { id: 'd', text: 'TypeScript cannot infer or parse nested arrays returned from standard SQL queries' },
           ],
           correctChoiceId: 'a',
           explanation:
@@ -420,9 +420,9 @@ export const unit2: Unit = {
           prompt: 'Why did Postgres reject the migration, and how do you fix it?',
           choices: [
             { id: 'a', text: 'Existing rows have no value for `folder_name`; make the column nullable (`TEXT`) or provide a `DEFAULT` value' },
-            { id: 'b', text: 'Postgres locks tables over 1,000 rows unless you stop the web server first' },
-            { id: 'c', text: 'You must run `TRUNCATE notes` before altering column constraints' },
-            { id: 'd', text: '`TEXT` columns cannot be added after table creation; use `VARCHAR(10)`' },
+            { id: 'b', text: 'Postgres blocks `ALTER TABLE` on tables with over 1,000 rows unless you stop the web server during migration' },
+            { id: 'c', text: 'Postgres requires running `TRUNCATE notes` to clear existing rows before altering column constraints' },
+            { id: 'd', text: 'Unbounded `TEXT` columns cannot be added after table creation; you must use a fixed `VARCHAR(10)` instead' },
           ],
           correctChoiceId: 'a',
           explanation:

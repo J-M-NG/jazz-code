@@ -64,9 +64,9 @@ export const unit5: Unit = {
           prompt: 'Why did `node-cron` never fire?',
           choices: [
             { id: 'a', text: 'Serverless functions sleep between requests; scheduled jobs need a Cron trigger' },
-            { id: 'b', text: '`node-cron` only runs in browser tabs' },
-            { id: 'c', text: 'Vercel blocks outbound email ports unless CORS is enabled' },
-            { id: 'd', text: 'Cron expressions use local laptop timezone instead of UTC' },
+            { id: 'b', text: '`node-cron` only schedules jobs inside browser tabs and ignores Node.js servers' },
+            { id: 'c', text: 'Vercel blocks all outbound email and SMTP calls unless CORS headers are enabled' },
+            { id: 'd', text: 'Cron schedules default to your laptop timezone rather than UTC, so 8am is skipped' },
           ],
           correctChoiceId: 'a',
           explanation:
@@ -458,9 +458,9 @@ export const unit5: Unit = {
           prompt: 'You are building a collaborative whiteboard that keeps live WebSocket rooms in memory and converts recordings with `ffmpeg` over 90 seconds. Which hosting tier fits naturally?',
           choices: [
             { id: 'a', text: 'An always-on container (Railway / Fly.io) plus a worker' },
-            { id: 'b', text: 'GitHub Pages static hosting' },
+            { id: 'b', text: 'GitHub Pages static CDN hosting with client-only JavaScript' },
             { id: 'c', text: 'Default 10-second serverless functions with no external state' },
-            { id: 'd', text: 'A DNS CNAME record alone' },
+            { id: 'd', text: 'Static object storage (such as S3) behind a DNS CNAME record' },
           ],
           correctChoiceId: 'a',
           explanation:

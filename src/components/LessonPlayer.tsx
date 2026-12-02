@@ -23,7 +23,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   onOpenLesson,
 }) => {
   const { progress, completeLesson, recordAnswer } = useProgress();
-  const [, setAnsweredIds] = useState<Record<string, boolean>>({});
+  const [answeredIds, setAnsweredIds] = useState<Record<string, boolean>>({});
   const [markedCompleteInSession, setMarkedCompleteInSession] = useState(false);
   const [showChecks, setShowChecks] = useState(lesson.kind === 'checkpoint');
 
@@ -40,15 +40,13 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
   const handleAnswered = (questionId: string, isCorrect: boolean) => {
     recordAnswer(questionId, isCorrect, 'lesson');
-    setAnsweredIds((prev) => {
-      const next = { ...prev, [questionId]: true };
-      const allAnswered = lesson.checks.every((q) => next[q.id]);
-      if (allAnswered && !markedCompleteInSession) {
-        completeLesson(lesson.id, lesson.xpReward);
-        setMarkedCompleteInSession(true);
-      }
-      return next;
-    });
+    const next = { ...answeredIds, [questionId]: true };
+    setAnsweredIds(next);
+    const allAnswered = lesson.checks.every((q) => next[q.id]);
+    if (allAnswered && !markedCompleteInSession) {
+      completeLesson(lesson.id, lesson.xpReward);
+      setMarkedCompleteInSession(true);
+    }
   };
 
   return (

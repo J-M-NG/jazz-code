@@ -4,11 +4,12 @@ An editorial checklist for writing and reviewing chapters in Jazz Code. Follow t
 
 ## Audience and voice
 
-- **Persona:** Write in a plain, matter-of-fact voice, like a clear handbook (think GOV.UK guidance or good technical documentation). Respect the reader's intelligence: never talk down, never show off with jargon, and avoid dramatic or theatrical framing.
+- **Persona:** Write for someone with zero coding background who is building an app with AI tools. Use a plain, calm, matter-of-fact voice (like GOV.UK guidance). Never talk down, never show off with jargon, and avoid dramatic or theatrical framing.
+- **Keep main prose code-free:** Explain every concept in everyday English in the main `body` paragraphs. Move raw SQL queries, HTTP headers, config files, and code syntax into the collapsible `goDeeper` disclosure, `symptom.snippet`, and the copyable `Prompt`.
 - **Voice:** Use the second person ("you"), plain English, and British English spelling throughout. Use `£` consistently for currency in SparkNote examples.
-- **Hard bans (anti-slop):** Never use em dashes, emojis, exclamation marks in prose, ALL-CAPS emphasis (`NEVER`, `AND`), raw `**markdown**` bold inside plain text fields, dramatic adjectives or personification ("stark", "the bug waits", "catches fire", "staring at a crashed terminal"), clickbait ("#1 mistake", "battle-tested"), or invented statistics ("90% of bugs").
-- **Plain English first, label second:** Explain the real-world behaviour before naming the technical term. Weave explanations naturally into sentences instead of stacking `(bracketed definitions)` after every noun. If a technical term is not needed for the chapter's point, cut it.
-- **Natural chapter flow:** Vary how chapters open (a SparkNote moment, a concrete question, a plain observation) rather than repeating the same template opener. Prefer clarity and completeness over brevity: write 350 to 500 words when needed so a non-coder genuinely understands how and why something works, broken into short, scannable paragraphs.
+- **Hard bans (anti-slop):** Never use em dashes, emojis, exclamation marks in prose, ALL-CAPS emphasis (`NEVER`, `AND`), raw `**markdown**` bold inside plain text fields, dramatic adjectives or personification, clickbait, or invented statistics.
+- **Plain English first, label second:** Explain the real-world behaviour in everyday words before naming the technical term, and name the intuitive wrong assumption people start with. Cut technical terms that are not needed for the chapter's point.
+- **Natural chapter flow:** Vary how chapters open. Prefer clarity and completeness over brevity: write 250 to 400 words of clear, flowing everyday English broken into short, scannable paragraphs.
 
 ## Terms and claims
 

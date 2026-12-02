@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useReducer } from 'react';
 import type { ThemePreference, UserProgress } from '../types/progress';
 import { applyActivityStreak, getLocalDateString } from './gamification';
-import { DEFAULT_PROGRESS, loadProgress, saveProgress } from './storage';
+import { clearFutureVersionGuard, DEFAULT_PROGRESS, loadProgress, saveProgress } from './storage';
 
 export type AnswerSource = 'lesson' | 'daily' | 'daily-practice' | 'review';
 
@@ -10,6 +10,7 @@ type ProgressAction =
       type: 'COMPLETE_LESSON';
       lessonId: string;
       xpReward: number;
+      now?: Date;
     }
   | {
       type: 'RECORD_ANSWER';
@@ -28,24 +29,45 @@ function nextTheme(current: ThemePreference): ThemePreference {
   return 'system';
 }
 
+export function computeLessonCompletion(
+  state: UserProgress,
+  lessonId: string,
+  xpReward: number,
+  now: Date = new Date()
+): {
+  nextState: UserProgress;
+  earnedXp: number;
+  streakBonusXp: number;
+  alreadyCompleted: boolean;
+} {
+  const alreadyCompleted = state.completedLessonIds.includes(lessonId);
+  const earnedXp = alreadyCompleted ? 0 : xpReward;
+  const streak = applyActivityStreak(state, now);
+
+  const nextState: UserProgress = {
+    ...state,
+    xp: state.xp + earnedXp + streak.streakBonusXp,
+    streakCount: streak.streakCount,
+    longestStreak: streak.longestStreak,
+    lastActivityDate: streak.lastActivityDate,
+    completedLessonIds: alreadyCompleted
+      ? state.completedLessonIds
+      : [...state.completedLessonIds, lessonId],
+  };
+
+  return {
+    nextState,
+    earnedXp,
+    streakBonusXp: streak.streakBonusXp,
+    alreadyCompleted,
+  };
+}
+
 function progressReducer(state: UserProgress, action: ProgressAction): UserProgress {
   switch (action.type) {
-    case 'COMPLETE_LESSON': {
-      const alreadyCompleted = state.completedLessonIds.includes(action.lessonId);
-      const earnedXp = alreadyCompleted ? 0 : action.xpReward;
-      const streak = applyActivityStreak(state);
-
-      return {
-        ...state,
-        xp: state.xp + earnedXp + streak.streakBonusXp,
-        streakCount: streak.streakCount,
-        longestStreak: streak.longestStreak,
-        lastActivityDate: streak.lastActivityDate,
-        completedLessonIds: alreadyCompleted
-          ? state.completedLessonIds
-          : [...state.completedLessonIds, action.lessonId],
-      };
-    }
+    case 'COMPLETE_LESSON':
+      return computeLessonCompletion(state, action.lessonId, action.xpReward, action.now)
+        .nextState;
 
     case 'RECORD_ANSWER': {
       const nextTotalAnswered = state.totalAnswered + 1;
@@ -159,13 +181,17 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [progress.theme]);
 
   const completeLesson = (lessonId: string, xpReward: number) => {
-    const alreadyCompleted = progress.completedLessonIds.includes(lessonId);
-    const streak = applyActivityStreak(progress);
-    const earnedXp = alreadyCompleted ? 0 : xpReward;
-    dispatch({ type: 'COMPLETE_LESSON', lessonId, xpReward });
+    const now = new Date();
+    const { earnedXp, streakBonusXp, alreadyCompleted } = computeLessonCompletion(
+      progress,
+      lessonId,
+      xpReward,
+      now
+    );
+    dispatch({ type: 'COMPLETE_LESSON', lessonId, xpReward, now });
     return {
       earnedXp,
-      streakBonusXp: streak.streakBonusXp,
+      streakBonusXp,
       alreadyCompleted,
     };
   };
@@ -178,7 +204,10 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const cycleTheme = () => dispatch({ type: 'CYCLE_THEME' });
   const importProgress = (next: UserProgress) =>
     dispatch({ type: 'IMPORT_PROGRESS', progress: next });
-  const resetProgress = () => dispatch({ type: 'RESET_PROGRESS' });
+  const resetProgress = () => {
+    clearFutureVersionGuard();
+    dispatch({ type: 'RESET_PROGRESS' });
+  };
 
   return (
     <ProgressContext.Provider

@@ -6,13 +6,24 @@ import { LESSON_BY_ID, QUESTION_BY_ID } from '../data/units';
 import { useProgress } from '../state/ProgressContext';
 import { QuestionRunner } from './QuestionRunner';
 
+export function pickNextReviewId(
+  orderedIds: string[],
+  currentId: string | null
+): string | null {
+  if (orderedIds.length === 0) return null;
+  if (currentId === null) return orderedIds[0];
+  const currentIndex = orderedIds.indexOf(currentId);
+  if (currentIndex === -1) return orderedIds[0];
+  return orderedIds[(currentIndex + 1) % orderedIds.length];
+}
+
 interface ReviewViewProps {
   onOpenLesson: (lesson: Lesson) => void;
 }
 
 export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
   const { progress, recordAnswer } = useProgress();
-  const [sessionIndex, setSessionIndex] = useState(0);
+  const [currentId, setCurrentId] = useState<string | null>(null);
 
   const allQuestionsMap = useMemo(() => {
     const map = new Map(QUESTION_BY_ID);
@@ -35,7 +46,23 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
       );
   }, [progress.missedQueue, allQuestionsMap]);
 
-  const currentItem = queueItems[sessionIndex % Math.max(1, queueItems.length)];
+  const orderedIds = useMemo(
+    () => queueItems.map((item) => item.question.id),
+    [queueItems]
+  );
+
+  const activeId =
+    currentId !== null && orderedIds.includes(currentId)
+      ? currentId
+      : (orderedIds[0] ?? null);
+
+  if (activeId !== currentId) {
+    setCurrentId(activeId);
+  }
+
+  const currentItem = activeId
+    ? queueItems.find((item) => item.question.id === activeId)
+    : undefined;
   const sourceLesson = currentItem?.question.lessonId
     ? LESSON_BY_ID.get(currentItem.question.lessonId)
     : undefined;
@@ -50,7 +77,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
         </p>
       </div>
 
-      {queueItems.length === 0 ? (
+      {!currentItem ? (
         <p className="jc-prose" style={{ color: 'var(--jm-colour-text-secondary)' }}>
           Your review queue is clear. Read a chapter from the Contents page or try today&apos;s
           Daily tradeoff.
@@ -92,7 +119,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
               recordAnswer(currentItem.question.id, ok, 'review');
             }}
             actionLabel={queueItems.length > 1 ? 'Next review question' : 'Finish review'}
-            onContinue={() => setSessionIndex((i) => i + 1)}
+            onContinue={() => setCurrentId(pickNextReviewId(orderedIds, activeId))}
           />
         </div>
       )}

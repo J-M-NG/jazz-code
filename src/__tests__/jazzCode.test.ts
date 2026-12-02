@@ -262,10 +262,11 @@ describe('Glossary Integrity & Inline Matcher', () => {
     }
   });
 
-  it('highlights every occurrence, supports slash-separated terms, and respects longest-first and case rules', () => {
-    const segments = tokenizeGlossaryText(
-      'Client-side HTML/JS/CSS runs in memory on a dev server, and Postgres plus Postgres with RLS work together. MySQL is not matched for SQL.'
-    );
+  it('highlights only the first occurrence per block, supports slash-separated terms, and respects longest-first and case rules', () => {
+    const input =
+      'Client-side HTML/JS/CSS runs in memory on a dev server, and Postgres plus Postgres with RLS work together. MySQL is not matched for SQL.';
+    const seen = new Set<string>();
+    const segments = tokenizeGlossaryText(input, seen);
     const matchedIds = segments
       .filter((s) => s.type === 'term')
       .map((s) => (s.type === 'term' ? s.term.id : ''));
@@ -278,9 +279,12 @@ describe('Glossary Integrity & Inline Matcher', () => {
       'in-memory',
       'dev-mode',
       'postgres',
-      'postgres',
       'rls',
       'sql',
     ]);
+    expect(segments.map((s) => s.text).join('')).toBe(input);
+    expect(
+      segments.some((s) => s.type === 'text' && s.text.includes('plus Postgres with'))
+    ).toBe(true);
   });
 });

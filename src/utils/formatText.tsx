@@ -43,9 +43,13 @@ for (const entry of ALIAS_ENTRIES) {
   ALIAS_LOOKUP.set(entry.aliasLower, list);
 }
 
-export function tokenizeGlossaryText(text: string): TextSegment[] {
+export function tokenizeGlossaryText(
+  text: string,
+  seenTermIds?: Set<string>
+): TextSegment[] {
   if (!text || !COMBINED_ALIAS_REGEX) return [{ type: 'text', text }];
 
+  const seen = seenTermIds ?? new Set<string>();
   COMBINED_ALIAS_REGEX.lastIndex = 0;
   const segments: TextSegment[] = [];
   let lastIndex = 0;
@@ -59,7 +63,7 @@ export function tokenizeGlossaryText(text: string): TextSegment[] {
       return term.aliases.includes(matchedText);
     });
 
-    if (!matchedTerm) {
+    if (!matchedTerm || seen.has(matchedTerm.id)) {
       continue;
     }
 
@@ -70,6 +74,7 @@ export function tokenizeGlossaryText(text: string): TextSegment[] {
       });
     }
 
+    seen.add(matchedTerm.id);
     segments.push({
       type: 'term',
       text: matchedText,
@@ -93,6 +98,7 @@ export function renderInlineCode(
   options?: { glossary?: boolean }
 ): React.ReactNode {
   const enableGlossary = options?.glossary ?? true;
+  const seenTermIds = new Set<string>();
   const parts = text.includes('`') ? text.split(/(`[^`]+`)/g) : [text];
 
   return parts.map((part, idx) => {
@@ -108,7 +114,7 @@ export function renderInlineCode(
       return <React.Fragment key={idx}>{part}</React.Fragment>;
     }
 
-    const segments = tokenizeGlossaryText(part);
+    const segments = tokenizeGlossaryText(part, seenTermIds);
     return (
       <React.Fragment key={idx}>
         {segments.map((seg, segIdx) =>

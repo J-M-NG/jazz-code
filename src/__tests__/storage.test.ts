@@ -1,11 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DAILY_QUESTIONS } from '../data/dailyQuestions';
+import {
+  advanceLeitnerReview,
+  computeLessonCompletion,
+  getDueReviewIds,
+  progressReducer,
+} from '../state/ProgressContext';
+import { getLocalDateString } from '../state/gamification';
 import {
   CURRENT_VERSION,
   DEFAULT_PROGRESS,
+  LEITNER_INTERVALS_DAYS,
   STORAGE_KEY,
+  addDaysToDateString,
   clearFutureVersionGuard,
   exportProgressJson,
   loadProgress,
+  migrate,
   parseImportedProgress,
   sanitize,
   saveProgress,
@@ -38,9 +49,9 @@ describe('storage', () => {
     vi.unstubAllGlobals();
   });
 
-  it('round-trips a valid v1 UserProgress through saveProgress/loadProgress and export/import', () => {
+  it('round-trips a valid v2 UserProgress through saveProgress/loadProgress and export/import', () => {
     const sample: UserProgress = {
-      version: 1,
+      version: 2,
       xp: 350,
       streakCount: 5,
       longestStreak: 9,
@@ -54,6 +65,15 @@ describe('storage', () => {
           lastMissedAt: '2026-12-01T10:15:00.000Z',
         },
       },
+      lessonStatus: {
+        'u1-l1': 'mastered',
+        'u1-l2': 'read',
+      },
+      reviewSchedule: {
+        'q-1': { box: 2, dueAt: '2026-12-04' },
+      },
+      dailyOrder: ['dq-03', 'dq-01', 'dq-02'],
+      dailyIndex: 1,
       totalAnswered: 12,
       totalCorrect: 10,
       jumpAnywhereEnabled: false,
@@ -68,9 +88,9 @@ describe('storage', () => {
     expect(imported).toEqual({ ok: true, progress: sample });
   });
 
-  it('drops malformed missedQueue records while keeping valid ones', () => {
+  it('drops malformed missedQueue and v2 records while keeping valid ones', () => {
     const raw = {
-      version: 1,
+      version: 2,
       xp: 40,
       completedLessonIds: ['u1-l1', 123, null],
       dailyCompletedDates: ['2026-12-01', false],
@@ -106,12 +126,25 @@ describe('storage', () => {
         },
         notAnObject: 'bad',
       },
+      lessonStatus: {
+        'u1-l1': 'read',
+        'u1-l2': 'mastered',
+        'u1-l3': 'invalid-status',
+      },
+      reviewSchedule: {
+        'q-ok': { box: 3, dueAt: '2026-12-10' },
+        'q-bad-box': { box: 5, dueAt: '2026-12-10' },
+        'q-bad-date': { box: 1, dueAt: '2026-02-30' },
+      },
+      dailyOrder: [],
+      dailyIndex: -4,
       theme: 'neon',
       jumpAnywhereEnabled: 'nope',
       xpExtra: 'ignored',
     };
 
     const sanitized = sanitize(raw);
+    expect(sanitized.version).toBe(2);
     expect(sanitized.completedLessonIds).toEqual(['u1-l1']);
     expect(sanitized.dailyCompletedDates).toEqual(['2026-12-01']);
     expect(sanitized.theme).toBe('system');
@@ -123,6 +156,16 @@ describe('storage', () => {
         lastMissedAt: '2026-12-01T00:00:00.000Z',
       },
     });
+    expect(sanitized.lessonStatus).toEqual({
+      'u1-l1': 'read',
+      'u1-l2': 'mastered',
+    });
+    expect(sanitized.reviewSchedule).toEqual({
+      'q-ok': { box: 3, dueAt: '2026-12-10' },
+    });
+    expect(sanitized.dailyOrder).toHaveLength(DAILY_QUESTIONS.length);
+    expect(new Set(sanitized.dailyOrder)).toEqual(new Set(DAILY_QUESTIONS.map((q) => q.id)));
+    expect(sanitized.dailyIndex).toBe(0);
     expect('xpExtra' in sanitized).toBe(false);
   });
 
@@ -154,7 +197,7 @@ describe('storage', () => {
     });
 
     const validImport = parseImportedProgress(
-      JSON.stringify({ version: 1, xp: 50, completedLessonIds: ['u1-l1'] })
+      JSON.stringify({ version: 2, xp: 50, completedLessonIds: ['u1-l1'] })
     );
     expect(validImport.ok).toBe(true);
     if (validImport.ok) {
@@ -170,5 +213,171 @@ describe('storage', () => {
     if (result.ok) {
       expect(result.progress.missedQueue).toEqual({});
     }
+  });
+
+  it('migrates v1 progress to v2: completedLessonIds -> mastered and missedQueue -> box 1', () => {
+    const v1Raw = {
+      version: 1,
+      xp: 120,
+      completedLessonIds: ['u1-l1', 'u2-l3'],
+      missedQueue: {
+        'q-1': { questionId: 'q-1', wrongCount: 2, lastMissedAt: '2026-11-28T12:00:00.000Z' },
+        'q-2': { questionId: 'q-2', wrongCount: 1, lastMissedAt: '2026-11-29T12:00:00.000Z' },
+      },
+    };
+
+    const migrated = migrate(v1Raw, '2026-12-02');
+    expect(migrated.version).toBe(2);
+    expect(migrated.lessonStatus).toEqual({
+      'u1-l1': 'mastered',
+      'u2-l3': 'mastered',
+    });
+    expect(migrated.reviewSchedule).toEqual({
+      'q-1': { box: 1, dueAt: '2026-12-02' },
+      'q-2': { box: 1, dueAt: '2026-12-02' },
+    });
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(v1Raw));
+    const loaded = loadProgress();
+    expect(loaded.version).toBe(2);
+    expect(loaded.lessonStatus).toEqual({
+      'u1-l1': 'mastered',
+      'u2-l3': 'mastered',
+    });
+    expect(loaded.reviewSchedule).toEqual({
+      'q-1': { box: 1, dueAt: getLocalDateString() },
+      'q-2': { box: 1, dueAt: getLocalDateString() },
+    });
+    expect(loaded.dailyOrder).toHaveLength(DAILY_QUESTIONS.length);
+    expect(loaded.dailyIndex).toBe(0);
+  });
+
+  it('imports v1 backup JSON and upgrades it to v2', () => {
+    const v1Backup = JSON.stringify({
+      version: 1,
+      xp: 220,
+      streakCount: 3,
+      longestStreak: 5,
+      lastActivityDate: '2026-12-01',
+      completedLessonIds: ['u1-l1'],
+      dailyCompletedDates: ['2026-12-01'],
+      missedQueue: {
+        'q-9': { questionId: 'q-9', wrongCount: 1, lastMissedAt: '2026-12-01T08:00:00.000Z' },
+      },
+      totalAnswered: 5,
+      totalCorrect: 4,
+      jumpAnywhereEnabled: true,
+      theme: 'light',
+    });
+
+    const imported = parseImportedProgress(v1Backup);
+    expect(imported.ok).toBe(true);
+    if (imported.ok) {
+      expect(imported.progress.version).toBe(2);
+      expect(imported.progress.xp).toBe(220);
+      expect(imported.progress.lessonStatus).toEqual({ 'u1-l1': 'mastered' });
+      expect(imported.progress.reviewSchedule['q-9']).toEqual({
+        box: 1,
+        dueAt: getLocalDateString(),
+      });
+      expect(imported.progress.dailyOrder).toHaveLength(DAILY_QUESTIONS.length);
+      expect(imported.progress.dailyIndex).toBe(0);
+    }
+  });
+});
+
+describe('Leitner Review, LessonStatus, and Non-repeating Daily Queue', () => {
+  it('advances Leitner boxes with 1/3/7/21 day intervals and graduates after box 4', () => {
+    expect(LEITNER_INTERVALS_DAYS).toEqual({ 1: 1, 2: 3, 3: 7, 4: 21 });
+    expect(addDaysToDateString('2026-12-02', 21)).toBe('2026-12-23');
+
+    let schedule = advanceLeitnerReview({}, 'q-1', false, '2026-12-01');
+    expect(schedule['q-1']).toEqual({ box: 1, dueAt: '2026-12-02' });
+
+    schedule = advanceLeitnerReview(schedule, 'q-1', true, '2026-12-02');
+    expect(schedule['q-1']).toEqual({ box: 2, dueAt: '2026-12-05' });
+
+    schedule = advanceLeitnerReview(schedule, 'q-1', true, '2026-12-05');
+    expect(schedule['q-1']).toEqual({ box: 3, dueAt: '2026-12-12' });
+
+    schedule = advanceLeitnerReview(schedule, 'q-1', true, '2026-12-12');
+    expect(schedule['q-1']).toEqual({ box: 4, dueAt: '2026-01-02'.replace('2026', '2027') });
+
+    // Missing from box 4 resets back to box 1 (+1 day)
+    const reset = advanceLeitnerReview(schedule, 'q-1', false, '2027-01-02');
+    expect(reset['q-1']).toEqual({ box: 1, dueAt: '2027-01-03' });
+
+    // Answering box 4 correctly removes it from reviewSchedule
+    const graduated = advanceLeitnerReview(schedule, 'q-1', true, '2027-01-02');
+    expect(graduated['q-1']).toBeUndefined();
+  });
+
+  it('returns only due review IDs for today sorted by dueAt', () => {
+    const schedule = {
+      'q-future': { box: 2 as const, dueAt: '2026-12-05' },
+      'q-today': { box: 1 as const, dueAt: '2026-12-02' },
+      'q-overdue': { box: 1 as const, dueAt: '2026-11-30' },
+    };
+    expect(getDueReviewIds(schedule, '2026-12-02')).toEqual(['q-overdue', 'q-today']);
+  });
+
+  it('tracks read vs mastered lesson status and keeps mastered sticky', () => {
+    const readRes = computeLessonCompletion(
+      DEFAULT_PROGRESS,
+      'u1-l1',
+      25,
+      new Date(2026, 11, 2),
+      true
+    );
+    expect(readRes.nextState.lessonStatus['u1-l1']).toBe('read');
+    expect(readRes.nextState.completedLessonIds).toContain('u1-l1');
+
+    const masteredRes = computeLessonCompletion(
+      readRes.nextState,
+      'u1-l1',
+      25,
+      new Date(2026, 11, 2),
+      false
+    );
+    expect(masteredRes.nextState.lessonStatus['u1-l1']).toBe('mastered');
+
+    const stickyRes = computeLessonCompletion(
+      masteredRes.nextState,
+      'u1-l1',
+      25,
+      new Date(2026, 11, 2),
+      true
+    );
+    expect(stickyRes.nextState.lessonStatus['u1-l1']).toBe('mastered');
+  });
+
+  it('advances dailyIndex without repeats and reshuffles + resets to 0 on wrap-around', () => {
+    let state: UserProgress = {
+      ...DEFAULT_PROGRESS,
+      dailyOrder: ['dq-01', 'dq-02', 'dq-03'],
+      dailyIndex: 0,
+    };
+
+    const seen: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const qId = state.dailyOrder[state.dailyIndex];
+      seen.push(qId);
+      state = progressReducer(state, {
+        type: 'RECORD_ANSWER',
+        questionId: qId,
+        isCorrect: true,
+        source: 'daily',
+        today: `2026-12-0${i + 1}`,
+      });
+      if (i < 2) {
+        expect(state.dailyIndex).toBe(i + 1);
+        expect(state.dailyOrder).toEqual(['dq-01', 'dq-02', 'dq-03']);
+      }
+    }
+
+    expect(seen).toEqual(['dq-01', 'dq-02', 'dq-03']);
+    expect(state.dailyIndex).toBe(0);
+    expect(state.dailyOrder).toHaveLength(DAILY_QUESTIONS.length);
+    expect(new Set(state.dailyOrder)).toEqual(new Set(DAILY_QUESTIONS.map((q) => q.id)));
   });
 });

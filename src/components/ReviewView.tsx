@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, RefreshCw } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
 import { DAILY_QUESTIONS } from '../data/dailyQuestions';
 import { LESSON_BY_ID, QUESTION_BY_ID } from '../data/units';
-import { useProgress } from '../state/ProgressContext';
+import { getDueReviewIds, useProgress } from '../state/ProgressContext';
+import { getLocalDateString } from '../state/gamification';
 import { QuestionRunner } from './QuestionRunner';
 
 export function pickNextReviewId(
@@ -24,6 +25,10 @@ interface ReviewViewProps {
 export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
   const { progress, recordAnswer } = useProgress();
   const [currentId, setCurrentId] = useState<string | null>(null);
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
+  const [practiceUpcoming, setPracticeUpcoming] = useState(false);
+
+  const today = getLocalDateString();
 
   const allQuestionsMap = useMemo(() => {
     const map = new Map(QUESTION_BY_ID);
@@ -33,38 +38,49 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
     return map;
   }, []);
 
-  const queueItems = useMemo(() => {
-    return Object.values(progress.missedQueue)
-      .sort((a, b) => a.lastMissedAt.localeCompare(b.lastMissedAt))
-      .map((rec) => ({
-        record: rec,
-        question: allQuestionsMap.get(rec.questionId),
-      }))
-      .filter(
-        (item): item is { record: typeof item.record; question: NonNullable<typeof item.question> } =>
-          Boolean(item.question)
-      );
-  }, [progress.missedQueue, allQuestionsMap]);
-
-  const orderedIds = useMemo(
-    () => queueItems.map((item) => item.question.id),
-    [queueItems]
+  const dueIds = useMemo(
+    () =>
+      getDueReviewIds(progress.reviewSchedule, today).filter((id) =>
+        allQuestionsMap.has(id)
+      ),
+    [progress.reviewSchedule, today, allQuestionsMap]
   );
 
-  const activeId =
-    currentId !== null && orderedIds.includes(currentId)
-      ? currentId
-      : (orderedIds[0] ?? null);
+  const upcomingItems = useMemo(() => {
+    const dueSet = new Set(dueIds);
+    return Object.entries(progress.reviewSchedule)
+      .filter(([id]) => !dueSet.has(id) && allQuestionsMap.has(id))
+      .sort(([idA, a], [idB, b]) => {
+        const dateCmp = a.dueAt.localeCompare(b.dueAt);
+        if (dateCmp !== 0) return dateCmp;
+        if (a.box !== b.box) return a.box - b.box;
+        return idA.localeCompare(idB);
+      })
+      .map(([id, item]) => ({ id, item }));
+  }, [progress.reviewSchedule, dueIds, allQuestionsMap]);
 
-  if (activeId !== currentId) {
-    setCurrentId(activeId);
+  const upcomingIds = useMemo(
+    () => upcomingItems.map((entry) => entry.id),
+    [upcomingItems]
+  );
+
+  const isPractisingUpcoming = dueIds.length === 0 && practiceUpcoming && upcomingIds.length > 0;
+  const activePoolIds = dueIds.length > 0 ? dueIds : isPractisingUpcoming ? upcomingIds : [];
+
+  const nextPoolId =
+    currentId !== null && activePoolIds.includes(currentId)
+      ? currentId
+      : (activePoolIds[0] ?? null);
+
+  if (nextPoolId !== currentId && pinnedId === null) {
+    setCurrentId(nextPoolId);
   }
 
-  const currentItem = activeId
-    ? queueItems.find((item) => item.question.id === activeId)
-    : undefined;
-  const sourceLesson = currentItem?.question.lessonId
-    ? LESSON_BY_ID.get(currentItem.question.lessonId)
+  const activeId = pinnedId ?? nextPoolId;
+  const currentQuestion = activeId ? allQuestionsMap.get(activeId) : undefined;
+  const currentSchedule = activeId ? progress.reviewSchedule[activeId] : undefined;
+  const sourceLesson = currentQuestion?.lessonId
+    ? LESSON_BY_ID.get(currentQuestion.lessonId)
     : undefined;
 
   return (
@@ -72,16 +88,42 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
       <div className="jc-chapter__header">
         <h1>Review queue</h1>
         <p className="jc-chapter__deck">
-          Any question you miss in a chapter or Daily tradeoff lands here until you answer it
-          cleanly.
+          Any question you miss in a chapter or Daily tradeoff is scheduled here on a spaced
+          review cadence until you master it.
         </p>
+        <div style={{ marginTop: 'var(--jm-space-3)' }}>
+          <span
+            className={`jm-tag ${dueIds.length > 0 ? 'jm-tag--warning' : 'jm-tag--success'} jm-num`}
+          >
+            Due today: {dueIds.length}
+          </span>
+        </div>
       </div>
 
-      {!currentItem ? (
-        <p className="jc-prose" style={{ color: 'var(--jm-colour-text-secondary)' }}>
-          Your review queue is clear. Read a chapter from the Contents page or try today&apos;s
-          Daily tradeoff.
-        </p>
+      {!currentQuestion ? (
+        <div className="jm-stack">
+          <p className="jc-prose" style={{ color: 'var(--jm-colour-text-secondary)', margin: 0 }}>
+            {upcomingItems.length > 0
+              ? `You are caught up for today. ${upcomingItems.length} scheduled ${
+                  upcomingItems.length === 1 ? 'question is' : 'questions are'
+                } due later (next due ${upcomingItems[0].item.dueAt}).`
+              : "Your review schedule is clear. Read a chapter from the Contents page or try today's Daily tradeoff."}
+          </p>
+          {upcomingItems.length > 0 && (
+            <div>
+              <button
+                type="button"
+                className="jm-button jm-button--secondary"
+                onClick={() => {
+                  setPracticeUpcoming(true);
+                  setCurrentId(upcomingIds[0] ?? null);
+                }}
+              >
+                <RefreshCw size={16} aria-hidden="true" /> Practise upcoming items
+              </button>
+            </div>
+          )}
+        </div>
       ) : (
         <div className="jm-stack">
           <div
@@ -93,33 +135,66 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
             }}
           >
             <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-sm)' }}>
-              {queueItems.length} {queueItems.length === 1 ? 'question' : 'questions'} in queue ·
-              Missed {currentItem.record.wrongCount}x
+              {isPractisingUpcoming
+                ? `Practising upcoming (${upcomingItems.length} scheduled)`
+                : `Due today: ${dueIds.length}`}
+              {currentSchedule ? ` · Box ${currentSchedule.box}` : ''}
             </span>
-            {sourceLesson && (
-              <button
-                type="button"
-                className="jm-button jm-button--ghost"
-                onClick={() => onOpenLesson(sourceLesson)}
-                style={{
-                  padding: 'var(--jm-space-1) var(--jm-space-2)',
-                  fontSize: 'var(--jm-font-size-xs)',
-                }}
-              >
-                <BookOpen size={14} aria-hidden="true" /> Re-read Chapter{' '}
-                {sourceLesson.dayNumber}
-              </button>
-            )}
+            <div className="jm-cluster">
+              {isPractisingUpcoming && (
+                <button
+                  type="button"
+                  className="jm-button jm-button--ghost"
+                  onClick={() => {
+                    setPinnedId(null);
+                    setPracticeUpcoming(false);
+                  }}
+                  style={{
+                    padding: 'var(--jm-space-1) var(--jm-space-2)',
+                    fontSize: 'var(--jm-font-size-xs)',
+                  }}
+                >
+                  Stop practising
+                </button>
+              )}
+              {sourceLesson && (
+                <button
+                  type="button"
+                  className="jm-button jm-button--ghost"
+                  onClick={() => onOpenLesson(sourceLesson)}
+                  style={{
+                    padding: 'var(--jm-space-1) var(--jm-space-2)',
+                    fontSize: 'var(--jm-font-size-xs)',
+                  }}
+                >
+                  <BookOpen size={14} aria-hidden="true" /> Re-read Chapter{' '}
+                  {sourceLesson.dayNumber}
+                </button>
+              )}
+            </div>
           </div>
 
           <QuestionRunner
-            question={currentItem.question}
+            question={currentQuestion}
             primarySubmit
             onAnswered={(ok) => {
-              recordAnswer(currentItem.question.id, ok, 'review');
+              setPinnedId(currentQuestion.id);
+              recordAnswer(currentQuestion.id, ok, 'review');
             }}
-            actionLabel={queueItems.length > 1 ? 'Next review question' : 'Finish review'}
-            onContinue={() => setCurrentId(pickNextReviewId(orderedIds, activeId))}
+            actionLabel={
+              activePoolIds.some((id) => id !== currentQuestion.id)
+                ? 'Next review question'
+                : 'Finish review'
+            }
+            onContinue={() => {
+              const hasMore = activePoolIds.some((id) => id !== currentQuestion.id);
+              const nextId = pickNextReviewId(activePoolIds, currentQuestion.id);
+              setPinnedId(null);
+              setCurrentId(nextId);
+              if (isPractisingUpcoming && !hasMore) {
+                setPracticeUpcoming(false);
+              }
+            }}
           />
         </div>
       )}

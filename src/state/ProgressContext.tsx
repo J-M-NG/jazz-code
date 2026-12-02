@@ -1,15 +1,29 @@
 import React, { createContext, useContext, useEffect, useReducer } from 'react';
-import type { ThemePreference, UserProgress } from '../types/progress';
+import type {
+  LessonStatus,
+  ReviewScheduleItem,
+  ThemePreference,
+  UserProgress,
+} from '../types/progress';
 import { applyActivityStreak, getLocalDateString } from './gamification';
-import { clearFutureVersionGuard, DEFAULT_PROGRESS, loadProgress, saveProgress } from './storage';
+import {
+  addDaysToDateString,
+  clearFutureVersionGuard,
+  DEFAULT_PROGRESS,
+  LEITNER_INTERVALS_DAYS,
+  loadProgress,
+  saveProgress,
+  shuffleDailyIds,
+} from './storage';
 
 export type AnswerSource = 'lesson' | 'daily' | 'daily-practice' | 'review';
 
-type ProgressAction =
+export type ProgressAction =
   | {
       type: 'COMPLETE_LESSON';
       lessonId: string;
       xpReward: number;
+      hadMisses?: boolean;
       now?: Date;
     }
   | {
@@ -17,6 +31,7 @@ type ProgressAction =
       questionId: string;
       isCorrect: boolean;
       source: AnswerSource;
+      today?: string;
     }
   | { type: 'SET_THEME'; theme: ThemePreference }
   | { type: 'CYCLE_THEME' }
@@ -29,11 +44,65 @@ function nextTheme(current: ThemePreference): ThemePreference {
   return 'system';
 }
 
+export function advanceLeitnerReview(
+  schedule: Record<string, ReviewScheduleItem>,
+  questionId: string,
+  isCorrect: boolean,
+  today: string = getLocalDateString()
+): Record<string, ReviewScheduleItem> {
+  const next = { ...schedule };
+  if (!isCorrect) {
+    next[questionId] = {
+      box: 1,
+      dueAt: addDaysToDateString(today, LEITNER_INTERVALS_DAYS[1]),
+    };
+    return next;
+  }
+
+  const existing = schedule[questionId];
+  if (!existing) {
+    return next;
+  }
+
+  if (existing.box === 4) {
+    delete next[questionId];
+    return next;
+  }
+
+  const nextBox = (existing.box + 1) as 2 | 3 | 4;
+  next[questionId] = {
+    box: nextBox,
+    dueAt: addDaysToDateString(today, LEITNER_INTERVALS_DAYS[nextBox]),
+  };
+  return next;
+}
+
+export function getDueReviewIds(
+  reviewSchedule: Record<string, ReviewScheduleItem>,
+  today: string = getLocalDateString()
+): string[] {
+  return Object.entries(reviewSchedule)
+    .filter(([, item]) => {
+      const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(item.dueAt)
+        ? item.dueAt
+        : getLocalDateString(new Date(item.dueAt));
+      return dueDate <= today;
+    })
+    .sort(([idA, a], [idB, b]) => {
+      const dateCmp = a.dueAt.localeCompare(b.dueAt);
+      if (dateCmp !== 0) return dateCmp;
+      if (a.box !== b.box) return a.box - b.box;
+      return idA.localeCompare(idB);
+    })
+    .map(([id]) => id);
+}
+
 export function computeLessonCompletion(
   state: UserProgress,
   lessonId: string,
   xpReward: number,
-  now: Date = new Date()
+  now: Date = new Date(),
+  hadMisses: boolean = false
 ): {
   nextState: UserProgress;
   earnedXp: number;
@@ -43,6 +112,12 @@ export function computeLessonCompletion(
   const alreadyCompleted = state.completedLessonIds.includes(lessonId);
   const earnedXp = alreadyCompleted ? 0 : xpReward;
   const streak = applyActivityStreak(state, now);
+  const existingStatus = state.lessonStatus[lessonId];
+  const nextStatus: LessonStatus = hadMisses
+    ? existingStatus === 'mastered'
+      ? 'mastered'
+      : 'read'
+    : 'mastered';
 
   const nextState: UserProgress = {
     ...state,
@@ -53,6 +128,10 @@ export function computeLessonCompletion(
     completedLessonIds: alreadyCompleted
       ? state.completedLessonIds
       : [...state.completedLessonIds, lessonId],
+    lessonStatus: {
+      ...state.lessonStatus,
+      [lessonId]: nextStatus,
+    },
   };
 
   return {
@@ -63,16 +142,22 @@ export function computeLessonCompletion(
   };
 }
 
-function progressReducer(state: UserProgress, action: ProgressAction): UserProgress {
+export function progressReducer(state: UserProgress, action: ProgressAction): UserProgress {
   switch (action.type) {
     case 'COMPLETE_LESSON':
-      return computeLessonCompletion(state, action.lessonId, action.xpReward, action.now)
-        .nextState;
+      return computeLessonCompletion(
+        state,
+        action.lessonId,
+        action.xpReward,
+        action.now,
+        action.hadMisses
+      ).nextState;
 
     case 'RECORD_ANSWER': {
       const nextTotalAnswered = state.totalAnswered + 1;
       const nextTotalCorrect = state.totalCorrect + (action.isCorrect ? 1 : 0);
       const nextMissedQueue = { ...state.missedQueue };
+      const today = action.today ?? getLocalDateString();
 
       if (!action.isCorrect) {
         const existing = nextMissedQueue[action.questionId];
@@ -83,6 +168,23 @@ function progressReducer(state: UserProgress, action: ProgressAction): UserProgr
         };
       } else if (action.source === 'review') {
         delete nextMissedQueue[action.questionId];
+      }
+
+      const nextReviewSchedule =
+        !action.isCorrect || action.source === 'review'
+          ? advanceLeitnerReview(state.reviewSchedule, action.questionId, action.isCorrect, today)
+          : state.reviewSchedule;
+
+      let nextDailyOrder = state.dailyOrder;
+      let nextDailyIndex = state.dailyIndex;
+      if (action.source === 'daily') {
+        const candidateIndex = state.dailyIndex + 1;
+        if (state.dailyOrder.length === 0 || candidateIndex >= state.dailyOrder.length) {
+          nextDailyOrder = shuffleDailyIds();
+          nextDailyIndex = 0;
+        } else {
+          nextDailyIndex = candidateIndex;
+        }
       }
 
       let xpGain = 0;
@@ -98,7 +200,6 @@ function progressReducer(state: UserProgress, action: ProgressAction): UserProgr
       };
 
       if (action.source === 'daily') {
-        const today = getLocalDateString();
         const alreadyDoneToday = state.dailyCompletedDates.includes(today);
         if (!alreadyDoneToday) {
           xpGain += action.isCorrect ? 20 : 5;
@@ -118,6 +219,9 @@ function progressReducer(state: UserProgress, action: ProgressAction): UserProgr
         lastActivityDate: streakUpdate.lastActivityDate,
         dailyCompletedDates: nextDailyDates,
         missedQueue: nextMissedQueue,
+        reviewSchedule: nextReviewSchedule,
+        dailyOrder: nextDailyOrder,
+        dailyIndex: nextDailyIndex,
         totalAnswered: nextTotalAnswered,
         totalCorrect: nextTotalCorrect,
       };
@@ -141,6 +245,13 @@ function progressReducer(state: UserProgress, action: ProgressAction): UserProgr
     case 'RESET_PROGRESS':
       return {
         ...DEFAULT_PROGRESS,
+        completedLessonIds: [],
+        dailyCompletedDates: [],
+        missedQueue: {},
+        lessonStatus: {},
+        reviewSchedule: {},
+        dailyOrder: shuffleDailyIds(),
+        dailyIndex: 0,
         theme: state.theme,
       };
 
@@ -151,7 +262,11 @@ function progressReducer(state: UserProgress, action: ProgressAction): UserProgr
 
 interface ProgressContextValue {
   progress: UserProgress;
-  completeLesson: (lessonId: string, xpReward: number) => {
+  completeLesson: (
+    lessonId: string,
+    xpReward: number,
+    hadMisses?: boolean
+  ) => {
     earnedXp: number;
     streakBonusXp: number;
     alreadyCompleted: boolean;
@@ -180,15 +295,16 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [progress.theme]);
 
-  const completeLesson = (lessonId: string, xpReward: number) => {
+  const completeLesson = (lessonId: string, xpReward: number, hadMisses?: boolean) => {
     const now = new Date();
     const { earnedXp, streakBonusXp, alreadyCompleted } = computeLessonCompletion(
       progress,
       lessonId,
       xpReward,
-      now
+      now,
+      hadMisses
     );
-    dispatch({ type: 'COMPLETE_LESSON', lessonId, xpReward, now });
+    dispatch({ type: 'COMPLETE_LESSON', lessonId, xpReward, hadMisses, now });
     return {
       earnedXp,
       streakBonusXp,

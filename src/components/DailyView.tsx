@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
+import type { Question } from '../types/curriculum';
 import { DAILY_QUESTIONS } from '../data/dailyQuestions';
 import { useProgress } from '../state/ProgressContext';
-import { getLocalDateString, hashDateString } from '../state/gamification';
+import { getLocalDateString } from '../state/gamification';
 import { QuestionRunner } from './QuestionRunner';
 
 export const DailyView: React.FC = () => {
@@ -10,18 +11,35 @@ export const DailyView: React.FC = () => {
   const today = getLocalDateString();
   const alreadyCompletedToday = progress.dailyCompletedDates.includes(today);
 
+  const queueLength = progress.dailyOrder.length;
+  const currentPosition = queueLength > 0 ? progress.dailyIndex % queueLength : 0;
+
   const todaysQuestion = useMemo(() => {
-    const idx = hashDateString(today) % DAILY_QUESTIONS.length;
-    return DAILY_QUESTIONS[idx];
-  }, [today]);
+    const questionId =
+      queueLength > 0 ? progress.dailyOrder[currentPosition] : undefined;
+    return DAILY_QUESTIONS.find((q) => q.id === questionId) ?? DAILY_QUESTIONS[0];
+  }, [progress.dailyOrder, queueLength, currentPosition]);
 
   const [practiceQuestionIndex, setPracticeQuestionIndex] = useState<number | null>(null);
   const [answeredTodayInSession, setAnsweredTodayInSession] = useState(false);
+  const [sessionDailySnapshot, setSessionDailySnapshot] = useState<{
+    question: Question;
+    position: number;
+  } | null>(null);
+
+  const displayedDailyQuestion =
+    answeredTodayInSession && sessionDailySnapshot
+      ? sessionDailySnapshot.question
+      : todaysQuestion;
+  const displayedDailyPosition =
+    answeredTodayInSession && sessionDailySnapshot
+      ? sessionDailySnapshot.position
+      : currentPosition;
 
   const activeQuestion =
     practiceQuestionIndex !== null
       ? DAILY_QUESTIONS[practiceQuestionIndex]
-      : todaysQuestion;
+      : displayedDailyQuestion;
 
   const isPracticeMode = practiceQuestionIndex !== null;
 
@@ -59,20 +77,34 @@ export const DailyView: React.FC = () => {
           </div>
         </div>
       ) : (
-        <QuestionRunner
-          question={activeQuestion}
-          primarySubmit
-          onAnswered={(ok) => {
-            if (!isPracticeMode) {
-              setAnsweredTodayInSession(true);
-              recordAnswer(activeQuestion.id, ok, 'daily');
-            } else {
-              recordAnswer(activeQuestion.id, ok, 'daily-practice');
-            }
-          }}
-          actionLabel="Practise another scenario"
-          onContinue={pickRandomPractice}
-        />
+        <div className="jm-stack">
+          {!isPracticeMode && (
+            <p
+              className="jm-secondary-text jm-num"
+              style={{ margin: 0, fontSize: 'var(--jm-font-size-sm)' }}
+            >
+              Question {displayedDailyPosition + 1} of {DAILY_QUESTIONS.length}
+            </p>
+          )}
+          <QuestionRunner
+            question={activeQuestion}
+            primarySubmit
+            onAnswered={(ok) => {
+              if (!isPracticeMode) {
+                setSessionDailySnapshot({
+                  question: todaysQuestion,
+                  position: currentPosition,
+                });
+                setAnsweredTodayInSession(true);
+                recordAnswer(activeQuestion.id, ok, 'daily');
+              } else {
+                recordAnswer(activeQuestion.id, ok, 'daily-practice');
+              }
+            }}
+            actionLabel="Practise another scenario"
+            onContinue={pickRandomPractice}
+          />
+        </div>
       )}
     </main>
   );

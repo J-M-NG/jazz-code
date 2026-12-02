@@ -13,8 +13,15 @@ export interface Rank {
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
+export type LessonStatus = 'read' | 'mastered';
+
+export interface ReviewScheduleItem {
+  box: 1 | 2 | 3 | 4;
+  dueAt: string;
+}
+
 export interface UserProgress {
-  version: 1;
+  version: 1 | 2;
   xp: number;
   streakCount: number;
   longestStreak: number;
@@ -22,6 +29,10 @@ export interface UserProgress {
   completedLessonIds: string[];
   dailyCompletedDates: string[];
   missedQueue: Record<string, MissedQuestionRecord>;
+  lessonStatus: Record<string, LessonStatus>;
+  reviewSchedule: Record<string, ReviewScheduleItem>;
+  dailyOrder: string[];
+  dailyIndex: number;
   totalAnswered: number;
   totalCorrect: number;
   jumpAnywhereEnabled: boolean;

@@ -22,10 +22,19 @@ export const unit2: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Why your notes vanished on refresh',
-          body: 'When your AI writes `const [notes, setNotes] = useState([])`, those notes live in browser RAM. Hitting Refresh tears down the JavaScript memory space and starts fresh from the initial empty array. temporary UI state (which dropdown is open, what is typed in a search box) belongs in RAM; user work (notes, settings, drafts) must be written to storage.',
+          body: 'You build the note editor in SparkNote, type three paragraphs, and press Refresh to check a layout tweak. The screen comes back empty. Nothing crashed; the app simply cleared its working memory when the page reloaded.\n\nWhen your AI writes `const [notes, setNotes] = useState([])`, that array lives in your device’s working memory, or RAM, inside the browser tab’s JavaScript session. RAM is built for speed so React can redraw the screen on every keystroke without waiting for storage hardware, yet it is temporary by design. Each time the browser reloads the page, closes the tab, or suspends a background tab on a phone to reclaim memory, it tears down that JavaScript environment and starts again from the initial empty array.\n\nTo keep information across reloads, your code has to copy it out of RAM onto disk. In a browser-only app, that means writing to local browser storage, which the browser saves inside a profile folder on your laptop or phone’s drive. Once you add user accounts or multi-device access, it means sending changes over HTTPS to a backend server that writes them to a database on its own persistent disk.\n\nNot everything belongs in storage, though. Temporary UI state, such as whether a confirmation dialog is open, which filter pill is active, or what is currently typed in a search box, belongs in RAM because visitors expect a fresh page load to reset the view cleanly. User work, including notes, settings, folders, and unsaved drafts, must be synced to persistent storage whenever it changes and read back into React state once on startup.\n\nAI assistants often stop at `useState` during prototyping because in-memory state takes one line and needs no serialisation or error handling. Keep visual state in `useState`, write user data to `localStorage` under a versioned key such as `sparknote_notes_v1` via a save helper, and read it back lazily inside a `try/catch` block so damaged stored text never leaves the screen blank.',
+          symptom: {
+            heading: 'What happens when notes only live in React state',
+            text: 'Typing a note updates the screen immediately because React holds the array in RAM, but pressing Refresh resets the list to empty.',
+            snippet: 'Before F5: notes = [{ id: "1", title: "Meeting notes" }]  |  After F5: notes = []',
+          },
           analogy: {
             label: 'Analogy',
             text: 'React state is a whiteboard wiped clean every time someone closes the door. Persistent storage is a bound ledger.',
+          },
+          goDeeper: {
+            label: 'Go deeper: loading saved state without crashing on bad JSON',
+            text: 'Passing a function to `useState(() => loadNotes())` tells React to read `localStorage` once when the component first mounts, rather than parsing JSON on every render.\n\nInside `loadNotes()`, wrap `JSON.parse` in a `try/catch` block and verify `Array.isArray(parsed)`. If an older build or manual edit left malformed JSON behind, SparkNote falls back cleanly to an empty array instead of throwing an uncaught error.',
           },
         },
         {
@@ -126,7 +135,16 @@ export const unit2: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'One browser, one origin, ~5 MB',
-          body: 'localStorage requires zero servers, zero logins, and works offline: this manual uses it for your reading history! However, it has three strict boundaries: it is locked to a single browser on a single device, it caps out around 5 MB (so storing base64 photos will crash writes), and clearing site data wipes it.',
+          body: 'For a solo prototype like SparkNote v1, browser `localStorage` is hard to beat. It needs no backend server, no login screen, and no hosting bill, and it keeps working offline because every note stays on the visitor’s own machine.\n\nUnder the hood, `localStorage` is a simple key-value dictionary built into the browser that only stores plain text strings, which you can inspect directly under the Application tab in DevTools. To save a JavaScript array of notes, your code must serialise it into a JSON string using `JSON.stringify` before calling `localStorage.setItem`, then turn that text back into objects with `JSON.parse` when the app opens. Each stored area is strictly scoped to one origin, meaning the exact combination of protocol, domain, and port. Notes saved at `https://sparknote.app` cannot be read by `http://localhost:5173`, by any other website, or even by another browser profile on the same laptop.\n\nThat simplicity comes with hard limits. Because `localStorage` runs synchronously on the browser’s main thread, each read or write pauses JavaScript execution until it finishes, so browsers cap every origin at around 5 MB. Plain text notes take almost no room, meaning 5 MB holds thousands of written notes, yet attaching screenshots or PDFs encoded as base64 text strings uses up that allowance after just a few files because base64 inflates binary files by roughly a third. Once the quota is full, any write throws a `QuotaExceededError`. Clearing browser site data or closing a private browsing window wipes everything stored there, and any script running on the page can read its values, so secrets never belong in it.\n\nAI tools frequently generate `localStorage.setItem(...)` with no `try/catch` wrapper, so hitting the 5 MB ceiling or running under strict privacy settings crashes the save button with an uncaught exception. They also rarely give users a way to move their data out of a single browser.\n\nUse `localStorage` for single-device tools, keep images and secrets out of it, wrap every write in `try/catch` to warn cleanly when space runs out, and add a JSON export and import button in settings so people always keep a portable backup.',
+          symptom: {
+            heading: 'What appears when localStorage hits its 5 MB limit',
+            text: 'After saving a few large screenshots as base64 strings, adding another note fails and logs a storage quota error in browser DevTools.',
+            snippet: 'DOMException: Failed to execute \'setItem\' on \'Storage\': Setting the value of \'sparknote_notes_v1\' exceeded the quota.',
+          },
+          goDeeper: {
+            label: 'Go deeper: when to move to IndexedDB or a backend',
+            text: 'When a single-device app genuinely needs to store images, audio, or tens of thousands of records offline, browsers provide IndexedDB. Unlike `localStorage`, IndexedDB runs asynchronously without blocking typing and offers a much larger disk quota.\n\nEven IndexedDB stays locked to one browser on one device, though. The moment someone expects to open SparkNote on both their laptop and their phone, you need a server and a cloud database.',
+          },
         },
         {
           type: 'tradeoff',
@@ -192,7 +210,16 @@ export const unit2: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Match your database to your hosting model',
-          body: 'Once your app outgrows `localStorage`, AI tools usually suggest SQLite or Postgres. SQLite keeps the whole database in one local file. That is simple on an always-on server, but on serverless hosts like Vercel the temporary disk wipes between runs. Managed Postgres (Supabase or Neon) runs over the network and works everywhere.',
+          body: 'Once SparkNote needs logins or multi-device sync, notes must leave the browser and live in a real database. At that point, an AI assistant will usually suggest SQLite or Postgres, and picking the wrong one for your hosting setup can silently erase user work.\n\nSQLite keeps an entire database inside one ordinary file on disk, such as `dev.db`. On your laptop, or on a traditional always-on virtual server with a persistent disk attached, reading and writing that single file is fast and straightforward because the same machine stays running between requests and one process owns the file. Modern web hosts such as Vercel and Netlify run backend routes differently. Their serverless functions spin up inside temporary containers on demand, handle incoming requests, and shut down shortly afterwards. When a container recycles or a new build deploys, its temporary local filesystem resets to a blank copy of your build output, wiping any local SQLite file written during earlier requests.\n\nManaged Postgres services such as Supabase and Neon solve this by running the database on dedicated servers separate from your web host. Your API routes connect over the network using a `DATABASE_URL` environment variable. Because the Postgres server stays online with durable storage disks and handles many simultaneous writers without single-file locking bottlenecks, a note saved by one short-lived function instance is immediately visible to every other instance and survives every deployment.\n\nAI templates frequently default to Prisma with `provider = "sqlite"` and `file:./dev.db` because it starts locally with zero cloud accounts or environment variables. Everything passes on your laptop, then breaks quietly after deploying when test signups vanish fifteen minutes later. Even with Postgres, sudden serverless traffic spikes can open too many simultaneous connections, so managed providers give you a pooled connection URL that reuses open connections safely.\n\nUse managed Postgres with connection pooling for serverless web apps, and reserve single-file SQLite for desktop software, command-line tools, or single-server hosts with a mounted persistent volume.',
+          symptom: {
+            heading: 'What happens when SQLite runs on a serverless host',
+            text: 'Signups and saved notes appear to succeed during one session, then disappear minutes later or on the next deploy when containers recycle.',
+            snippet: 'DATABASE_URL="file:./prod.db"  ->  Rows present at 10:02, table empty after container recycle at 10:18',
+          },
+          goDeeper: {
+            label: 'Go deeper: connection pooling in serverless environments',
+            text: 'Each direct connection to Postgres reserves memory on the database server. If 200 serverless functions boot at once during a traffic spike, they can hit the server’s connection limit and fail with `too many clients already` errors.\n\nManaged Postgres hosts such as Supabase and Neon put a connection pooler like PgBouncer in front of the database. Your deployed API routes use the pooled URL at runtime, while schema migrations use the direct URL.',
+          },
         },
         {
           type: 'tradeoff',
@@ -254,10 +281,19 @@ export const unit2: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'One table per noun, linked by IDs',
-          body: 'Left unguided, AI tools sometimes stuff an entire user’s workspace into a single giant JSON column, making it painful to search, paginate, or share a single note. In a relational database, give each core noun its own table (`users`, `notes`) and connect them with a foreign key (`notes.user_id` pointing to `users.id`).',
+          body: 'Having a Postgres database does not guarantee a sound data model. If you ask an AI assistant to add database persistence without describing your tables first, it will sometimes create a `users` table with one giant `notes_json` column holding an array of every note that person has ever written.\n\nThat shortcut works with five sample notes and then breaks down as soon as real usage begins. Editing one word in a single note forces the server to read, rewrite, and overwrite the whole array, so two open browser tabs saving different notes will overwrite each other’s changes. Loading page two of a list or fetching only the twenty newest titles is also awkward, because Postgres has to pull the entire blob off disk rather than querying individual rows. Searching across notes, sorting by update time, or sharing one note with a colleague becomes slow and fragile because Postgres cannot use standard row indexes or per-note permission checks inside an unindexed blob.\n\nA relational database avoids those traps by giving each core noun its own table: one table for `users`, one for `folders`, and one for `notes`. Every row has a unique primary key, usually an auto-generated UUID or integer in an `id` column, which Postgres indexes automatically for fast lookups. To show who owns each note, the `notes` table stores a `user_id` column pointing to `users.id`. That link is a foreign key: Postgres checks that every `user_id` matches a real row in `users`, preventing orphan records and keeping queries like `WHERE user_id = ...` simple.\n\nAI tools reach for a single JSON blob when prompted only about screens because a nested array mirrors React component state. Yet separate tables let you update one note at a time, paginate cleanly, attach `ON DELETE CASCADE` so deleting an account removes its notes, and add optional `folder_id` links later without rewriting old records.\n\nBefore letting an AI write API routes or UI components, ask it to propose the tables, primary keys, and foreign keys first and review the structure yourself.',
+          symptom: {
+            heading: 'What breaks when notes sit inside one JSON column',
+            text: 'Two browser tabs overwrite each other’s edits, and loading just a list of titles still forces the server to fetch every full note body.',
+            snippet: 'Tab A writes users.notes_json -> overwrites Tab B’s concurrent edit to a different note',
+          },
           analogy: {
             label: 'Analogy',
             text: 'A foreign key is writing a customer’s account number on each invoice rather than stapling all their invoices into one giant envelope.',
+          },
+          goDeeper: {
+            label: 'Go deeper: indexing foreign keys and cascading deletes',
+            text: 'Postgres automatically indexes every primary key column (`id`), so looking up one note by its ID stays fast. Foreign key columns such as `notes.user_id` are not indexed automatically in Postgres, so adding an index on `user_id` stops `WHERE user_id = ...` queries from scanning the whole table as it grows.\n\nAdding `ON DELETE CASCADE` to the foreign key tells Postgres to delete a user’s notes automatically inside the same transaction if that user row is deleted.',
           },
         },
         {
@@ -341,10 +377,19 @@ export const unit2: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Never reset a live database',
-          body: 'During early development, running `db push --force-reset` or `DROP TABLE` feels harmless because the data is fake. Once real users exist, those commands destroy their work instantly. Schema changes on a live app use incremental migrations (`ALTER TABLE notes ADD COLUMN is_pinned BOOLEAN NOT NULL DEFAULT false`) that preserve every existing row.',
+          body: 'Early in a build, changing a column feels trivial because the tables only hold test data you typed yourself. Once real people have saved accounts and notes, changing a live database table takes more care because every existing row already sits on disk.\n\nDuring local prototyping, database tools offer reset commands such as `prisma db push --force-reset` or `DROP TABLE` that wipe every table and rebuild them to match your latest schema file. Running those against a live database destroys every user’s work immediately. Production apps evolve their schema through migrations: small, numbered SQL scripts committed to git alongside a history table in the database that records which scripts have already run, so each change applies once in place while preserving existing rows.\n\nEven an additive migration needs the right defaults and rollout order. Suppose your `notes` table already holds 1,200 rows and you run `ALTER TABLE notes ADD COLUMN is_pinned BOOLEAN NOT NULL` without a default value. Postgres rejects the command because it has no value to put into `is_pinned` for those 1,200 existing rows. Adding `DEFAULT false` or allowing `NULL` lets Postgres fill in existing rows safely without rewriting the rest of the application data. Deploy order matters just as much: if you deploy new backend code that queries `is_pinned` before running the migration, live requests fail with HTTP `500` errors because the column does not exist yet.\n\nWhen a migration hits a constraint error during development, AI assistants often suggest `--force-reset` or `--accept-data-loss` because it clears the error in one step. That shortcut is safe only against an empty local database that you are happy to wipe, never on a shared or live environment.\n\nBefore changing a live table, verify a recent backup exists, test the migration against a staging copy with real-shaped data, write additive migrations with a `DEFAULT` or nullable column, apply the migration before deploying code that reads the new column, and forbid reset flags against production.',
+          symptom: {
+            heading: 'What fails when a migration or deploy runs out of order',
+            text: 'Adding a required column without a default fails against populated tables, while deploying code before the migration breaks live SQL queries.',
+            snippet: 'ERROR: column "folder_name" of relation "notes" contains null values  |  column "is_pinned" does not exist',
+          },
           analogy: {
             label: 'Analogy',
             text: 'A migration adds a new shelf to an occupied study without throwing the books in the skip.',
+          },
+          goDeeper: {
+            label: 'Go deeper: renaming or removing columns safely',
+            text: 'Never rename or drop a column in a single release on a busy app, because existing server instances still running old code will crash as soon as the old column name vanishes.\n\nInstead, use the expand-and-contract sequence: add the new column first, update the app to write both columns and read from the new one, backfill older rows, and drop the old column only once no deployed code uses it.',
           },
         },
         {
@@ -444,7 +489,7 @@ export const unit2: Unit = {
           type: 'story',
           badge: 'Checkpoint',
           title: 'Reviewing Part 2',
-          body: 'Data bugs are the hardest bugs to apologise for: users forgive a misaligned button, not lost work. Test your decisions across these three scenarios.',
+          body: 'Before adding user accounts and logins, trace where a piece of SparkNote data lives from the moment someone types it. Temporary UI state stays in React memory, single-device prototypes can use `localStorage` with a JSON export backup, and shared multi-device records belong in normalised Postgres tables rather than a local SQLite file or one large JSON column.\n\nWhen evolving a live database later, verify a recent backup exists, apply additive migrations with defaults or nullable columns before deploying code that queries them, and keep reset flags out of production. Test that judgement across the three scenarios below.',
         },
       ],
       checks: [

@@ -22,10 +22,19 @@ export const unit6: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Two classic AI-generated slowdowns',
-          body: 'When an AI builds a dashboard naively, it frequently writes two latency traps: sequential network waterfalls (`await getUser(); await getFolders(); await getNotes();` waiting in single file) and N+1 database loops (fetching 30 folders, then running 30 separate SQL queries inside a `for` loop to count notes in each folder). Both look fine with 2 test rows on localhost and crawl to 4 seconds in production.',
+          body: 'When you test SparkNote on your laptop with two folders and five notes, the dashboard loads almost instantly. Weeks later, once real users have dozens of folders and hundreds of notes, the same screen takes several seconds to appear. Nothing in your interface looks obviously broken, yet every visit feels sluggish.\n\nThe first cause is a sequential network waterfall. To draw the dashboard, SparkNote needs the user profile, their folder list, and their recent notes. An AI tool often writes these fetches one after another: `await getUser()`, then `await getFolders()`, then `await getNotes()`. Each line pauses until the previous network request finishes and returns. If each request takes 150ms, waiting in single file takes 450ms before the page can render. Because those three requests do not depend on each other, wrapping them in `Promise.all([getUser(), getFolders(), getNotes()])` sends all three at once, so the total wait is only as long as the slowest single call.\n\nThe second cause happens inside the database and is known as an N+1 query. Suppose your `/api/folders` route wants to show each folder alongside its note count. First, it runs one SQL query to fetch the user’s 30 folders. Next, it loops through those 30 folders in JavaScript (`for (const folder of folders)`) and runs `SELECT COUNT(*) FROM notes WHERE folder_id = ...` once per folder. That turns one screen load into 31 separate database round-trips: 1 query for the list, plus 30 more queries inside the loop.\n\nOn your laptop, your database sits on the same machine, so each round-trip takes less than a millisecond and 31 queries still feel instant. In production, your API server talks to a cloud database over the network, where every round-trip adds roughly 20ms to 30ms of travel time regardless of how small the query is. Thirty-one sequential trips spend nearly a full second just waiting on network travel. Replace the loop with a single SQL `JOIN` and `GROUP BY`, or one batched query with `WHERE folder_id = ANY(:ids)`, so Postgres returns all 30 counts in one trip.',
+          symptom: {
+            heading: 'What a waterfall looks like in DevTools',
+            text: 'In the browser Network tab, requests stack up like a staircase instead of starting together, or a single API route takes over a second despite running fast SQL queries.',
+            snippet: 'GET /api/folders  200 OK  1,120ms  (31 SQL queries executed sequentially)',
+          },
           analogy: {
             label: 'Analogy',
             text: 'An N+1 query is driving to the supermarket 30 separate times to buy 30 ingredients on your list one by one.',
+          },
+          goDeeper: {
+            label: 'Go deeper: how ORMs hide N+1 queries',
+            text: 'Libraries such as Prisma and Drizzle make it easy to fetch a list of folders and then access `folder.notes` inside a template or loop. If the ORM lazily fetches each relation on demand, it silently fires a new SQL query for every item.\n\nEnable query logging in local development for one session and load your busiest screen. Counting how many SQL statements fire per page view catches N+1 loops immediately.',
           },
         },
         {
@@ -82,7 +91,7 @@ export const unit6: Unit = {
             ],
             caption: 'Open DevTools Network waterfall before optimising anything.',
           },
-          takeaway: 'Never put `await db.query(...)` or `await fetch(...)` inside a `for` loop when a single `WHERE id = ANY($1)` or `JOIN` query can fetch the batch at once.',
+          takeaway: 'Never put `await db.query(...)` or `await fetch(...)` inside a `for` loop when a single `WHERE id = ANY(:ids)` or `JOIN` query can fetch the batch at once.',
         },
         {
           type: 'ai-prompt',
@@ -98,7 +107,7 @@ export const unit6: Unit = {
           id: 'u6-l1-q1',
           kind: 'mcq',
           topicTag: 'Latency & N+1',
-          context: 'Your `/api/workspaces` endpoint fetches 40 notes (15ms), then loops `for (const note of notes) { note.tags = await getTags(note.id); }`. Each `getTags` query takes only 2ms inside Postgres, yet the API route takes 1,100ms!',
+          context: 'Your `/api/workspaces` endpoint fetches 40 notes (15ms), then loops `for (const note of notes) { note.tags = await getTags(note.id); }`. Each `getTags` query takes only 2ms inside Postgres, yet the API route takes 1,100ms.',
           prompt: 'Where is the other ~1,000ms coming from?',
           choices: [
             { id: 'a', text: '40 sequential network trips to cloud Postgres (~25ms each)' },
@@ -108,7 +117,7 @@ export const unit6: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'Even when each SQL query takes 2ms on the DB, 40 sequential network trips between a serverless container and a remote database add 40 x ~25ms! Fetching all tags in one `WHERE note_id = ANY($1)` query drops it to ~30ms.',
+            'Even when each SQL query takes 2ms on the DB, 40 sequential network trips between a serverless container and a remote database add 40 x ~25ms. Fetching all tags in one `WHERE note_id = ANY(:noteIds)` query drops it to ~30ms.',
         },
       ],
     },
@@ -126,7 +135,20 @@ export const unit6: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Physics sets a floor on distance',
-          body: 'Light in fibre-optic cable takes roughly 150–200ms for a round-trip across oceans, plus TLS handshakes. A CDN (Content Delivery Network) caches immutable static assets (`index-abc123.js`, fonts, WebP images) on edge servers in 200+ cities so visitors download UI bundles from 15 miles away, leaving only dynamic `/api` calls to cross to your database region.',
+          body: 'If you deploy SparkNote in London and open it from your desk nearby, the page appears almost straight away. Open the exact same site from Sydney or Tokyo, and it can feel noticeably slower. Distance on the planet sets a hard physical floor on speed: data travelling as light through fibre-optic cables still takes well over a hundred milliseconds to cross oceans and come back, plus extra round-trips to establish an encrypted TLS connection.\n\nYou cannot speed up light, so hosting platforms move the unchanging parts of your app closer to visitors using a CDN (Content Delivery Network). When Vite builds SparkNote, it compiles your interface into static files with unique filenames such as `index-abc123.js`, stylesheets, fonts, and images. A CDN copies those static files onto edge servers spread across cities worldwide. When a visitor in Tokyo opens SparkNote, their browser downloads the interface from a nearby server in Japan rather than crossing the ocean to Europe.\n\nDistance is only half the story; file size matters just as much, especially on mobile networks where bandwidth is tighter, connections fluctuate, and packets drop more often. An AI tool will happily import an entire PDF viewer, charting package, and icon set into your main JavaScript bundle, along with large uncompressed PNG screenshots. Even when served from a nearby CDN edge location, downloading and parsing megabytes of JavaScript stalls a mid-range phone CPU for seconds before buttons become clickable.\n\nTwo practical habits keep remote and mobile visits fast. First, convert heavy images to compressed formats such as WebP and split secondary screens with `React.lazy()` so visitors only download the code needed for the screen in front of them. Second, remember that a CDN only caches static files: live `/api` routes still talk to your database. Keep your backend functions in the same cloud region as your Postgres database so dynamic requests cross the ocean at most once, rather than bouncing back and forth for every query.',
+          symptom: {
+            heading: 'What heavy bundles look like in DevTools',
+            text: 'Even on a fast connection, DevTools Network shows one huge JavaScript file blocking the first render, or mobile throttling pushes load times past several seconds.',
+            snippet: 'dist/assets/index-4f9a1c.js   2.8 MB   (1,420ms download + 680ms parse on Fast 3G)',
+          },
+          analogy: {
+            label: 'Analogy',
+            text: 'A CDN is like keeping spare copies of a printed brochure in local regional offices instead of posting every single copy from one headquarters.',
+          },
+          goDeeper: {
+            label: 'Go deeper: why hashed filenames allow long CDN caching',
+            text: 'Vite appends a content hash to every built asset, such as `index-4f9a1c.js`. Whenever you change a line of code and redeploy, that filename changes too.\n\nBecause the URL changes on every edit, hosts can tell browsers and CDN nodes to cache each file for a full year (`Cache-Control: public, max-age=31536000, immutable`) without risking stale JavaScript after a deploy.',
+          },
         },
         {
           type: 'diagram',
@@ -158,7 +180,7 @@ export const unit6: Unit = {
                 id: 'api',
                 label: 'API function',
                 sublabel: 'us-east-1',
-                detail: 'Keep your API function in the EXACT same cloud region as your Postgres database!',
+                detail: 'Keep your API function in the exact same cloud region as your Postgres database.',
                 kind: 'server',
                 col: 2,
                 row: 1,
@@ -197,7 +219,7 @@ export const unit6: Unit = {
             ],
             caption: 'Put your serverless API region right next to your Postgres region.',
           },
-          takeaway: 'A sneaky vibecoder slowdown is deploying your Supabase DB in London (`eu-west-2`) while leaving Vercel functions in their default Washington DC (`iad1`) region, adding 80ms to every single SQL query!',
+          takeaway: 'A common deployment slowdown is placing your Supabase DB in London (`eu-west-2`) while leaving Vercel functions in their default Washington DC (`iad1`) region, adding roughly 80ms to every single SQL query.',
         },
         {
           type: 'ai-prompt',
@@ -214,7 +236,7 @@ export const unit6: Unit = {
           kind: 'mcq',
           topicTag: 'Regions & CDNs',
           context: 'Your Supabase Postgres database is hosted in Frankfurt (`eu-central-1`), and you enable "Global Edge Functions" so your API code runs in the visitor’s city (e.g. Sydney) and makes 4 SQL queries per request back to Frankfurt.',
-          prompt: 'Why did making the API function "globally distributed" actually make Sydney requests SLOWER?',
+          prompt: 'Why did making the API function "globally distributed" actually make Sydney requests slower?',
           choices: [
             { id: 'a', text: 'Sydney API functions made 4 ocean round-trips back to Frankfurt' },
             { id: 'b', text: 'Edge CDNs cannot gzip dynamic JSON responses outside the US' },
@@ -223,7 +245,7 @@ export const unit6: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'Static assets belong at the global edge; database-chatty API functions belong right next to the primary database so only ONE cross-region hop happens per HTTP request!',
+            'Static assets belong at the global edge; database-chatty API functions belong right next to the primary database so only one cross-region hop happens per HTTP request.',
         },
       ],
     },
@@ -241,10 +263,19 @@ export const unit6: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Fast is great; leaking Alice’s cache to Bob is catastrophic',
-          body: 'Caching saves the result of an expensive AI summary or aggregation query so repeat reads return immediately. Two rules govern safe caching: pick a sensible freshness window (TTL, Time To Live, or invalidate when the underlying row updates), and NEVER put a public CDN `Cache-Control: public, s-maxage=300` header on a personalised endpoint without scoping by user, or Bob will receive Alice’s cached dashboard!',
+          body: 'Generating an AI summary of a long note or counting statistics across thousands of rows takes time and costs money. If five visitors load the same page, or you reopen the same unchanged note ten times, recomputing the exact same answer every time is wasted effort. Caching means saving the finished result in fast-access storage, such as server memory, a database column, or a CDN edge node, so later requests can reuse it immediately.\n\nOn the web, servers tell browsers and CDNs how to store responses using an HTTP header called `Cache-Control`. A header is simply a short metadata instruction attached to the response. Inside `Cache-Control`, you set a TTL (Time To Live), such as `max-age=60` or `s-maxage=300`, which states in seconds how long that saved copy counts as fresh before the cache must fetch a new version.\n\nThe most important word in that header is whether the response is `public` or `private`. Marking a response `Cache-Control: public, s-maxage=300` tells shared CDN servers in the middle of the network that the data is identical for everyone, so they can hand the stored copy to the next visitor who asks for the same URL. If you put `public` on a personalised route such as `/api/me/notes`, the CDN saves Alice’s private notes when she opens the app and serves Alice’s dashboard to Bob when he visits five seconds later.\n\nKeep shared `public` caching strictly for pages that look the same for every visitor, such as a landing page or public templates. For personalised endpoints, return `Cache-Control: private, no-store` so intermediate CDN servers never store them. When you want to cache expensive per-user work, either save it in a database column alongside a hash of the source text, or store it in a server-side cache such as Redis using a key that includes the `userId`. Whenever the underlying note or setting changes, delete or overwrite that cached entry (known as cache invalidation) so users never see outdated edits.',
+          symptom: {
+            heading: 'What a misconfigured cache header looks like',
+            text: 'Inspecting response headers in DevTools reveals `public` caching on an authenticated API route, which allows a CDN to serve one user’s response to another.',
+            snippet: 'GET /api/me/notes  200 OK  |  Cache-Control: public, s-maxage=60  |  X-Vercel-Cache: HIT',
+          },
           analogy: {
             label: 'Analogy',
             text: 'Public CDN caching is pinning today’s soup menu to the front window (same for everyone). Private caching is keeping a regular’s order on their own tab.',
+          },
+          goDeeper: {
+            label: 'Go deeper: stale-while-revalidate for public pages',
+            text: 'For public pages that change occasionally, such as a template gallery, `Cache-Control: public, s-maxage=60, stale-while-revalidate=300` gives visitors speed without long delays.\n\nWithin the first 60 seconds, the CDN serves the cached copy directly. Between 60 and 360 seconds, it still returns the slightly older copy immediately so the visitor does not wait, while quietly fetching a fresh version in the background for the next person.',
           },
         },
         {
@@ -260,7 +291,7 @@ export const unit6: Unit = {
             {
               name: 'Shared HTTP / CDN cache (`s-maxage`, `stale-while-revalidate`)',
               whenToUse: 'Strictly public, identical-for-everyone pages (landing pages, public docs, public templates).',
-              watchOut: 'Never set `Cache-Control: public` on responses containing user-specific data!',
+              watchOut: 'Never set `Cache-Control: public` on responses containing user-specific data.',
             },
             {
               name: 'Keyed server cache (Redis / Upstash with `user:{id}:stats` + TTL)',
@@ -283,7 +314,7 @@ export const unit6: Unit = {
           id: 'u6-l3-q1',
           kind: 'mcq',
           topicTag: 'Cache safety',
-          context: 'To speed up `GET /api/me/notes`, an AI adds `res.setHeader("Cache-Control", "public, s-maxage=60")` on Vercel. Ten minutes later, a user reports seeing a stranger’s private notes!',
+          context: 'To speed up `GET /api/me/notes`, an AI adds `res.setHeader("Cache-Control", "public, s-maxage=60")` on Vercel. Ten minutes later, a user reports seeing a stranger’s private notes.',
           prompt: 'What caused the cross-account data leak?',
           choices: [
             { id: 'a', text: '`public, s-maxage=60` cached User A’s response at the CDN edge' },
@@ -293,7 +324,7 @@ export const unit6: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'Authenticated endpoints must use `Cache-Control: private, no-store` (or key server-side caches explicitly by `user_id`). Putting `public, s-maxage` on `/api/me` tells the CDN the response is identical for the entire public!',
+            'Authenticated endpoints must use `Cache-Control: private, no-store` (or key server-side caches explicitly by `user_id`). Putting `public, s-maxage` on `/api/me` tells the CDN the response is identical for the entire public.',
         },
       ],
     },
@@ -311,10 +342,19 @@ export const unit6: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Unbounded SELECT * and sequential table scans',
-          body: 'Left alone, AI tools often write `SELECT * FROM notes WHERE user_id = $1 ORDER BY updated_at DESC` with no `LIMIT` and no index on `user_id`. At 500 total rows in Postgres, that runs in 2ms. At 500,000 rows, Postgres has to read all 500,000 rows off disk (a Sequential Scan) on every page load, while sending megabytes of note bodies to render 20 titles in a sidebar!',
+          body: 'When AI tools generate a query to list notes, they often write `SELECT * FROM notes WHERE user_id = :userId ORDER BY updated_at DESC`. With 200 test rows in your database, Postgres answers that query in a couple of milliseconds. A year later, once the table holds 500,000 rows across all your users, loading the sidebar stalls for over a second and uses far more server memory.\n\nWithout help, Postgres finds matching rows using a sequential scan: it reads through every single row in the `notes` table from start to finish, checking whether `user_id` matches, and then sorts the results in memory. Reading every page of a thick reference book to find five mentions of one topic works on a pamphlet, not on an encyclopaedia. Adding a database index builds a separate, sorted lookup structure (usually a B-tree) on the columns you filter and sort by, so Postgres jumps straight to that user’s rows in milliseconds.\n\nA frequent trap in Postgres is assuming foreign keys are indexed automatically. Primary keys and `UNIQUE` columns do get indexes by default, but a column with `REFERENCES users(id)` does not. Unless you add an explicit index such as `CREATE INDEX idx_notes_user_updated ON notes (user_id, updated_at DESC)`, every user’s sidebar query scans the entire table.\n\nEven with an index, fetching every note a user has ever written in one go (`SELECT *`) slows down the network and browser. If a power user has 3,000 long notes, sending all 3,000 markdown bodies just to display 25 titles in a sidebar wastes megabytes of bandwidth. Select only the summary columns you need (`id`, `title`, `updated_at`), request the full `body` only when a user opens a note, and paginate the list with `LIMIT 25` plus a cursor (the last seen `updated_at` and `id`). Passing a cursor instead of a large `OFFSET` lets the index jump straight to the next page so every screen loads at the same speed.',
+          symptom: {
+            heading: 'What an unindexed query looks like in Postgres',
+            text: 'Running `EXPLAIN ANALYZE` on a slow list query shows Postgres scanning every row in the table rather than using an index, and returning megabytes of unused text.',
+            snippet: 'Seq Scan on notes  (cost=0.00..18420.00 rows=48 width=412) (actual time=892.41ms)',
+          },
           analogy: {
             label: 'Analogy',
-            text: 'Selecting only needed columns + pagination + a composite index is looking up a chapter in the back-of-book index and reading two pages instead of photocopying the entire encyclopaedia.',
+            text: 'Selecting only needed columns, pagination, and a composite index is looking up a chapter in the back-of-book index and reading two pages instead of photocopying the entire encyclopaedia.',
+          },
+          goDeeper: {
+            label: 'Go deeper: why cursor pagination beats OFFSET on deep pages',
+            text: 'Simple `LIMIT 25 OFFSET 5000` queries still force Postgres to walk past and discard the first 5,000 matching rows before returning rows 5,001 to 5,025. Deep pages get progressively slower, and new notes arriving mid-scroll shift positions.\n\nCursor pagination passes the last item’s timestamp (`WHERE (updated_at, id) < (:lastUpdated, :lastId) ORDER BY updated_at DESC, id DESC LIMIT 25`), letting the composite index jump straight to the next slice in constant time.',
           },
         },
         {
@@ -369,7 +409,7 @@ export const unit6: Unit = {
             ],
             caption: 'Index the exact columns used in WHERE and ORDER BY.',
           },
-          takeaway: 'Foreign keys in Postgres do NOT automatically get an index! Always create an explicit index on `user_id` (and common sort columns).',
+          takeaway: 'Foreign keys in Postgres do not automatically get an index. Always create an explicit index on `user_id` and common sort columns.',
         },
         {
           type: 'ai-prompt',
@@ -385,7 +425,7 @@ export const unit6: Unit = {
           id: 'u6-l4-q1',
           kind: 'mcq',
           topicTag: 'Postgres indexes',
-          context: 'You defined `user_id UUID REFERENCES users(id)` on your `notes` table in Postgres and assumed Postgres automatically indexed `notes.user_id`. Now `WHERE user_id = $1` takes 900ms as the table grows.',
+          context: 'You defined `user_id UUID REFERENCES users(id)` on your `notes` table in Postgres and assumed Postgres automatically indexed `notes.user_id`. Now `WHERE user_id = :userId` takes 900ms as the table grows.',
           prompt: 'What surprised you here?',
           choices: [
             { id: 'a', text: 'Postgres skips indexing foreign keys; add `CREATE INDEX`' },
@@ -395,7 +435,7 @@ export const unit6: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'A very common Postgres gotcha: primary keys and `UNIQUE` constraints create indexes automatically, whereas foreign keys (`REFERENCES`) do not! Unindexed `user_id` columns cause full-table scans AND slow down `DELETE FROM users`.',
+            'A very common Postgres gotcha: primary keys and `UNIQUE` constraints create indexes automatically, whereas foreign keys (`REFERENCES`) do not. Unindexed `user_id` columns cause full-table scans and slow down `DELETE FROM users`.',
         },
       ],
     },
@@ -413,7 +453,20 @@ export const unit6: Unit = {
           type: 'story',
           badge: 'Incident',
           title: 'Fast for new signups, painful for your best customers',
-          body: 'Whenever an app is snappy for brand-new accounts (5 notes) and takes 6 seconds for power users (2,000 notes), that symptom alone tells you the bug scales with per-user data volume: unbounded `SELECT *` payloads, N+1 per-row queries, or uncached work repeated on every render.',
+          body: 'A new user signs up for SparkNote and their workspace loads in 200ms. Three months later, one of your most active users writes in to say their dashboard takes 6 seconds to open every morning. Whenever an app feels fast for fresh accounts and painfully slow for busy ones, the problem scales with how much data that account owns.\n\nResist the temptation to guess or start rewriting React components. Open browser DevTools, switch to the Network tab, and load the workspace using a seeded test account with 2,000 notes. Look at the waterfall timing and the transfer size column first: these two numbers immediately tell you whether time is lost downloading huge files, waiting on sequential requests, or waiting on the server. In this incident, a single `/api/workspace` call downloads 8 MB of JSON and stalls for nearly 6 seconds before the browser draws a single note.\n\nNext, inspect the backend route logs and run `EXPLAIN ANALYZE` on the main SQL queries. Three separate bottlenecks add up to those 6 seconds: `SELECT * FROM notes` downloads full note bodies for all 2,000 notes instead of 25 titles; an N+1 loop fires 2,000 tiny queries to load tags for each note; and the same route calls an uncached LLM endpoint to generate a daily digest before returning any JSON.\n\nFix the structural bottlenecks in order rather than masking them with a quick cache. Select only the summary columns needed for the sidebar, add a composite index on `(user_id, updated_at DESC)`, paginate to 25 notes, and replace the tag loop with one batched query. Together, those changes shrink the payload from 8 MB to 12 KB and cut database time under 20ms. Finally, decouple the slow AI digest into its own non-blocking endpoint backed by a content-hash cache, so the workspace opens in under 100ms while the digest finishes independently.\n\nRe-measure in DevTools after every change. When you know the byte size, query count, and slowest single request before and after a fix, performance work stops being guesswork.',
+          symptom: {
+            heading: 'What the 6-second load shows in DevTools Network',
+            text: 'The main workspace endpoint blocks rendering while returning megabytes of unused note bodies and waiting on an uncached AI call.',
+            snippet: 'GET /api/workspace  200 OK  6,140ms  8.2 MB transferred  (2,001 SQL queries + 1 LLM call)',
+          },
+          analogy: {
+            label: 'Analogy',
+            text: 'Measuring before optimising is like checking a patient’s temperature and blood pressure before prescribing treatment, rather than guessing which symptom matters most.',
+          },
+          goDeeper: {
+            label: 'Go deeper: reading Server-Timing and p95 latency',
+            text: 'Average load times hide slow power-user accounts because hundreds of tiny new accounts pull the mean down. Track p95 latency (the slowest 5% of requests) so you see what heavy accounts actually experience.\n\nAdding a `Server-Timing` HTTP header to your API routes lets DevTools Network display a breakdown of database time versus external API time inside the Timing tab without digging through server logs.',
+          },
         },
         {
           type: 'diagram',

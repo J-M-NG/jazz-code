@@ -22,10 +22,19 @@ export const unit4: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Never parse conversational prose with regex',
-          body: 'When SparkNote asks an LLM to summarise a note and suggest three tags, prompting "Give me a summary and 3 tags" produces fragile prose like "Sure! Here is your summary: ...". Tomorrow the model changes its phrasing and your UI breaks. Modern LLM APIs support Structured Outputs (JSON Schema), guaranteeing the response matches `{ "summary": string, "tags": string[] }` every time.',
+          body: 'When you ask an AI model to summarise a SparkNote entry and suggest three tags, a casual prompt such as "Give me a summary and 3 tags" often produces polite prose like "Sure, here is your summary...". That looks helpful to a human reader, yet a brittle regular expression or `.split("\\n")` parser works during one afternoon test and breaks as soon as the model phrases its opening slightly differently.\n\nLanguage models do not construct a data object in memory and print it; they predict one word or token at a time based on probability. Even when you instruct a model in plain English to reply only in JSON, a small fraction of replies still start with a greeting, wrap the object in markdown triple backticks, rename `tags` to `keywords`, or omit a field. When your React component calls `JSON.parse()` or runs `data.tags.map()`, an unexpected character or missing array crashes the screen.\n\nModern LLM APIs solve this with Structured Outputs. Instead of relying on polite instructions inside the prompt, your backend sends a formal JSON Schema alongside the note text describing every field name and type, such as `{ "summary": string, "tags": string[] }`. Inside the provider’s server, Structured Outputs turn that schema into a strict filter over the model’s vocabulary: at each step of the reply, any token that would create invalid syntax or an unlisted key is blocked before the model can pick it.\n\nEven with Structured Outputs enabled, treat every external API reply as untrusted data at your server boundary. Network requests can still time out, hit safety filters, or return an upstream error body. Parsing the response with a runtime validator such as Zod inside your API route checks every field before forwarding it to React, turning unexpected shapes into a clean error instead of a broken page.\n\nUse free-form text only when you are displaying prose directly to a reader, such as a streamed chat reply. Whenever UI components read specific properties like badges, action items, or dates, enforce a JSON Schema at the model API and validate the parsed result on your server.',
+          symptom: {
+            heading: 'What breaks when an AI replies with prose or code fences',
+            text: 'When the model adds a polite opener or wraps its JSON in markdown backticks, JSON.parse() throws and the summary panel fails to render.',
+            snippet: 'SyntaxError: Unexpected token \'S\', "Sure, here is..." is not valid JSON',
+          },
           analogy: {
             label: 'Analogy',
             text: 'Asking for free-form text is receiving a handwritten letter; enforcing a JSON schema is handing out a tax form with labelled boxes.',
+          },
+          goDeeper: {
+            label: 'Go deeper: constrained decoding vs prompt-only JSON',
+            text: 'Asking for JSON inside a system prompt only nudges the model statistically, so occasional replies still include preamble, missing fields, or trailing commas.\n\nStructured Outputs compile your JSON Schema into a grammar inside the provider’s server. At each generation step, any token that would violate the schema is masked out before sampling, guaranteeing valid JSON with the exact keys you declared.',
           },
         },
         {
@@ -116,10 +125,19 @@ export const unit4: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Never trust a checkout redirect URL',
-          body: 'When a user pays on Stripe Checkout, Stripe redirects their browser to `sparknote.app/billing?success=true` AND sends an asynchronous HTTP POST (a webhook) directly from Stripe’s servers to your `/api/webhooks/stripe` endpoint. Users can close their laptop before the redirect loads, or type `?success=true` manually without paying. Only the cryptographic webhook signature proves money actually changed hands.',
+          body: 'When a reader upgrades to SparkNote Pro on Stripe Checkout, your backend sends them to a hosted payment page managed by Stripe. Once they enter their card and pay, two separate network events happen: Stripe redirects the customer’s browser back to a confirmation URL such as `sparknote.app/billing?success=true`, and Stripe’s servers also send an asynchronous HTTP `POST` request (a webhook) directly to your backend route at `/api/webhooks/stripe`.\n\nBrowser redirects cannot be trusted as proof of payment for two opposite reasons. First, a paying customer might close their tab, lose mobile signal on a train, or press back right after Stripe charges their card, before the redirect page loads, leaving them charged without Pro access. Second, any visitor can type `?success=true` straight into the browser address bar and load that confirmation screen without paying a penny.\n\nBecause `/api/webhooks/stripe` is a public endpoint on the open internet, you also cannot trust an incoming `POST` request just because its JSON claims a payment succeeded. Anyone using `curl` could send a fake event naming their own user ID. To prove authenticity, Stripe takes the exact raw bytes of the request body and signs them with a shared signing secret (`STRIPE_WEBHOOK_SECRET`) stored only in Stripe’s dashboard and your server environment variables, placing the result in the `Stripe-Signature` header.\n\nWhen `/api/webhooks/stripe` receives a request, your server reads the untouched raw body bytes, combines them with your copy of `STRIPE_WEBHOOK_SECRET`, and checks whether the computed hash matches `Stripe-Signature` using `stripe.webhooks.constructEvent()`. Only a sender holding that shared secret can produce a valid signature for those exact bytes, so forged or altered requests fail verification and receive `400 Bad Request` before touching your database.\n\nOnce the signature passes, your route inspects the event type (such as `checkout.session.completed` or `customer.subscription.deleted`), updates the customer’s plan and Stripe customer ID in Postgres, and returns `200 OK` promptly so Stripe marks the webhook delivered. Because Stripe retries webhooks if a network blip occurs, write that database update so processing the same event twice leaves the account in the exact same state.',
+          symptom: {
+            heading: 'What fails if middleware parses JSON before verification',
+            text: 'If your route parses and re-stringifies the JSON body before verifying the header, whitespace differences break the byte-for-byte signature check.',
+            snippet: 'StripeSignatureVerificationError: No signatures found matching the expected signature for payload',
+          },
           analogy: {
             label: 'Analogy',
             text: 'A redirect URL is a customer walking back into your shop saying "I paid at the till." A verified webhook is the till receipt printing behind your counter.',
+          },
+          goDeeper: {
+            label: 'Go deeper: HMAC signing and replay protection',
+            text: 'The `Stripe-Signature` header pairs a Unix timestamp (`t=`) with an HMAC-SHA256 hash (`v1=`) computed over the timestamp and the raw payload bytes.\n\nVerifying the timestamp lets the Stripe SDK reject captured requests older than a short tolerance window (typically five minutes), blocking replay attacks. Always pass the raw body from `req.text()` or a raw buffer into `constructEvent`, never a re-serialised object from `req.json()`.',
           },
         },
         {
@@ -227,7 +245,7 @@ export const unit4: Unit = {
       dayNumber: 21,
       kind: 'lesson',
       title: 'Streaming AI responses',
-      subtitle: 'Cutting time-to-first-word from 10 seconds to 300ms and avoiding serverless timeouts.',
+      subtitle: 'Sending text as it is generated so long answers feel responsive and avoid serverless timeouts.',
       estimatedMinutes: 3,
       xpReward: 25,
       cards: [
@@ -235,10 +253,19 @@ export const unit4: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Perceived latency and timeout budgets',
-          body: 'Generating a 500-word summary can take an LLM 8 to 15 seconds. Waiting for the full completion before sending an HTTP response creates two problems: users assume the button is broken, and strict serverless hosts (like Vercel Hobby’s default timeout) may kill idle connections before the answer finishes. Streaming flushes tokens over Server-Sent Events (SSE) as soon as the first word is ready.',
+          body: 'Suppose you add a button in SparkNote that turns a week of rough meeting notes into a 500-word weekly review. Even on a fast model, generating 500 words from start to finish often takes 8 to 15 seconds. If your API route waits until the entire reply is finished before sending an HTTP response, the visitor stares at a motionless loading spinner for the whole wait.\n\nLong silent waits create two practical failures. First, to someone waiting on a web page, ten seconds with zero feedback looks identical to a crashed button, so many visitors refresh the page or click again and trigger duplicate paid AI requests. Second, many serverless hosting platforms enforce strict limits on how long a route may remain silent before sending its first bytes, cutting off the connection with a `504 Gateway Timeout` before a long summary finishes.\n\nLanguage models do not produce an entire paragraph in one block; they generate text incrementally, one token (roughly a word or word fragment) at a time. Rather than holding every token in server memory until the final full stop, your backend route can keep the HTTP response open with a `ReadableStream` and push each chunk to the browser over Server-Sent Events (SSE) as soon as the model generates it.\n\nBecause HTTP headers and the opening words reach the browser within the first second or two, the serverless host’s initial-response timer is satisfied and avoids silent timeouts. Meanwhile, React reads incoming chunks from the stream and appends them to the screen progressively, so the reader starts reading the opening sentence while the rest of the review is still being written.\n\nStreaming makes long answers feel responsive, though it adds one small UI edge case when a reader navigates away or cancels mid-reply. Disable the Generate button while a stream is active to stop double clicks, and wire an `AbortController` to `fetch()` so closing the screen aborts the in-flight request cleanly and stops unnecessary work.',
+          symptom: {
+            heading: 'What happens when a buffered AI route runs past the host limit',
+            text: 'When the server holds the response open silently until the full completion finishes, serverless hosts terminate the invocation with a timeout error.',
+            snippet: 'POST /api/weekly-review  ->  504 Gateway Timeout (FUNCTION_INVOCATION_TIMEOUT)',
+          },
           analogy: {
             label: 'Analogy',
             text: 'Buffered responses wait until the entire kettle boils to pour; streaming turns on a tap.',
+          },
+          goDeeper: {
+            label: 'Go deeper: how Server-Sent Events cross the network',
+            text: 'SSE is a standard HTTP response using the header `Content-Type: text/event-stream`. Instead of closing the connection after one JSON payload, your server writes incremental chunks into a `ReadableStream`.\n\nIn the browser, `fetch()` resolves as soon as the headers arrive, and your client code reads chunks in a loop via `response.body.getReader()`, appending decoded text directly into React state.',
           },
         },
         {
@@ -300,7 +327,20 @@ export const unit4: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Every AI endpoint is a metered tap on your card',
-          body: 'Traditional CRUD queries cost fractions of a penny per million calls; LLM endpoints can cost pennies per single request, especially if someone pastes a 200-page book into your input box! Protecting your wallet requires four layers: require login, cap input character length + `max_tokens`, enforce per-user rate limits on the server, and set a hard monthly spend limit in your AI provider dashboard.',
+          body: 'Reading or saving a note in SparkNote’s database costs fractions of a penny across thousands of calls. An AI endpoint behaves very differently: every single request bills real money based on the amount of text sent in and generated back. If someone pastes a 200-page document into your summary box or runs an automated script against your route, a handful of requests can burn through a month’s budget.\n\nAI providers measure usage in tokens, which are short pieces of words averaging roughly three-quarters of an English word. You pay separately for input tokens (your system instructions plus the user’s note) and output tokens (the model’s reply), with output tokens typically costing several times more per token than input tokens. Without firm limits on both sides, one oversized request is enough to spike your bill.\n\nProtecting a paid endpoint takes four layers, starting with authentication and payload bounds. First, verify the user’s login session on the server and reject anonymous callers with `401 Unauthorised` before contacting any AI provider. Second, enforce strict input and output caps on the server: reject note bodies over a sensible character limit (such as 12,000 characters) with `400 Bad Request`, and pass a tight `max_tokens` limit so the model cannot write an essay when you asked for a short summary.\n\nThe third layer enforces a per-user rate limit on the server, such as 25 requests per 24 hours, returning `429 Too Many Requests` once spent. Store these counters in a shared database like Postgres or Redis rather than an in-memory JavaScript `Map`. In serverless hosting, each concurrent instance keeps its own separate memory and resets on cold starts, so an in-memory `Map` fails to track usage across parallel requests.\n\nThe fourth layer sits outside your code altogether. Configure a hard monthly spend ceiling in your AI provider’s billing dashboard so a software bug or leaked key hits an automatic circuit breaker instead of running up an open-ended invoice.',
+          symptom: {
+            heading: 'How a server-side quota stops excessive requests',
+            text: 'Once a user hits their daily allowance in Postgres or Redis, the route rejects further calls before touching the paid AI provider.',
+            snippet: '429 Too Many Requests  { "error": "Daily summary quota (25/25) reached. Resets in 14h." }',
+          },
+          analogy: {
+            label: 'Analogy',
+            text: 'Leaving an unguarded AI route online is like leaving a taxi outside with the engine running and the meter on: anyone passing by can run up your fare.',
+          },
+          goDeeper: {
+            label: 'Go deeper: why rate-limit updates must be atomic',
+            text: 'If two concurrent requests read `count = 24`, verify `24 < 25`, and then write `25`, both requests slip past the quota.\n\nUpdating the counter atomically in the database, such as `update quotas set count = count + 1 where user_id = :id and count < 25 returning count` in Postgres or `INCR` in Redis, prevents parallel requests from racing past your limit.',
+          },
         },
         {
           type: 'diagram',
@@ -396,7 +436,7 @@ export const unit4: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'In-memory Maps work fine on a single always-on VPS, but on horizontally scaled serverless functions, 50 concurrent requests spin up 50 separate Maps!',
+            'In-memory Maps work fine on a single always-on VPS, but on horizontally scaled serverless functions, 50 concurrent requests spin up 50 separate Maps.',
         },
       ],
     },
@@ -405,7 +445,7 @@ export const unit4: Unit = {
       unitId: 'unit-4',
       dayNumber: 23,
       kind: 'incident',
-      title: 'Incident: the overnight $180 AI bill',
+      title: 'Incident: the overnight £180 AI bill',
       subtitle: 'How a single React useEffect dependency bug drained an API budget.',
       estimatedMinutes: 3,
       xpReward: 25,
@@ -414,7 +454,20 @@ export const unit4: Unit = {
           type: 'story',
           badge: 'Incident',
           title: 'Friendly fire from your own frontend',
-          body: 'Not every runaway bill comes from hackers. You add an "Auto-tag note" feature inside a React `useEffect` that calls `/api/autotag` and saves the returned array into state (`setTags(res.tags)`). Because `tags` (an array reference recreated every render) was also included in the `useEffect` dependency array, one open browser tab fired 4 requests per second all night long.',
+          body: 'Not every runaway bill comes from outside attackers or leaked keys. Suppose you ship an "Auto-tag note" feature in SparkNote, test it once on a short note, and leave the browser tab open on your desk overnight. The next morning, your AI provider dashboard reports 14,000 requests and a £180 bill, every single call triggered by your own logged-in user account.\n\nTo populate suggested tags automatically whenever a note opened, the AI coding tool placed `fetch("/api/autotag")` inside a React `useEffect` hook. A `useEffect` hook runs code after React draws the screen, and it accepts a list of watched values telling React when that code needs to run again. The tool added `tags` to that watch list and saved the server’s reply into component state by calling `setTags(res.tags)`.\n\nListing `tags` in the watch list tells React to run the effect again whenever `tags` changes. When the note first opened, the effect ran once, called `/api/autotag`, received three tag words from the server, and called `setTags` to store that returned list. Even when the API sent back the exact same three tag words on the next call, saving the newly returned list made React treat `tags` as freshly updated. Because `tags` appeared updated, React re-rendered the component and fired the effect again, calling `/api/autotag` and saving a new list roughly four times every second all night.\n\nBecause every call carried a valid login session and a short note, authentication and payload-size checks passed each time. Without a per-minute server rate limit on `/api/autotag` and a monthly spend cap at the provider, the backend dutifully forwarded every repeated request to the model until morning.\n\nNever trigger paid API calls from a `useEffect` that writes back into one of its own watched values. Tie AI requests to explicit user actions, such as clicking an "Auto-tag" button (disabled while loading) or saving edited text, backed by server-side rate limits.',
+          symptom: {
+            heading: 'What the Network tab shows during a render loop',
+            text: 'Instead of firing once when a note opens, DevTools Network fills continuously with identical API calls several times every second.',
+            snippet: 'POST /api/autotag  200 OK  180ms\nPOST /api/autotag  200 OK  175ms\nPOST /api/autotag  200 OK  182ms  (repeating)',
+          },
+          analogy: {
+            label: 'Analogy',
+            text: 'It is like wiring a thermostat to run the heater whenever the temperature changes at all: each burst of warm air tells it to heat again.',
+          },
+          goDeeper: {
+            label: 'Go deeper: JavaScript object and array reference equality',
+            text: 'JavaScript compares primitive strings and numbers by value (`"work" === "work"` is `true`), whereas objects and arrays are compared by memory reference. Two separate arrays with identical contents, `["work", "notes"] === ["work", "notes"]`, evaluate to `false` because they sit at different addresses in memory.\n\nEvery JSON response from `fetch()` creates a brand-new array in memory, so React’s dependency check sees `prevTags !== nextTags` and re-runs `useEffect([tags])` without end.',
+          },
         },
         {
           type: 'diagram',
@@ -514,7 +567,7 @@ export const unit4: Unit = {
           type: 'story',
           badge: 'Checkpoint',
           title: 'Reviewing Part 4',
-          body: 'External APIs turn a simple CRUD app into something genuinely useful, provided you enforce schemas, verify webhook signatures, stream slow text, and cap spend.',
+          body: 'Before moving into testing and debugging, trace how SparkNote integrates external services safely. Any AI output feeding the UI is constrained with a JSON schema and validated on arrival, long completions stream progressively over Server-Sent Events, and paid plan upgrades wait for a signed webhook rather than a browser redirect.\n\nProtecting your app also means protecting your billing card: every paid AI route sits behind login checks, payload and token limits, a persistent per-user quota, and a hard monthly spend cap. Test those habits across the three scenarios below.',
         },
       ],
       checks: [
@@ -551,7 +604,7 @@ export const unit4: Unit = {
           prompt: 'Even after adding authentication and per-user rate limits in your code, why should you still configure a hard monthly spend limit in OpenAI / Anthropic’s dashboard?',
           choices: [
             { id: 'a', text: 'It acts as a hard circuit breaker if a bug or leaked key bypasses your app' },
-            { id: 'b', text: 'LLM APIs reject all requests until a monthly cap is lowered below $50' },
+            { id: 'b', text: 'LLM APIs reject all requests until a monthly cap is lowered below £50' },
             { id: 'c', text: 'Setting a billing limit automatically enables JSON Structured Outputs' },
             { id: 'd', text: 'It prevents browser CORS errors on `/api` routes' },
           ],

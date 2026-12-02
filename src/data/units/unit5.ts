@@ -22,7 +22,21 @@ export const unit5: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Three hosting models, three different rules',
-          body: 'Not all cloud hosts work the same way. Static hosts serve pre-built HTML/JS/CSS files from a CDN with zero backend execution. Serverless hosts spin up short-lived functions per request (great for quick API routes, bad for 5-minute jobs or WebSockets). Always-on containers (Railway, Render, Fly.io, VPS) run a continuous Node/Python process with persistent memory and optional disk volumes.',
+          body: 'When you deploy SparkNote, your hosting platform decides what your code is allowed to do. Many builders pick a host because it deploys quickly from Git, then run into surprises when a scheduled email fails to send or uploaded files disappear overnight. Most cloud hosts follow one of three runtime models: static hosts, serverless functions, or always-on containers.\n\nStatic hosts such as GitHub Pages, Cloudflare Pages, or Vercel’s static tier serve pre-built HTML, CSS, and JavaScript files from a global content delivery network (CDN). During deployment, your host runs `npm run build` once and copies the resulting files to edge servers close to your visitors. When someone opens SparkNote, the host simply hands over those files. No Node or Python server code runs at request time, which makes static hosting fast, cheap, and free of cold starts, though it cannot hold secret API keys or talk to a private database directly.\n\nServerless platforms such as Vercel API routes, Netlify Functions, and Cloudflare Workers add backend execution without managing a machine. Instead of leaving a server running continuously, the host starts a tiny, short-lived instance only when an HTTP request arrives. If nobody visits for a few minutes, the host shuts that instance down. The next caller hits a cold start while a new runtime boots, adding hundreds of milliseconds or more. Serverless functions also enforce strict execution timeouts, commonly 10 to 60 seconds, reset memory between isolated runs, and wipe any files written to the temporary local disk.\n\nAlways-on containers, offered by platforms like Railway, Render, Fly.io, or a virtual private server (VPS), keep your Node or Python process running in memory 24 hours a day. Because the process stays alive, there are no cold starts, WebSocket rooms stay open, long-running jobs such as video conversion can finish without timing out, and you can attach a persistent disk volume. The trade-off is predictable monthly billing and occasional restarts you must handle cleanly.\n\nAI assistants often write `fs.writeFile` uploads, in-memory caches, or `node-cron` timers without asking where your app will live. Match the host to the job: use static hosting for client-only prototypes, serverless functions for short API requests backed by Postgres, and always-on containers for WebSockets or background workers.',
+          symptom: {
+            heading: 'What happens when serverless code assumes a permanent server',
+            text: 'Writing an uploaded file to local disk or running an in-memory timer works on your laptop, then silently fails or times out in production.',
+            snippet:
+              'FUNCTION_INVOCATION_TIMEOUT: Task timed out after 10.01 seconds  |  ENOENT: no such file or directory, open \'/tmp/uploads/export.pdf\'',
+          },
+          analogy: {
+            label: 'Analogy',
+            text: 'A static host is a printed brochure rack, a serverless function is a pop-up desk that opens only when a visitor walks up, and an always-on container is a staffed office that stays open all day and night.',
+          },
+          goDeeper: {
+            label: 'Go deeper: why stateless functions need external storage',
+            text: 'Serverless platforms run multiple copies of your code across different machines depending on traffic. A user’s first request might hit one container, and their next request might hit a completely different one, or a freshly started copy after the old one scaled to zero.\n\nStoring session state, uploaded images, or database rows in Postgres, Redis, or object storage such as S3 ensures every instance sees the exact same data regardless of restarts.',
+          },
         },
         {
           type: 'tradeoff',
@@ -42,7 +56,7 @@ export const unit5: Unit = {
             {
               name: 'Always-on server (Railway / Render / Fly.io)',
               whenToUse: 'WebSockets, long-running AI agents, ffmpeg/Playwright workers, or persistent-volume SQLite.',
-              watchOut: 'Billed continuously (~$5+/mo) rather than scaling to zero.',
+              watchOut: 'Billed continuously (around £5+ a month) rather than scaling to zero.',
             },
           ],
         },
@@ -88,7 +102,21 @@ export const unit5: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Two subtleties that trip up production deploys',
-          body: 'First, because `.env` is gitignored, every variable in your local `.env` must be added separately in your host’s Environment Variables settings. Second, public frontend variables (`VITE_*`, `NEXT_PUBLIC_*`) are baked into JavaScript at **build time**: if you edit one in Vercel’s dashboard, nothing changes on your live site until you trigger a fresh build!',
+          body: 'SparkNote connects to Supabase and OpenAI without trouble on your laptop, yet the moment you deploy it, sign-in breaks and API routes crash with errors about missing values. The code itself has not changed; the configuration values it relies on stayed behind on your machine.\n\nOn your laptop, those values live in a `.env` file. Because `.env` holds sensitive credentials such as `DATABASE_URL` and `OPENAI_API_KEY`, `.gitignore` excludes it from Git commits so you never publish secrets to GitHub. Pushing code to your repository therefore never copies `.env` to your cloud host. You have to add every required variable separately in your hosting dashboard, and remember to configure them for both Production and Preview deployments if you test pull requests on preview URLs.\n\nEven after you enter every variable in the dashboard, frontend variables behave differently from backend variables. When Vite or Next.js runs `npm run build`, it compiles your frontend TypeScript into static JavaScript files for the browser. During that build step, the bundler replaces any variable starting with `VITE_` or `NEXT_PUBLIC_` with its literal text value inside the compiled JavaScript.\n\nThat build-time substitution has two important consequences. First, anyone who opens browser DevTools can read `VITE_` and `NEXT_PUBLIC_` values in plain text, so you must never use those prefixes for private keys. Second, editing a `VITE_` variable in your hosting dashboard does nothing to your live site until you trigger a fresh build so the bundler can inline the updated value. Backend API routes work the opposite way: they read `process.env` at request time on the server, keep values hidden from browsers, and pick up changes on restart or redeploy.\n\nAI tools frequently introduce new environment variable names in code without reminding you to add them in your host settings, or assume `process.env.OPENAI_API_KEY` is always present. Validate required server variables at startup so a missing key throws a clear error naming the exact variable, and always redeploy after changing build-time frontend config.',
+          symptom: {
+            heading: 'What a missing or stale environment variable looks like',
+            text: 'Server routes crash with vague undefined errors when a key was never added to the host, while frontend builds keep pointing at an old URL until redeployed.',
+            snippet:
+              'TypeError: Cannot read properties of undefined (reading \'startsWith\') at api/notes.ts:12  // process.env.DATABASE_URL was undefined',
+          },
+          analogy: {
+            label: 'Analogy',
+            text: 'Build-time variables are printed onto a paper poster before it goes on the wall: changing the source document later does nothing until you print a new poster. Runtime variables are read from a whiteboard inside the back office every time an order arrives.',
+          },
+          goDeeper: {
+            label: 'Go deeper: preview vs production environments',
+            text: 'Most hosting platforms let you store separate values for Production (your live domain) and Preview (temporary URLs created for pull requests). If a variable is only saved under Production, every preview deployment will launch without it.\n\nKeep a `.env.example` file committed in Git listing every variable name with blank placeholder values so you always have an accurate checklist for new hosts and teammates.',
+          },
         },
         {
           type: 'diagram',
@@ -186,10 +214,20 @@ export const unit5: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Who enforces CORS, and who grants permission',
-          body: 'Suppose a user is logged into their bank in Tab 1 and opens a shady site in Tab 2. Without the browser’s Same-Origin Policy, Tab 2 could silently fetch `bank.com/balance` using the user’s cookies and read their balance! That is why browsers block `https://sparknote.app` from reading responses from `https://api.otherdomain.com` unless `api.otherdomain.com` sends back `Access-Control-Allow-Origin: https://sparknote.app`.',
+          body: 'You deploy SparkNote’s React frontend to `https://sparknote.app` and your backend API to `https://api.sparknote.io`. Testing the API endpoint with `curl` returns valid JSON, yet in the browser every `fetch` call fails with a red CORS error. Nothing is wrong with your network connection; the browser is enforcing a built-in security boundary.\n\nImagine you are signed in to your bank in one browser tab and open an untrusted blog in another tab. When the blog sends a request to `bank.com`, the browser attaches your bank session cookies automatically unless restricted. Without a safeguard, any script on the blog could fetch `bank.com/balance` and read your account details. To prevent this, browsers enforce the Same-Origin Policy: JavaScript running on one origin cannot read responses from a different origin unless the remote server explicitly allows it. Even a mismatch in scheme, subdomain, or port counts as a different origin.\n\nCross-Origin Resource Sharing, known as CORS, is the system servers use to grant exceptions to that rule. When `https://sparknote.app` calls `https://api.sparknote.io`, the browser attaches an `Origin: https://sparknote.app` header automatically. For requests carrying JSON payloads or custom headers, the browser first sends an `OPTIONS` preflight request to ask which origins, methods, and headers the server permits.\n\nThe browser only lets your React code read the response if the target server replies with a matching `Access-Control-Allow-Origin` header, such as `Access-Control-Allow-Origin: https://sparknote.app`. Because the browser enforces this check to protect the visitor, frontend JavaScript cannot grant itself permission. Adding `Access-Control-Allow-Origin` to your React `fetch` headers does nothing, and adding `mode: "no-cors"` only suppresses the console error by making the response body unreadable.\n\nWhen you control the backend, fix CORS in your server middleware by allowing your frontend origins and handling `OPTIONS` preflight requests. Better still, serve your frontend and `/api` routes from the same origin so CORS never applies. When you need data from third-party APIs such as Notion or OpenAI that block browser CORS, call them from your own backend route instead of from React.',
+          symptom: {
+            heading: 'What a blocked cross-origin request looks like in DevTools',
+            text: 'The server may even receive the request, yet the browser refuses to let your React code read the response unless the server returns matching CORS headers.',
+            snippet:
+              'Access to fetch at \'https://api.sparknote.io/notes\' from origin \'https://sparknote.app\' has been blocked by CORS policy: No \'Access-Control-Allow-Origin\' header is present on the requested resource.',
+          },
           analogy: {
             label: 'Analogy',
             text: 'Adding CORS headers to your frontend `fetch()` is writing your own permission slip. The browser only accepts a permission slip signed by the server you are calling.',
+          },
+          goDeeper: {
+            label: 'Go deeper: what counts as the same origin, and why curl ignores CORS',
+            text: 'Two URLs share an origin only when the scheme (`https`), domain (`sparknote.app`), and port (`443`) all match. `http://localhost:5173` and `http://localhost:3000` are different origins because the port differs, and `sparknote.app` and `api.sparknote.io` are different origins because the subdomain differs.\n\nTools like `curl`, Postman, and backend servers do not enforce CORS because they do not hold a human’s logged-in browser cookies across open tabs. That is why an endpoint can work in `curl` and still fail in React.',
           },
         },
         {
@@ -263,7 +301,7 @@ export const unit5: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            '`mode: "no-cors"` is a classic LLM trap: it tells the browser "send the request, I promise I do not need to read the response", producing an intentionally unreadable opaque response!',
+            '`mode: "no-cors"` is a classic LLM trap: it tells the browser "send the request, I promise I do not need to read the response", producing an intentionally unreadable opaque response.',
         },
       ],
     },
@@ -281,7 +319,21 @@ export const unit5: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Replace "it is still broken" with three facts',
-          body: 'When you paste "the save button still doesn’t work" into an AI chat, the model has zero visibility into your browser or live server, so it guesses blindly and rewrites working code. Ninety percent of web bugs collapse in one prompt if you supply three pieces of evidence: the Console error (if UI crashed), the Network request URL + status + response body, and the Server Log stack trace (if status was 500).',
+          body: 'Pasting "the save button still does not work" into an AI chat rarely solves a bug. Your AI assistant cannot see your browser tab, your network requests, or your hosting logs. Without real observations, it has to guess what went wrong, which leads to circular suggestions and unwanted rewrites of code that already worked.\n\nEvery user action in SparkNote crosses three places, and each one records its own evidence. Browser rendering and React event handlers run in your tab and log to the DevTools Console. HTTP requests and responses travelling between the browser and your server appear in the DevTools Network tab. Private server code, database queries, and incoming webhooks run on your host and write to your Server Logs.\n\nBefore asking an AI for help, gather three concrete facts from those panels. First, check the DevTools Console if the page went blank, froze, or failed to update; copy the very first red error along with its file name and line number, because later errors are usually knock-on effects from that initial failure. Second, open the DevTools Network tab, filter by Fetch/XHR, and repeat the action. Click the failing request to inspect both Payload (the exact JSON your browser sent) and Response (what the server sent back), noting the HTTP method, URL, and status code.\n\nThird, whenever the Network tab shows a `500`, `502`, or `504` status, or when an external service such as Stripe calls your server via a webhook that never touches your browser, open your host’s Function or Server Logs at that timestamp. Browsers hide backend stack traces for security, so the real database constraint or missing key error only appears in those server logs.\n\nAI coding tools become dramatically more accurate when you replace vague symptom reports with exact logs. Paste the user action, the Network request and status code, and the verbatim Console or Server Log trace, and ask the model to diagnose the root cause before editing any files. Most bugs resolve in a single pass once the evidence is on the table.',
+          symptom: {
+            heading: 'Comparing a vague bug report with actionable log evidence',
+            text: 'The browser only reports that the server returned 500; the actual database constraint error appears in your hosting platform’s server logs.',
+            snippet:
+              'Browser Network: POST /api/notes -> 500 Internal Server Error\nHost Server Log: PostgresError: null value in column "user_id" violates not-null constraint at api/notes.ts:28',
+          },
+          analogy: {
+            label: 'Analogy',
+            text: 'Telling an AI "the car will not start" forces a mechanic to guess blindly. Handing over the dashboard warning code, whether the battery turned over, and the smell under the bonnet points straight to the fault.',
+          },
+          goDeeper: {
+            label: 'Go deeper: reading the Network tab without getting lost',
+            text: 'A busy web page fires dozens of requests for scripts, fonts, and images. Filter the DevTools Network tab to `Fetch/XHR` so you only see your app’s API calls, and turn on `Preserve log` if a form submission reloads the page.\n\nIf a request shows `(failed)` with no HTTP status code at all, the request never completed: check for a CORS block, an offline local server, or a cancelled navigation.',
+          },
         },
         {
           type: 'tradeoff',
@@ -344,10 +396,20 @@ export const unit5: Unit = {
           type: 'story',
           badge: 'Context',
           title: 'Signs your file outgrew clean edits',
-          body: 'AI coding models are surgical on 150-line files with one job. Once `App.tsx` or `api.ts` balloons past 800–1,500 lines mixing UI markup, fetch calls, date formatting, and modal state, edits start breaking unrelated features or dropping edge cases. Pausing every few features for a behaviour-preserving refactor keeps velocity high.',
+          body: 'Early in a project, keeping SparkNote inside one `App.tsx` file feels convenient because every screen, state variable, and helper sits in plain sight. Twenty features later, that file has grown past 1,400 lines, mixing JSX layout, `fetch` calls, modal flags, and formatting utilities. At that point, asking an AI tool to tweak a sidebar button often breaks note saving or drops validation rules elsewhere in the file.\n\nLarge multi-purpose files, often called god files, degrade AI edits because of how language models read context. When one file contains a thousand lines of intertwined state and handlers, the model has to track dozens of variables and side effects at once to predict what a change affects. If it summarises part of the file or misses a distant dependency, it can accidentally delete a working callback, duplicate state, or misplace a closing tag.\n\nBreaking a monolith into focused 100 to 200 line modules gives both you and your AI clean boundaries. UI components such as `NoteEditor.tsx` and `SidebarList.tsx` handle layout and local display state from typed props. A data module such as `notesApi.ts` holds `fetch` calls and error handling, while shared TypeScript interfaces define the note shape in one place. When a file has one job, an AI tool can read the entire file cleanly and edit it without unintended side effects.\n\nThe safest way to split a large file is a dedicated, behaviour-preserving refactor. Commit your working code to Git first so you have an instant rollback point. Then ask the AI to extract one module at a time, instructing it explicitly to keep behaviour and styling identical rather than adding new features in the same pass. Mixing a file split with a new feature hides where a bug came from if something stops working afterwards.\n\nAfter each extraction, run `npx tsc --noEmit` and your tests, click through the affected screen once, and commit the tidy structure on its own. Separating structural clean-up from new features keeps velocity high and makes any regression easy to spot immediately.',
+          symptom: {
+            heading: 'What happens when edits land in an oversized file',
+            text: 'Asking for a small layout tweak in a 1,400-line component leads the model to drop an existing prop or rewrite an unrelated handler.',
+            snippet:
+              'src/App.tsx(842,19): error TS2304: Cannot find name \'handleArchiveNote\'.  // Deleted during an unrelated sidebar edit',
+          },
           analogy: {
             label: 'Analogy',
             text: 'Mise en place in a kitchen: taking five minutes to clean the chopping board and separate ingredients prevents ruining the next dish.',
+          },
+          goDeeper: {
+            label: 'Go deeper: how to split a large file in small steps',
+            text: 'Do not ask an AI to reorganise ten files at once. Pick one seam, such as moving `fetch` functions and TypeScript interfaces out of `NoteWorkspace.tsx` into `notesApi.ts`, and verify the build passes before touching the JSX components.\n\nIf you see a diff deleting lines you did not ask to change, revert that file with Git and ask for a narrower extraction.',
           },
         },
         {
@@ -412,7 +474,7 @@ export const unit5: Unit = {
           title: 'Run a pure behaviour-preserving refactor',
           explanation: 'Explicitly forbid feature changes during a file split.',
           promptText:
-            '`NoteWorkspace.tsx` has grown past 600 lines. Refactor it into `SidebarList.tsx`, `NoteEditor.tsx`, and `useNotesSync.ts` with strict TypeScript props. Make ZERO behaviour or styling changes, and run `npx tsc --noEmit` and `npm test` afterwards.',
+            '`NoteWorkspace.tsx` has grown past 600 lines. Refactor it into `SidebarList.tsx`, `NoteEditor.tsx`, and `useNotesSync.ts` with strict TypeScript props. Make zero behaviour or styling changes, and run `npx tsc --noEmit` and `npm test` afterwards.',
         },
       ],
       checks: [
@@ -447,7 +509,7 @@ export const unit5: Unit = {
           type: 'story',
           badge: 'Checkpoint',
           title: 'Reviewing Part 5',
-          body: 'Shipping calmly means knowing what runs at build time vs request time, which machine enforces CORS, and where each class of error logs its real cause.',
+          body: 'Before moving on to performance and caching, review how code behaves once it leaves your laptop. Your hosting tier determines whether processes stay alive or shut down between requests, environment variables behave differently at build time and runtime, and browsers enforce CORS on cross-origin reads regardless of what your React code requests.\n\nWhen production breaks, replace guesswork with evidence. Check the Console, Network tab, and server logs to pinpoint which layer failed, and keep files focused so fixes do not introduce regressions elsewhere. Test those instincts across the three scenarios below.',
         },
       ],
       checks: [
@@ -479,7 +541,7 @@ export const unit5: Unit = {
           ],
           correctChoiceId: 'a',
           explanation:
-            'Notion intentionally omits browser CORS headers so developers do not leak secret Notion tokens in frontend code! Server-to-server requests are not subject to browser CORS and keep the token private.',
+            'Notion intentionally omits browser CORS headers so developers do not leak secret Notion tokens in frontend code. Server-to-server requests are not subject to browser CORS and keep the token private.',
         },
         {
           id: 'u5-l6-q3',

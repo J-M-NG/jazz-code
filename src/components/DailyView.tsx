@@ -54,12 +54,12 @@ export const DailyView: React.FC = () => {
 
   return (
     <main id="main" className="jc-page-narrow">
-      <div className="jc-chapter__header">
+      <header className="jc-page-header">
         <h1>Daily tradeoff</h1>
         <p className="jc-chapter__deck">
           One architectural decision a day to keep your system-design instincts sharp.
         </p>
-      </div>
+      </header>
 
       {alreadyCompletedToday && !isPracticeMode && !answeredTodayInSession ? (
         <div className="jm-stack">
@@ -77,15 +77,14 @@ export const DailyView: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="jm-stack">
-          {!isPracticeMode && (
-            <p
-              className="jm-secondary-text jm-num"
-              style={{ margin: 0, fontSize: 'var(--jm-font-size-sm)' }}
-            >
-              Question {displayedDailyPosition + 1} of {DAILY_QUESTIONS.length}
-            </p>
-          )}
+        <section className="jc-question-stage" aria-label="Daily tradeoff scenario">
+          <div className="jc-question-stage__bar">
+            <span className="jm-secondary-text jm-num jc-question-stage__meta">
+              {isPracticeMode
+                ? 'Archive practice'
+                : `Question ${displayedDailyPosition + 1} of ${DAILY_QUESTIONS.length}`}
+            </span>
+          </div>
           <QuestionRunner
             question={activeQuestion}
             primarySubmit
@@ -104,7 +103,7 @@ export const DailyView: React.FC = () => {
             actionLabel="Practise another scenario"
             onContinue={pickRandomPractice}
           />
-        </div>
+        </section>
       )}
     </main>
   );

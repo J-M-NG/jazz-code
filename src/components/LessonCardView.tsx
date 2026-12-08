@@ -60,10 +60,10 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({
 
     return (
       <section className="jc-section jc-section--flow">
-        {card.title && <h2 style={{ marginBottom: 'var(--jm-space-3)' }}>{card.title}</h2>}
+        {card.title && <h2 className="jc-section__heading">{card.title}</h2>}
         <div className="jc-prose-stack">
           {leadingParagraphs.map((p, idx) => (
-            <p key={idx} className="jc-prose" style={{ margin: 0 }}>
+            <p key={idx} className="jc-prose">
               {renderInlineCode(p)}
             </p>
           ))}
@@ -74,7 +74,7 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({
         {trailingParagraphs.length > 0 && (
           <div className="jc-prose-stack">
             {trailingParagraphs.map((p, idx) => (
-              <p key={idx + 2} className="jc-prose" style={{ margin: 0 }}>
+              <p key={idx + 2} className="jc-prose">
                 {renderInlineCode(p)}
               </p>
             ))}
@@ -92,20 +92,17 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({
           </div>
         )}
         {card.analogy && (
-          <details className="jm-details" style={{ marginTop: 'var(--jm-space-4)' }}>
+          <details className="jm-details jc-details-spaced">
             <summary>Everyday analogy</summary>
-            <div className="jm-details__text" style={{ fontSize: 'var(--jm-font-size-md)', lineHeight: 1.65 }}>
+            <div className="jm-details__text jc-details-body">
               {renderInlineCode(card.analogy.text)}
             </div>
           </details>
         )}
         {card.goDeeper && (
-          <details className="jm-details" style={{ marginTop: 'var(--jm-space-3)' }}>
+          <details className="jm-details jc-details-spaced">
             <summary>{card.goDeeper.label ?? 'Go deeper'}</summary>
-            <div
-              className="jm-details__text jc-prose-stack"
-              style={{ fontSize: 'var(--jm-font-size-md)', lineHeight: 1.65 }}
-            >
+            <div className="jm-details__text jc-prose-stack jc-details-body">
               {splitIntoShortParagraphs(card.goDeeper.text).map((p, idx) => (
                 <p key={idx} style={{ margin: 0 }}>
                   {renderInlineCode(p)}
@@ -122,7 +119,7 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({
     return (
       <section className="jc-section jc-section--flow">
         <ArchitectureDiagram spec={card.diagram} />
-        <p className="jc-prose" style={{ margin: 'var(--jm-space-4) 0 0' }}>
+        <p className="jc-prose jc-prose--spaced">
           {renderInlineCode(card.takeaway)}
         </p>
       </section>
@@ -162,7 +159,7 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({
             })}
           </div>
         </figure>
-        <p className="jc-prose" style={{ margin: 'var(--jm-space-4) 0 0' }}>
+        <p className="jc-prose jc-prose--spaced">
           {renderInlineCode(card.takeaway)}
         </p>
       </section>
@@ -172,7 +169,7 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({
   if (card.type === 'tradeoff') {
     return (
       <section className="jc-section jc-section--flow">
-        <h2 style={{ marginBottom: 'var(--jm-space-3)' }}>{card.title}</h2>
+        <h2 className="jc-section__heading">{card.title}</h2>
         <div
           className="jm-table-wrap"
           role="region"
@@ -206,8 +203,8 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({
 
   return (
     <section className="jc-section jc-section--prompt">
-      <h2 style={{ marginBottom: 'var(--jm-space-2)' }}>{card.title}</h2>
-      <p className="jc-prose" style={{ margin: 0 }}>
+      <h2 className="jc-section__heading">{card.title}</h2>
+      <p className="jc-prose">
         {renderInlineCode(card.explanation)}
       </p>
       <div className="jc-prompt-figure">
@@ -215,12 +212,8 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({
           <span>Prompt</span>
           <button
             type="button"
-            className="jm-button jm-button--secondary"
+            className="jm-button jm-button--ghost jc-btn-compact"
             onClick={() => handleCopyPrompt(card.promptText)}
-            style={{
-              padding: 'var(--jm-space-1) var(--jm-space-2)',
-              fontSize: 'var(--jm-font-size-sm)',
-            }}
           >
             {copied ? (
               <>
@@ -238,11 +231,8 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({
         </pre>
       </div>
       {card.antiPattern && (
-        <p
-          className="jm-secondary-text"
-          style={{ margin: 'var(--jm-space-3) 0 0', fontSize: 'var(--jm-font-size-md)', lineHeight: 1.6 }}
-        >
-          <strong style={{ color: 'var(--jm-colour-error-text)' }}>Avoid this:</strong>{' '}
+        <p className="jm-secondary-text jc-anti-pattern">
+          <strong className="jc-anti-pattern__label">Avoid this:</strong>{' '}
           {renderInlineCode(card.antiPattern)}
         </p>
       )}

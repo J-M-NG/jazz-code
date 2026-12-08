@@ -128,7 +128,7 @@ const AppShell: React.FC = () => {
               />
             )}
             {activeTab === 'map' && (
-              <main id="main" className="jm-container" style={{ padding: 'var(--jm-space-6) var(--jm-space-4) var(--jm-space-9)' }}>
+              <main id="main" className="jm-container jc-page-wide">
                 <SparkNoteMap onOpenLesson={openLesson} />
               </main>
             )}
@@ -144,7 +144,7 @@ const AppShell: React.FC = () => {
 
       <footer className="jm-footer">
         <div className="jm-footer__inner">
-          <span className="jm-secondary-text" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
+          <span className="jm-secondary-text jc-footer-copy">
             Jazz Code: A field manual on system design for vibecoders. Progress is stored
             locally in your browser.
           </span>

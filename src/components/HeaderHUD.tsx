@@ -90,7 +90,7 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
               >
                 Review
                 {dueCount > 0 && (
-                  <span className="jm-tag jm-tag--warning jm-num">{dueCount}</span>
+                  <span className="jc-nav-count jm-num">({dueCount})</span>
                 )}
               </button>
             </li>
@@ -119,8 +119,7 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
 
         <div className="jc-header-actions">
           <span
-            className="jm-secondary-text jm-num"
-            style={{ fontSize: 'var(--jm-font-size-sm)' }}
+            className="jm-secondary-text jm-num jc-header-progress"
             aria-label={`${masteredCount} of ${ALL_LESSONS.length} chapters mastered`}
           >
             {masteredCount} / {ALL_LESSONS.length} mastered
@@ -128,30 +127,28 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
 
           <button
             type="button"
-            className="jm-button jm-button--ghost"
+            className="jm-button jm-button--ghost jc-icon-btn"
             aria-label={themeLabel}
             title={themeLabel}
             onClick={cycleTheme}
-            style={{ padding: 'var(--jm-space-1) var(--jm-space-2)' }}
           >
             {progress.theme === 'system' ? (
-              <Monitor size={16} />
+              <Monitor size={16} aria-hidden="true" />
             ) : progress.theme === 'light' ? (
-              <Sun size={16} />
+              <Sun size={16} aria-hidden="true" />
             ) : (
-              <Moon size={16} />
+              <Moon size={16} aria-hidden="true" />
             )}
           </button>
 
           <button
             type="button"
-            className="jm-button jm-button--ghost"
+            className="jm-button jm-button--ghost jc-icon-btn"
             aria-label="Backup and settings"
             title="Backup and settings"
             onClick={onOpenSettings}
-            style={{ padding: 'var(--jm-space-1) var(--jm-space-2)' }}
           >
-            <Settings size={16} />
+            <Settings size={16} aria-hidden="true" />
           </button>
         </div>
       </div>

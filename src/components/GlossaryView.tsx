@@ -86,16 +86,16 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({
 
   return (
     <main id="main" className="jc-page-narrow">
-      <div className="jc-chapter__header">
+      <header className="jc-page-header">
         <h1>Glossary</h1>
         <p className="jc-chapter__deck">
           Plain-English definitions for {GLOSSARY_TERMS.length} system design terms used across
           the manual, with links back to each chapter.
         </p>
-      </div>
+      </header>
 
-      <div className="jm-filters" style={{ marginBottom: 'var(--jm-space-4)' }}>
-        <div className="jm-field" style={{ flex: 1, minWidth: '14rem' }}>
+      <div className="jm-filters jc-glossary-filters">
+        <div className="jm-field jc-filters-search">
           <label className="jm-label" htmlFor="jc-glossary-search">
             Filter terms
           </label>
@@ -106,11 +106,10 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({
             placeholder="e.g. RLS, webhook, idempotency, DNS, N+1"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            style={{ width: '100%' }}
           />
         </div>
 
-        <div className="jm-field" style={{ minWidth: '13rem' }}>
+        <div className="jm-field jc-filters-unit">
           <label className="jm-label" htmlFor="jc-glossary-unit">
             Part
           </label>
@@ -169,14 +168,7 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({
               >
                 <dt className="jc-glossary-entry__term">
                   <span>{item.term}</span>
-                  <span
-                    className="jm-secondary-text jm-num"
-                    style={{
-                      fontFamily: 'var(--jm-font-family)',
-                      fontSize: 'var(--jm-font-size-xs)',
-                      fontWeight: 'var(--jm-font-weight-medium)',
-                    }}
-                  >
+                  <span className="jm-secondary-text jm-num jc-glossary-entry__part">
                     Part {item.partNumber}
                   </span>
                 </dt>
@@ -191,12 +183,8 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({
                         <button
                           key={lesson.id}
                           type="button"
-                          className="jm-button jm-button--ghost"
+                          className="jm-button jm-button--ghost jc-btn-xs"
                           onClick={() => onOpenLesson(lesson)}
-                          style={{
-                            padding: 'var(--jm-space-1) var(--jm-space-2)',
-                            fontSize: 'var(--jm-font-size-xs)',
-                          }}
                         >
                           <BookOpen size={13} aria-hidden="true" /> Chapter {lesson.dayNumber}:{' '}
                           {lesson.title}

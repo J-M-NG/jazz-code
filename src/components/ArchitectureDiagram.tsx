@@ -258,12 +258,8 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
             {stepIndex === null ? (
               <button
                 type="button"
-                className="jm-button jm-button--secondary"
+                className="jm-button jm-button--tonal jc-btn-xs"
                 onClick={() => handleStep(0)}
-                style={{
-                  padding: 'var(--jm-space-1) var(--jm-space-2)',
-                  fontSize: 'var(--jm-font-size-xs)',
-                }}
               >
                 Step through flow (1/{totalSteps}) <ArrowRight size={13} aria-hidden="true" />
               </button>
@@ -271,41 +267,29 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
               <>
                 <button
                   type="button"
-                  className="jm-button jm-button--secondary"
+                  className="jm-button jm-button--ghost jc-btn-xs"
                   disabled={stepIndex === 0}
                   aria-label="Previous step"
                   onClick={() => handleStep(stepIndex - 1)}
-                  style={{
-                    padding: 'var(--jm-space-1) var(--jm-space-2)',
-                    fontSize: 'var(--jm-font-size-xs)',
-                  }}
                 >
-                  <ArrowLeft size={13} />
+                  <ArrowLeft size={13} aria-hidden="true" />
                 </button>
                 <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
                   {stepIndex + 1} / {totalSteps}
                 </span>
                 <button
                   type="button"
-                  className="jm-button jm-button--secondary"
+                  className="jm-button jm-button--ghost jc-btn-xs"
                   disabled={stepIndex >= totalSteps - 1}
                   aria-label="Next step"
                   onClick={() => handleStep(stepIndex + 1)}
-                  style={{
-                    padding: 'var(--jm-space-1) var(--jm-space-2)',
-                    fontSize: 'var(--jm-font-size-xs)',
-                  }}
                 >
-                  <ArrowRight size={13} />
+                  <ArrowRight size={13} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  className="jm-button jm-button--ghost"
+                  className="jm-button jm-button--ghost jc-btn-xs"
                   onClick={resetInspector}
-                  style={{
-                    padding: 'var(--jm-space-1) var(--jm-space-2)',
-                    fontSize: 'var(--jm-font-size-xs)',
-                  }}
                 >
                   <RotateCcw size={12} aria-hidden="true" /> Reset
                 </button>
@@ -379,7 +363,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
                 y1={8}
                 x2={boundaryX}
                 y2={viewHeight - 8}
-                stroke="var(--jm-colour-border)"
+                stroke="var(--jm-hairline-strong)"
                 strokeWidth="1.25"
                 strokeDasharray="4 4"
               />
@@ -417,7 +401,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
             const { sx, sy, ex, ey } = getEdgeEndpoints(p1.x, p1.y, p2.x, p2.y);
             const isStepActive = stepIndex === idx;
 
-            let stroke = 'var(--jm-colour-border-strong)';
+            let stroke = 'var(--jm-hairline-strong)';
             let markerEnd = 'url(#jm-diagram-arrow)';
             let strokeWidth = 1.6;
 
@@ -473,7 +457,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
               activeEdge !== null &&
               (activeEdge.from === node.id || activeEdge.to === node.id);
 
-            let stroke = 'var(--jm-colour-border-strong)';
+            let stroke = 'var(--jm-hairline-strong)';
             let fill = 'var(--jm-colour-surface)';
             let iconColor = 'var(--jm-colour-text-secondary)';
             let strokeWidth = 1.5;
@@ -555,7 +539,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
             );
           })}
 
-          {/* Pass 3: edge label pills rendered on top */}
+          {/* Pass 3: edge labels rendered on top */}
           {spec.edges.map((edge, idx) => {
             if (!edge.label) return null;
             const fromNode = nodeMap.get(edge.from);
@@ -595,7 +579,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
                       ? 'var(--jm-colour-error)'
                       : isStepActive
                         ? 'var(--jm-colour-accent)'
-                        : 'var(--jm-colour-border-strong)'
+                        : 'var(--jm-hairline-strong)'
                   }
                   strokeWidth={isStepActive ? '1.5' : '1'}
                 />
@@ -656,11 +640,9 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
       {(!hideCaptionInspector || inspectorTitle) && (
         <div className="jm-diagram__inspector" aria-live="polite">
           {inspectorTitle && (
-            <div style={{ fontWeight: 'var(--jm-font-weight-semibold)', marginBottom: '2px' }}>
-              {inspectorTitle}
-            </div>
+            <div className="jm-diagram__inspector-title">{inspectorTitle}</div>
           )}
-          <p style={{ margin: 0, color: 'var(--jm-colour-text-secondary)' }}>
+          <p className="jm-diagram__inspector-body">
             {renderInlineCode(inspectorBody)}
           </p>
         </div>

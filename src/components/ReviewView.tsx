@@ -85,24 +85,24 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
 
   return (
     <main id="main" className="jc-page-narrow">
-      <div className="jc-chapter__header">
+      <header className="jc-page-header">
         <h1>Review queue</h1>
         <p className="jc-chapter__deck">
           Any question you miss in a chapter or Daily tradeoff is scheduled here on a spaced
           review cadence until you master it.
         </p>
-        <div style={{ marginTop: 'var(--jm-space-3)' }}>
+        <div className="jc-page-header__meta">
           <span
             className={`jm-status ${dueIds.length > 0 ? 'jm-status--warning' : 'jm-status--success'} jm-num`}
           >
             Due today: {dueIds.length}
           </span>
         </div>
-      </div>
+      </header>
 
       {!currentQuestion ? (
         <div className="jm-stack">
-          <p className="jc-prose" style={{ color: 'var(--jm-colour-text-secondary)', margin: 0 }}>
+          <p className="jc-prose jm-secondary-text">
             {upcomingItems.length > 0
               ? `You are caught up for today. ${upcomingItems.length} scheduled ${
                   upcomingItems.length === 1 ? 'question is' : 'questions are'
@@ -113,7 +113,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
             <div>
               <button
                 type="button"
-                className="jm-button jm-button--secondary"
+                className="jm-button jm-button--tonal"
                 onClick={() => {
                   setPracticeUpcoming(true);
                   setCurrentId(upcomingIds[0] ?? null);
@@ -125,33 +125,23 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
           )}
         </div>
       ) : (
-        <div className="jm-stack">
-          <div
-            className="jm-cluster"
-            style={{
-              justifyContent: 'space-between',
-              paddingBottom: 'var(--jm-space-3)',
-              borderBottom: 'var(--jm-border-width) solid var(--jm-colour-border)',
-            }}
-          >
-            <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-sm)' }}>
-              {isPractisingUpcoming
-                ? `Practising upcoming (${upcomingItems.length} scheduled)`
-                : `Due today: ${dueIds.length}`}
-              {currentSchedule ? ` · Box ${currentSchedule.box}` : ''}
-            </span>
+        <section className="jc-question-stage" aria-label="Active review question">
+          <div className="jc-question-stage__bar">
+            <ul className="jm-meta jm-num jc-question-stage__meta">
+              {isPractisingUpcoming && (
+                <li>Practising upcoming ({upcomingItems.length} scheduled)</li>
+              )}
+              {currentSchedule && <li>Box {currentSchedule.box}</li>}
+              {!isPractisingUpcoming && !currentSchedule && <li>Scheduled review</li>}
+            </ul>
             <div className="jm-cluster">
               {isPractisingUpcoming && (
                 <button
                   type="button"
-                  className="jm-button jm-button--ghost"
+                  className="jm-button jm-button--ghost jc-btn-xs"
                   onClick={() => {
                     setPinnedId(null);
                     setPracticeUpcoming(false);
-                  }}
-                  style={{
-                    padding: 'var(--jm-space-1) var(--jm-space-2)',
-                    fontSize: 'var(--jm-font-size-xs)',
                   }}
                 >
                   Stop practising
@@ -160,12 +150,8 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
               {sourceLesson && (
                 <button
                   type="button"
-                  className="jm-button jm-button--ghost"
+                  className="jm-button jm-button--ghost jc-btn-xs"
                   onClick={() => onOpenLesson(sourceLesson)}
-                  style={{
-                    padding: 'var(--jm-space-1) var(--jm-space-2)',
-                    fontSize: 'var(--jm-font-size-xs)',
-                  }}
                 >
                   <BookOpen size={14} aria-hidden="true" /> Re-read Chapter{' '}
                   {sourceLesson.dayNumber}
@@ -196,7 +182,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
               }
             }}
           />
-        </div>
+        </section>
       )}
     </main>
   );

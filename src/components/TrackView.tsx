@@ -96,7 +96,7 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
   };
 
   return (
-    <main id="main" className="jm-container jm-with-toc" style={{ paddingBottom: 'var(--jm-space-9)' }}>
+    <main id="main" className="jm-container jm-with-toc jc-track-main">
       <div className="jm-with-toc__intro">
         <h1>System design for vibecoders</h1>
         <p className="jc-manual-lead">
@@ -106,22 +106,22 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
 
         <div className="jc-continue-strip">
           <div>
-            <div style={{ fontWeight: 'var(--jm-font-weight-semibold)', fontSize: 'var(--jm-font-size-lg)' }}>
+            <div className="jc-continue-strip__title">
               {readCount === 0 ? 'Start with Chapter 1: ' : `Up next, Chapter ${nextUnreadLesson.dayNumber}: `}
               {nextUnreadLesson.title}
             </div>
-            <div
-              className="jm-secondary-text jm-num"
-              style={{ fontSize: 'var(--jm-font-size-md)', marginTop: 'var(--jm-space-1)' }}
-            >
-              {readCount} of {ALL_LESSONS.length} chapters read · {masteredCount} mastered
-              {dueCount > 0 ? ` · ${dueCount} due today` : ''}
-            </div>
+            <ul className="jm-meta jm-num jc-continue-strip__meta">
+              <li>
+                {readCount} of {ALL_LESSONS.length} chapters read
+              </li>
+              <li>{masteredCount} mastered</li>
+              {dueCount > 0 && <li>{dueCount} due today</li>}
+            </ul>
           </div>
           <div className="jm-cluster">
             <button
               type="button"
-              className="jm-button jm-button--secondary"
+              className="jm-button jm-button--ghost"
               onClick={onOpenFullMap}
             >
               Architecture map
@@ -177,25 +177,24 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
             <section
               key={unit.id}
               id={`part-${unit.number}`}
-              className="jc-part-section"
-              style={{ scrollMarginTop: 'var(--jm-toc-offset)' }}
+              className="jm-section jc-part-section"
             >
               <div className="jc-part-header">
-                <h2 style={{ margin: 0 }}>
+                <h2>
                   Part {unit.number}: {unit.title}
                 </h2>
-                <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-md)' }}>
+                <span className="jm-secondary-text jm-num jc-part-progress">
                   {masteredInUnit} / {unit.lessons.length} mastered
                 </span>
               </div>
 
-              <ol className="jc-chapter-index">
+              <ol className="jm-list jc-chapter-index">
                 {unit.lessons.map((lesson) => {
                   const status = getLessonStatus(lesson.id);
                   const isNext = lesson.id === nextUnreadLesson.id;
 
                   return (
-                    <li key={lesson.id} className="jc-chapter-index__item">
+                    <li key={lesson.id}>
                       <button
                         type="button"
                         className={`jc-chapter-link ${isNext ? 'jc-chapter-link--next' : ''}`}
@@ -206,18 +205,18 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
 
                         <span className="jc-chapter-meta">
                           {lesson.kind === 'incident' && (
-                            <span className="jm-tag jm-tag--error">Incident</span>
+                            <span className="jc-chapter-kind">Incident</span>
                           )}
                           {lesson.kind === 'checkpoint' && (
-                            <span className="jm-status jm-status--info">Checkpoint</span>
+                            <span className="jc-chapter-kind">Checkpoint</span>
                           )}
                           {status === 'mastered' ? (
                             <span className="jm-status jm-status--success">Mastered</span>
                           ) : status === 'read' ? (
                             <span className="jm-status jm-status--info">Read</span>
-                          ) : (
-                            <span className="jm-secondary-text">Unread</span>
-                          )}
+                          ) : isNext ? (
+                            <span className="jc-chapter-next-label">Up next</span>
+                          ) : null}
                           <span>{readingMinutes(lesson)} min</span>
                         </span>
                       </button>

@@ -209,14 +209,14 @@ export const TrackView: React.FC<TrackViewProps> = ({ onStartLesson, onOpenFullM
                             <span className="jm-tag jm-tag--error">Incident</span>
                           )}
                           {lesson.kind === 'checkpoint' && (
-                            <span className="jm-tag jm-tag--info">Checkpoint</span>
+                            <span className="jm-status jm-status--info">Checkpoint</span>
                           )}
                           {status === 'mastered' ? (
-                            <span className="jm-tag jm-tag--success">Mastered</span>
+                            <span className="jm-status jm-status--success">Mastered</span>
                           ) : status === 'read' ? (
-                            <span className="jm-tag jm-tag--info">Read</span>
+                            <span className="jm-status jm-status--info">Read</span>
                           ) : (
-                            <span className="jm-tag">Unread</span>
+                            <span className="jm-secondary-text">Unread</span>
                           )}
                           <span>{readingMinutes(lesson)} min</span>
                         </span>

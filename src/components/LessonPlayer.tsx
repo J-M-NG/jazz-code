@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
 import { ALL_LESSONS, ALL_UNITS } from '../data/units';
 import { useProgress } from '../state/ProgressContext';
@@ -105,16 +105,12 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               <span className="jm-tag jm-tag--error">Incident</span>
             )}
             {lesson.kind === 'checkpoint' && (
-              <span className="jm-tag jm-tag--info">Checkpoint</span>
+              <span className="jm-status jm-status--info">Checkpoint</span>
             )}
             {storedStatus === 'mastered' ? (
-              <span className="jm-tag jm-tag--success">
-                <Check size={12} aria-hidden="true" /> Mastered
-              </span>
+              <span className="jm-status jm-status--success">Mastered</span>
             ) : isCompleted ? (
-              <span className="jm-tag jm-tag--info">
-                <Check size={12} aria-hidden="true" /> Read
-              </span>
+              <span className="jm-status jm-status--info">Read</span>
             ) : null}
           </div>
           <h1 style={{ margin: 0 }}>{lesson.title}</h1>
@@ -214,9 +210,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
               {isCompleted && (
                 <div
-                  className={`jm-banner ${
-                    storedStatus === 'mastered' ? 'jm-banner--success' : 'jm-banner--info'
-                  }`}
+                  className={`jm-banner${storedStatus === 'mastered' ? ' jm-banner--success' : ''}`}
                   role="status"
                   style={{ marginTop: 'var(--jm-space-5)' }}
                 >

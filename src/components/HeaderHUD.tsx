@@ -119,7 +119,8 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
 
         <div className="jc-header-actions">
           <span
-            className="jm-tag jm-num"
+            className="jm-secondary-text jm-num"
+            style={{ fontSize: 'var(--jm-font-size-sm)' }}
             aria-label={`${masteredCount} of ${ALL_LESSONS.length} chapters mastered`}
           >
             {masteredCount} / {ALL_LESSONS.length} mastered

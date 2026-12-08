@@ -27,9 +27,9 @@
 
 .jc-nav-link[aria-current="page"] {
   color: var(--jm-colour-text);
-  font-weight: var(--jm-font-weight-semibold);
   text-decoration: underline;
-  text-underline-offset: 0.35em;
+  text-decoration-color: var(--jm-colour-accent);
+  text-underline-offset: 0.4em;
   text-decoration-thickness: 2px;
 }
 
@@ -95,8 +95,8 @@
   justify-content: space-between;
   gap: var(--jm-space-4);
   padding: var(--jm-space-4) 0;
-  border-top: var(--jm-border-width) solid var(--jm-colour-border);
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+  border-top: var(--jm-border-width) solid var(--jm-hairline);
+  border-bottom: var(--jm-border-width) solid var(--jm-hairline);
   margin-top: var(--jm-space-4);
 }
 
@@ -106,7 +106,7 @@
 
 .jc-part-section + .jc-part-section {
   margin-top: var(--jm-space-6);
-  border-top: var(--jm-border-width-thick) solid var(--jm-colour-border);
+  border-top: var(--jm-border-width) solid var(--jm-hairline);
 }
 
 .jc-part-header {
@@ -122,11 +122,11 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+  border-top: var(--jm-border-width) solid var(--jm-hairline);
 }
 
 .jc-chapter-index__item {
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+  border-bottom: var(--jm-border-width) solid var(--jm-hairline);
 }
 
 .jc-chapter-link {
@@ -293,7 +293,7 @@ article {
 .jc-analogy {
   margin: var(--jm-space-4) 0 0;
   padding-left: var(--jm-space-4);
-  border-left: var(--jm-border-width-thick) solid var(--jm-colour-border-strong);
+  border-left: 2px solid var(--jm-hairline-strong);
   color: var(--jm-colour-text-secondary);
   font-size: var(--jm-font-size-md);
   line-height: 1.65;
@@ -308,9 +308,8 @@ article {
 .jc-symptom {
   margin-top: var(--jm-space-4);
   padding: var(--jm-space-3) var(--jm-space-4);
-  background-color: var(--jm-colour-surface);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
-  border-left: var(--jm-border-width-thick) solid var(--jm-colour-accent);
+  background-color: var(--jm-glass-card);
+  border: var(--jm-border-width) solid var(--jm-hairline);
   border-radius: var(--jm-radius-sm);
   min-width: 0;
   overflow-wrap: break-word;
@@ -332,7 +331,7 @@ article {
 .jc-symptom__pre {
   margin: var(--jm-space-3) 0 0;
   padding: var(--jm-space-3);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border: var(--jm-border-width) solid var(--jm-hairline);
   border-radius: var(--jm-radius-xs);
   background-color: var(--jm-colour-surface-sunken);
   overflow-x: auto;
@@ -351,9 +350,9 @@ article {
   max-width: 100%;
   min-width: 0;
   margin: var(--jm-space-4) 0;
-  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border: var(--jm-border-width) solid var(--jm-hairline);
   border-radius: var(--jm-radius-sm);
-  background-color: var(--jm-colour-surface);
+  background-color: var(--jm-glass-card);
   overflow: hidden;
 }
 
@@ -364,7 +363,7 @@ article {
   justify-content: space-between;
   gap: var(--jm-space-2);
   padding: var(--jm-space-3) var(--jm-space-4);
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+  border-bottom: var(--jm-border-width) solid var(--jm-hairline);
   background-color: var(--jm-colour-surface-sunken);
 }
 
@@ -399,7 +398,7 @@ article {
 .jm-diagram__flow-list {
   margin: 0;
   padding: var(--jm-space-3) var(--jm-space-4) var(--jm-space-3) calc(var(--jm-space-4) + 1.25rem);
-  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+  border-top: var(--jm-border-width) solid var(--jm-hairline);
   display: flex;
   flex-direction: column;
   gap: var(--jm-space-2);
@@ -409,7 +408,7 @@ article {
 
 .jm-diagram__flow-item {
   padding: var(--jm-space-2);
-  border-left: var(--jm-border-width-thick) solid transparent;
+  border-left: 2px solid transparent;
   border-radius: var(--jm-radius-xs);
   color: var(--jm-colour-text);
 }
@@ -444,7 +443,7 @@ article {
 
 .jm-diagram__inspector {
   padding: var(--jm-space-3) var(--jm-space-4);
-  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+  border-top: var(--jm-border-width) solid var(--jm-hairline);
   background-color: var(--jm-colour-surface-sunken);
   font-size: var(--jm-font-size-md);
   line-height: 1.6;
@@ -455,7 +454,7 @@ article {
   min-width: 0;
   max-width: 100%;
   margin: var(--jm-space-4) 0 0;
-  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
+  border: var(--jm-border-width) solid var(--jm-hairline);
   border-radius: var(--jm-radius-sm);
   background-color: var(--jm-colour-surface-sunken);
 }
@@ -467,8 +466,8 @@ article {
   justify-content: space-between;
   gap: var(--jm-space-2);
   padding: var(--jm-space-2) var(--jm-space-4);
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
-  background-color: var(--jm-colour-surface);
+  border-bottom: var(--jm-border-width) solid var(--jm-hairline);
+  background-color: var(--jm-glass-card);
   font-size: var(--jm-font-size-sm);
   color: var(--jm-colour-text-secondary);
 }
@@ -489,7 +488,7 @@ article {
 .jc-check-section {
   margin-top: var(--jm-space-7);
   padding-top: var(--jm-space-6);
-  border-top: var(--jm-border-width-thick) solid var(--jm-colour-border-strong);
+  border-top: var(--jm-border-width) solid var(--jm-hairline-strong);
 }
 
 .jc-check-gate {
@@ -503,7 +502,7 @@ article {
 .jc-check-item + .jc-check-item {
   margin-top: var(--jm-space-6);
   padding-top: var(--jm-space-5);
-  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+  border-top: var(--jm-border-width) solid var(--jm-hairline);
 }
 
 .jc-order-list {
@@ -520,9 +519,9 @@ article {
   align-items: center;
   gap: var(--jm-space-3);
   padding: var(--jm-space-3);
-  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
+  border: var(--jm-border-width) solid var(--jm-hairline-strong);
   border-radius: var(--jm-radius-sm);
-  background-color: var(--jm-colour-surface);
+  background-color: var(--jm-glass-card);
   font-size: var(--jm-font-size-md);
 }
 
@@ -555,13 +554,17 @@ article {
   justify-content: space-between;
   gap: var(--jm-space-2);
   padding: var(--jm-space-3);
-  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
+  border: var(--jm-border-width) solid var(--jm-hairline-strong);
   border-radius: var(--jm-radius-sm);
-  background-color: var(--jm-colour-surface);
+  background-color: var(--jm-glass-card);
   color: var(--jm-colour-text);
   font-size: var(--jm-font-size-md);
   text-align: left;
   cursor: pointer;
+}
+
+.jc-match-btn:hover:not(:disabled) {
+  background-color: var(--jm-tonal-fill);
 }
 
 .jc-match-btn--active {
@@ -593,7 +596,7 @@ article {
   gap: var(--jm-space-3);
   margin-top: var(--jm-space-7);
   padding-top: var(--jm-space-5);
-  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+  border-top: var(--jm-border-width) solid var(--jm-hairline);
 }
 
 /* Prompts Index (hairline rows, no stacked boxes) */
@@ -709,8 +712,8 @@ dialog.jm-dialog {
   grid-template-columns: 1fr;
   gap: var(--jm-space-4);
   padding: var(--jm-space-4) 0;
-  border-top: var(--jm-border-width) solid var(--jm-colour-border);
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+  border-top: var(--jm-border-width) solid var(--jm-hairline);
+  border-bottom: var(--jm-border-width) solid var(--jm-hairline);
 }
 
 @media (min-width: 720px) {
@@ -734,8 +737,8 @@ dialog.jm-dialog {
 .jc-toggle-chip {
   padding: var(--jm-space-1) var(--jm-space-3);
   border-radius: var(--jm-radius-sm);
-  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
-  background-color: var(--jm-colour-surface);
+  border: var(--jm-border-width) solid var(--jm-hairline-strong);
+  background-color: var(--jm-tonal-fill);
   color: var(--jm-colour-text);
   font-size: var(--jm-font-size-sm);
   font-weight: var(--jm-font-weight-medium);
@@ -743,13 +746,17 @@ dialog.jm-dialog {
 }
 
 .jc-toggle-chip:hover {
-  background-color: var(--jm-colour-surface-sunken);
+  background-color: var(--jm-tonal-fill-hover);
 }
 
 .jc-toggle-chip--on {
   border-color: var(--jm-colour-accent);
   background-color: var(--jm-colour-accent);
   color: var(--jm-colour-on-accent);
+}
+
+.jc-toggle-chip--on:hover {
+  background-color: var(--jm-colour-accent-hover);
 }
 
 .jc-toggle-chip--guard {
@@ -763,7 +770,7 @@ dialog.jm-dialog {
   flex-wrap: wrap;
   gap: var(--jm-space-6);
   padding: var(--jm-space-3) 0;
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+  border-bottom: var(--jm-border-width) solid var(--jm-hairline);
 }
 
 .jc-sandbox__metric {
@@ -843,9 +850,12 @@ dialog.jm-dialog {
   z-index: 60;
   width: min(21rem, calc(100vw - 1.5rem));
   padding: var(--jm-space-3);
-  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
+  border: var(--jm-border-width) solid var(--jm-hairline-strong);
   border-radius: var(--jm-radius-sm);
-  background-color: var(--jm-colour-surface);
+  background-color: var(--jm-glass-surface);
+  -webkit-backdrop-filter: blur(var(--jm-blur-overlay));
+  backdrop-filter: blur(var(--jm-blur-overlay));
+  box-shadow: var(--jm-shadow-md);
   color: var(--jm-colour-text);
   font-family: var(--jm-font-family);
   font-size: var(--jm-font-size-sm);
@@ -892,16 +902,16 @@ dialog.jm-dialog {
   gap: var(--jm-space-1);
   margin-bottom: var(--jm-space-5);
   padding-bottom: var(--jm-space-4);
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+  border-bottom: var(--jm-border-width) solid var(--jm-hairline);
 }
 
 .jc-glossary-alpha__btn {
   min-width: 1.9rem;
   height: 1.9rem;
   padding: 0 var(--jm-space-1);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border: var(--jm-border-width) solid transparent;
   border-radius: var(--jm-radius-xs);
-  background-color: var(--jm-colour-surface);
+  background-color: transparent;
   color: var(--jm-colour-text);
   font-size: var(--jm-font-size-xs);
   font-weight: var(--jm-font-weight-medium);
@@ -910,14 +920,13 @@ dialog.jm-dialog {
 }
 
 .jc-glossary-alpha__btn:hover:not(:disabled) {
-  border-color: var(--jm-colour-border-strong);
-  background-color: var(--jm-colour-surface-sunken);
+  background-color: var(--jm-tonal-fill);
 }
 
 .jc-glossary-alpha__btn:disabled {
-  background-color: var(--jm-colour-disabled-background);
+  background-color: transparent;
   color: var(--jm-colour-disabled-text);
-  border-color: var(--jm-colour-border);
+  border-color: transparent;
   cursor: default;
 }
 
@@ -930,13 +939,14 @@ dialog.jm-dialog {
 
 .jc-glossary-entry {
   padding: var(--jm-space-4) 0;
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+  border-bottom: var(--jm-border-width) solid var(--jm-hairline);
   scroll-margin-top: var(--jm-toc-offset);
 }
 
 .jc-glossary-entry--highlighted {
   padding-left: var(--jm-space-3);
-  border-left: var(--jm-border-width-thick) solid var(--jm-colour-accent);
+  border-left: 2px solid var(--jm-colour-accent);
+  border-radius: var(--jm-radius-xs);
   background-color: var(--jm-colour-surface-sunken);
 }
 
@@ -981,7 +991,7 @@ dialog.jm-dialog {
   margin-top: var(--jm-space-1);
 }
 
-/* Mid-chapter visual interleaving & Comparison cards */
+/* Mid-chapter visual interleaving & canvas-first Comparison split */
 .jc-interleaved-visual {
   margin: var(--jm-space-5) 0;
 }
@@ -1007,18 +1017,18 @@ dialog.jm-dialog {
 .jc-comparison__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: var(--jm-space-3);
+  gap: var(--jm-space-5);
   min-width: 0;
 }
 
 .jc-comparison__col {
   min-width: 0;
   max-width: 100%;
-  padding: var(--jm-space-4);
-  background-color: var(--jm-colour-surface);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
-  border-top: var(--jm-border-width-thick) solid var(--jm-colour-border);
-  border-radius: var(--jm-radius-sm);
+  padding: var(--jm-space-3) 0 0;
+  background: none;
+  border: 0;
+  border-top: 2px solid var(--jm-hairline-strong);
+  border-radius: 0;
   overflow-wrap: break-word;
 }
 
@@ -1031,7 +1041,7 @@ dialog.jm-dialog {
 }
 
 .jc-comparison__col--neutral {
-  border-top-color: var(--jm-colour-border);
+  border-top-color: var(--jm-hairline-strong);
 }
 
 .jc-comparison__col-head {

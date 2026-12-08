@@ -165,7 +165,12 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
     <div className="jm-stack">
       {!hideTopicTag && (
         <div>
-          <span className="jm-tag jm-tag--info">{question.topicTag}</span>
+          <span
+            className="jm-secondary-text"
+            style={{ fontSize: 'var(--jm-font-size-sm)', fontWeight: 'var(--jm-font-weight-medium)' }}
+          >
+            {question.topicTag}
+          </span>
         </div>
       )}
 

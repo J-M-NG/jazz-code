@@ -93,7 +93,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ onOpenLesson }) => {
         </p>
         <div style={{ marginTop: 'var(--jm-space-3)' }}>
           <span
-            className={`jm-tag ${dueIds.length > 0 ? 'jm-tag--warning' : 'jm-tag--success'} jm-num`}
+            className={`jm-status ${dueIds.length > 0 ? 'jm-status--warning' : 'jm-status--success'} jm-num`}
           >
             Due today: {dueIds.length}
           </span>

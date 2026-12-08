@@ -141,10 +141,10 @@ export const LessonCardView: React.FC<LessonCardViewProps> = ({
                 : ' jc-comparison__col--neutral';
               const tagClass =
                 col.tone === 'good'
-                  ? 'jm-tag jm-tag--success'
+                  ? 'jm-status jm-status--success'
                   : col.tone === 'warn'
-                    ? 'jm-tag jm-tag--warning'
-                    : 'jm-tag';
+                    ? 'jm-status jm-status--warning'
+                    : 'jm-secondary-text';
               return (
                 <div key={`${col.label}-${idx}`} className={`jc-comparison__col${toneClass}`}>
                   <div className="jc-comparison__col-head">

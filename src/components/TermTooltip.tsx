@@ -175,7 +175,7 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({ term, label }) => {
           >
             <span className="jm-popover__header">
               <span className="jm-popover__title">{term.term}</span>
-              <span className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-xs)' }}>
+              <span className="jm-secondary-text jm-num jm-popover__part">
                 Part {term.partNumber}
               </span>
             </span>

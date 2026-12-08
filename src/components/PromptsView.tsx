@@ -80,15 +80,15 @@ export const PromptsView: React.FC<PromptsViewProps> = ({ onOpenLesson }) => {
 
   return (
     <main id="main" className="jc-page-narrow">
-      <div className="jc-chapter__header">
+      <header className="jc-page-header">
         <h1>Prompt index</h1>
         <p className="jc-chapter__deck">
           Every copyable prompt rule from the manual, organised by architectural topic.
         </p>
-      </div>
+      </header>
 
-      <div className="jm-filters" style={{ marginBottom: 'var(--jm-space-5)' }}>
-        <div className="jm-field" style={{ flex: 1, minWidth: '14rem' }}>
+      <div className="jm-filters jc-filters-spaced">
+        <div className="jm-field jc-filters-search">
           <label className="jm-label" htmlFor="jc-prompt-search">
             Filter by keyword
           </label>
@@ -99,11 +99,10 @@ export const PromptsView: React.FC<PromptsViewProps> = ({ onOpenLesson }) => {
             placeholder="e.g. Stripe, RLS, CORS, Postgres, rate limit"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            style={{ width: '100%' }}
           />
         </div>
 
-        <div className="jm-field" style={{ minWidth: '13rem' }}>
+        <div className="jm-field jc-filters-unit">
           <label className="jm-label" htmlFor="jc-prompt-unit">
             Part
           </label>
@@ -141,30 +140,18 @@ export const PromptsView: React.FC<PromptsViewProps> = ({ onOpenLesson }) => {
               <div className="jc-prompt-group__body">
                 {group.items.map((item) => (
                   <section key={item.id} className="jc-prompt-entry">
-                    <div
-                      className="jm-cluster"
-                      style={{ justifyContent: 'space-between', marginBottom: 'var(--jm-space-1)' }}
-                    >
-                      <h2 style={{ margin: 0, fontSize: 'var(--jm-font-size-lg)' }}>
-                        {item.promptTitle}
-                      </h2>
+                    <div className="jc-prompt-entry__head">
+                      <h2 className="jc-prompt-entry__title">{item.promptTitle}</h2>
                       <button
                         type="button"
-                        className="jm-button jm-button--ghost"
+                        className="jm-button jm-button--ghost jc-btn-xs"
                         onClick={() => onOpenLesson(item.lesson)}
-                        style={{
-                          padding: 'var(--jm-space-1) var(--jm-space-2)',
-                          fontSize: 'var(--jm-font-size-xs)',
-                        }}
                       >
                         <BookOpen size={13} aria-hidden="true" /> Chapter{' '}
                         {item.lesson.dayNumber}
                       </button>
                     </div>
-                    <p
-                      className="jm-secondary-text"
-                      style={{ margin: '0 0 var(--jm-space-3)', fontSize: 'var(--jm-font-size-md)' }}
-                    >
+                    <p className="jm-secondary-text jc-prompt-entry__desc">
                       {renderInlineCode(item.explanation)}
                     </p>
                     <div className="jc-prompt-figure">
@@ -174,12 +161,8 @@ export const PromptsView: React.FC<PromptsViewProps> = ({ onOpenLesson }) => {
                         </span>
                         <button
                           type="button"
-                          className="jm-button jm-button--secondary"
+                          className="jm-button jm-button--ghost jc-btn-xs"
                           onClick={() => handleCopy(item.id, item.promptText)}
-                          style={{
-                            padding: 'var(--jm-space-1) var(--jm-space-2)',
-                            fontSize: 'var(--jm-font-size-xs)',
-                          }}
                         >
                           {copiedId === item.id ? (
                             <>

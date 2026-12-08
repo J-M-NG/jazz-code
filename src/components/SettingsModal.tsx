@@ -89,19 +89,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
       <div className="jm-dialog__body jm-stack">
         <div className="jm-stack jm-stack--tight">
           <strong>Reading progress</strong>
-          <p className="jm-secondary-text jm-num" style={{ fontSize: 'var(--jm-font-size-sm)', margin: 0 }}>
+          <p className="jm-secondary-text jm-num jc-dialog-note">
             {readCount} of {ALL_LESSONS.length} chapters read · {masteredCount} of{' '}
             {ALL_LESSONS.length} mastered
           </p>
         </div>
 
-        <div
-          className="jm-field"
-          style={{
-            paddingTop: 'var(--jm-space-3)',
-            borderTop: 'var(--jm-border-width) solid var(--jm-colour-border)',
-          }}
-        >
+        <div className="jm-field jc-dialog-section">
           <label className="jm-label" htmlFor="jc-theme-select">
             Appearance
           </label>
@@ -117,29 +111,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
           </select>
         </div>
 
-        <div
-          className="jm-stack jm-stack--tight"
-          style={{
-            paddingTop: 'var(--jm-space-3)',
-            borderTop: 'var(--jm-border-width) solid var(--jm-colour-border)',
-          }}
-        >
+        <div className="jm-stack jm-stack--tight jc-dialog-section">
           <strong>Local backup (JSON)</strong>
-          <p className="jm-secondary-text" style={{ fontSize: 'var(--jm-font-size-sm)', margin: 0 }}>
+          <p className="jm-secondary-text jc-dialog-note">
             Jazz Code has no accounts or backend. Export a JSON file to back up or transfer
             your reading history.
           </p>
           <div className="jm-cluster">
             <button
               type="button"
-              className="jm-button jm-button--secondary"
+              className="jm-button jm-button--tonal"
               onClick={handleExport}
             >
               <Download size={15} aria-hidden="true" /> Export JSON
             </button>
             <button
               type="button"
-              className="jm-button jm-button--secondary"
+              className="jm-button jm-button--tonal"
               onClick={() => fileInputRef.current?.click()}
             >
               <Upload size={15} aria-hidden="true" /> Import JSON
@@ -164,13 +152,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
           )}
         </div>
 
-        <div
-          className="jm-stack jm-stack--tight"
-          style={{
-            paddingTop: 'var(--jm-space-3)',
-            borderTop: 'var(--jm-border-width) solid var(--jm-colour-border)',
-          }}
-        >
+        <div className="jm-stack jm-stack--tight jc-dialog-section">
           <strong>Reset reading history</strong>
           {!confirmReset ? (
             <div>
@@ -184,7 +166,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
             </div>
           ) : (
             <div className="jm-cluster">
-              <span style={{ fontSize: 'var(--jm-font-size-sm)', color: 'var(--jm-colour-error-text)' }}>
+              <span className="jc-dialog-danger-text">
                 Clear chapter progress and review schedule?
               </span>
               <button
@@ -211,7 +193,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
       </div>
 
       <div className="jm-dialog__footer">
-        <button type="button" className="jm-button jm-button--secondary" onClick={onClose}>
+        <button type="button" className="jm-button jm-button--tonal" onClick={onClose}>
           Done
         </button>
       </div>

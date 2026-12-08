@@ -24,10 +24,19 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   onOpenLesson,
 }) => {
   const { progress, completeLesson, recordAnswer } = useProgress();
+  const [trackedLessonId, setTrackedLessonId] = useState(lesson.id);
   const [answeredIds, setAnsweredIds] = useState<Record<string, boolean>>({});
   const [sessionHadMisses, setSessionHadMisses] = useState(false);
   const [markedCompleteInSession, setMarkedCompleteInSession] = useState(false);
   const [showChecks, setShowChecks] = useState(lesson.kind === 'checkpoint');
+
+  if (trackedLessonId !== lesson.id) {
+    setTrackedLessonId(lesson.id);
+    setAnsweredIds({});
+    setSessionHadMisses(false);
+    setMarkedCompleteInSession(false);
+    setShowChecks(lesson.kind === 'checkpoint');
+  }
 
   const unit = ALL_UNITS.find((u) => u.id === lesson.unitId);
   const storedStatus =
@@ -36,12 +45,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   const isCompleted = markedCompleteInSession || storedStatus !== undefined;
 
   useEffect(() => {
-    setAnsweredIds({});
-    setSessionHadMisses(false);
-    setMarkedCompleteInSession(false);
-    setShowChecks(lesson.kind === 'checkpoint');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [lesson.id, lesson.kind]);
+  }, [lesson.id]);
 
   const handleAnswered = (questionId: string, isCorrect: boolean) => {
     recordAnswer(questionId, isCorrect, 'lesson');
@@ -60,7 +65,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
   return (
     <main id="main" className="jc-chapter">
-      <nav className="jm-breadcrumbs" aria-label="Breadcrumb" style={{ marginBottom: 'var(--jm-space-4)' }}>
+      <nav className="jm-breadcrumbs jc-chapter__crumbs" aria-label="Breadcrumb">
         <ol>
           <li>
             <a
@@ -95,25 +100,24 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
       <article>
         <header className="jc-chapter__header">
-          <div className="jc-chapter__kicker">
-            <span>
+          <ul className="jm-meta jc-chapter__kicker">
+            <li>
               Chapter {lesson.dayNumber} of {ALL_LESSONS.length}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{readingMinutes(lesson)} min read</span>
-            {lesson.kind === 'incident' && (
-              <span className="jm-tag jm-tag--error">Incident</span>
-            )}
-            {lesson.kind === 'checkpoint' && (
-              <span className="jm-status jm-status--info">Checkpoint</span>
-            )}
+            </li>
+            <li>{readingMinutes(lesson)} min read</li>
+            {lesson.kind === 'incident' && <li>Incident</li>}
+            {lesson.kind === 'checkpoint' && <li>Checkpoint</li>}
             {storedStatus === 'mastered' ? (
-              <span className="jm-status jm-status--success">Mastered</span>
+              <li>
+                <span className="jm-status jm-status--success">Mastered</span>
+              </li>
             ) : isCompleted ? (
-              <span className="jm-status jm-status--info">Read</span>
+              <li>
+                <span className="jm-status jm-status--info">Read</span>
+              </li>
             ) : null}
-          </div>
-          <h1 style={{ margin: 0 }}>{lesson.title}</h1>
+          </ul>
+          <h1>{lesson.title}</h1>
           <p className="jc-chapter__deck">{renderInlineCode(lesson.subtitle)}</p>
         </header>
 
@@ -151,13 +155,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           {!showChecks ? (
             <div className="jc-check-gate">
               <div>
-                <h2 id="jc-check-heading" style={{ margin: 0 }}>
+                <h2 id="jc-check-heading" className="jc-check-heading">
                   Ready to check your understanding?
                 </h2>
-                <p
-                  className="jm-secondary-text"
-                  style={{ margin: 'var(--jm-space-1) 0 0', fontSize: 'var(--jm-font-size-md)' }}
-                >
+                <p className="jm-secondary-text jc-check-sub">
                   One quick scenario to mark this chapter as read.
                 </p>
               </div>
@@ -170,17 +171,14 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               </button>
             </div>
           ) : (
-            <>
-              <div style={{ marginBottom: 'var(--jm-space-4)' }}>
-                <h2 id="jc-check-heading" style={{ margin: 0 }}>
+            <div className="jc-question-stage">
+              <div className="jc-check-intro">
+                <h2 id="jc-check-heading" className="jc-check-heading">
                   {lesson.checks.length > 1
                     ? `Check your understanding (${lesson.checks.length} questions)`
                     : 'Check your understanding'}
                 </h2>
-                <p
-                  className="jm-secondary-text"
-                  style={{ margin: 'var(--jm-space-1) 0 0', fontSize: 'var(--jm-font-size-md)' }}
-                >
+                <p className="jm-secondary-text jc-check-sub">
                   Answer {lesson.checks.length > 1 ? 'each question' : 'the question'} below to
                   mark this chapter as read.
                 </p>
@@ -189,13 +187,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               {lesson.checks.map((question, qIdx) => (
                 <div key={question.id} className="jc-check-item">
                   {lesson.checks.length > 1 && (
-                    <p
-                      className="jm-secondary-text jm-num"
-                      style={{
-                        fontSize: 'var(--jm-font-size-sm)',
-                        margin: '0 0 var(--jm-space-2)',
-                      }}
-                    >
+                    <p className="jm-secondary-text jm-num jc-check-counter">
                       Question {qIdx + 1} of {lesson.checks.length}
                     </p>
                   )}
@@ -210,9 +202,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
               {isCompleted && (
                 <div
-                  className={`jm-banner${storedStatus === 'mastered' ? ' jm-banner--success' : ''}`}
+                  className={`jm-banner jc-check-completion${
+                    storedStatus === 'mastered' ? ' jm-banner--success' : ''
+                  }`}
                   role="status"
-                  style={{ marginTop: 'var(--jm-space-5)' }}
                 >
                   <p className="jm-banner__title">
                     {storedStatus === 'mastered'
@@ -228,7 +221,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   </p>
                 </div>
               )}
-            </>
+            </div>
           )}
         </section>
 
@@ -236,7 +229,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           {prevLesson ? (
             <button
               type="button"
-              className="jm-button jm-button--secondary"
+              className="jm-button jm-button--ghost"
               onClick={() => onOpenLesson(prevLesson)}
             >
               <ArrowLeft size={16} aria-hidden="true" /> Chapter {prevLesson.dayNumber}
@@ -254,14 +247,14 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           {nextLesson ? (
             <button
               type="button"
-              className="jm-button jm-button--secondary"
+              className="jm-button jm-button--tonal"
               onClick={() => onOpenLesson(nextLesson)}
             >
               Chapter {nextLesson.dayNumber}: {nextLesson.title}{' '}
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           ) : (
-            <button type="button" className="jm-button jm-button--secondary" onClick={onClose}>
+            <button type="button" className="jm-button jm-button--tonal" onClick={onClose}>
               Return to contents
             </button>
           )}

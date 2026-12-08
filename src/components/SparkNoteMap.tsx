@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, Wrench } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Wrench } from 'lucide-react';
 import type { DiagramEdge, DiagramNode, DiagramSpec, Lesson } from '../types/curriculum';
 import { LESSON_BY_ID } from '../data/units';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
@@ -363,11 +363,11 @@ export function evaluateSparkNote(state: SandboxState): {
   if (state.aiSummaries && !state.rateLimits && state.traffic !== 'solo') {
     monthlyCost = '£200+ / mo (unbounded risk)';
   } else if (state.traffic === 'viral') {
-    monthlyCost = state.aiSummaries ? '£65 – £120 / month' : '£25 – £45 / month';
+    monthlyCost = state.aiSummaries ? '£65 to £120 / month' : '£25 to £45 / month';
   } else if (state.traffic === 'growing') {
-    monthlyCost = state.aiSummaries ? '£15 – £35 / month' : '£0 – £15 / month';
+    monthlyCost = state.aiSummaries ? '£15 to £35 / month' : '£0 to £15 / month';
   } else if (state.aiSummaries) {
-    monthlyCost = '£1 – £3 / month';
+    monthlyCost = '£1 to £3 / month';
   }
 
   const spec: DiagramSpec = {
@@ -377,10 +377,27 @@ export function evaluateSparkNote(state: SandboxState): {
     caption:
       alerts.length === 0
         ? 'All active features have matching guardrails. Toggle more features or raise traffic to test where it breaks.'
-        : `${alerts.length} architectural ${alerts.length === 1 ? 'issue' : 'issues'} detected below. Click any alert to fix it or read the chapter.`,
+        : `${alerts.length} architectural ${alerts.length === 1 ? 'issue' : 'issues'} detected below. Apply a fix or read the chapter.`,
   };
 
   return { spec, alerts, monthlyCost, latencyMs };
+}
+
+function matchesPreset(current: SandboxState, preset: SandboxState): boolean {
+  return (
+    current.traffic === preset.traffic &&
+    current.cloudDb === preset.cloudDb &&
+    current.auth === preset.auth &&
+    current.aiSummaries === preset.aiSummaries &&
+    current.stripeBilling === preset.stripeBilling &&
+    current.pdfExports === preset.pdfExports &&
+    current.backendProxy === preset.backendProxy &&
+    current.rls === preset.rls &&
+    current.rateLimits === preset.rateLimits &&
+    current.cacheAndIndex === preset.cacheAndIndex &&
+    current.dbPooler === preset.dbPooler &&
+    current.bgQueue === preset.bgQueue
+  );
 }
 
 interface SparkNoteMapProps {
@@ -401,52 +418,55 @@ export const SparkNoteMap: React.FC<SparkNoteMapProps> = ({
     [state]
   );
 
+  const activePresetKey = useMemo(
+    () => Object.entries(PRESETS).find(([, p]) => matchesPreset(state, p.state))?.[0] ?? null,
+    [state]
+  );
+
   const toggle = (key: keyof SandboxState) => {
     setState((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   return (
     <section className="jc-sandbox" aria-label="Interactive SparkNote architecture sandbox">
-      <div className="jc-sandbox__head">
+      <header className="jc-sandbox__head">
         <div>
-          <h2 style={{ margin: 0 }}>
-            {compact ? 'SparkNote architecture sandbox' : 'Interactive SparkNote architecture map'}
-          </h2>
-          <p className="jm-secondary-text" style={{ margin: 'var(--jm-space-1) 0 0', fontSize: 'var(--jm-font-size-md)' }}>
-            Toggle features, traffic, and guardrails to see what breaks in production and which chapter fixes it.
+          {compact ? (
+            <h2>SparkNote architecture sandbox</h2>
+          ) : (
+            <h1>Interactive SparkNote architecture map</h1>
+          )}
+          <p className="jm-secondary-text jc-sandbox__lead">
+            Toggle features, traffic, and guardrails to see what breaks in production and which
+            chapter fixes it.
           </p>
         </div>
 
         <div className="jm-cluster">
-          {Object.entries(PRESETS).map(([key, preset]) => (
-            <button
-              key={key}
-              type="button"
-              className="jm-button jm-button--secondary"
-              onClick={() => setState(preset.state)}
-              style={{
-                padding: 'var(--jm-space-1) var(--jm-space-2)',
-                fontSize: 'var(--jm-font-size-sm)',
-              }}
-            >
-              {preset.label}
-            </button>
-          ))}
+          <div className="jm-tabs__list jc-segment-tabs" role="group" aria-label="Architecture presets">
+            {Object.entries(PRESETS).map(([key, preset]) => (
+              <button
+                key={key}
+                type="button"
+                className="jm-tabs__tab"
+                aria-pressed={activePresetKey === key}
+                onClick={() => setState(preset.state)}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
           {compact && onOpenFullMap && (
             <button
               type="button"
-              className="jm-button jm-button--ghost"
+              className="jm-button jm-button--ghost jc-btn-compact"
               onClick={onOpenFullMap}
-              style={{
-                padding: 'var(--jm-space-1) var(--jm-space-2)',
-                fontSize: 'var(--jm-font-size-sm)',
-              }}
             >
               Full view <ArrowRight size={14} aria-hidden="true" />
             </button>
           )}
         </div>
-      </div>
+      </header>
 
       <div className="jc-sandbox__controls">
         <div className="jc-sandbox__group">
@@ -468,6 +488,7 @@ export const SparkNoteMap: React.FC<SparkNoteMapProps> = ({
                 className={`jc-toggle-chip ${state[key] ? 'jc-toggle-chip--on' : ''}`}
                 onClick={() => toggle(key)}
               >
+                {state[key] && <Check size={13} aria-hidden="true" />}
                 {label}
               </button>
             ))}
@@ -494,6 +515,9 @@ export const SparkNoteMap: React.FC<SparkNoteMapProps> = ({
                 className={`jc-toggle-chip ${state[key] ? 'jc-toggle-chip--guard' : ''}`}
                 onClick={() => toggle(key)}
               >
+                {state[key] && (
+                  <Check size={13} className="jc-toggle-chip__guard-icon" aria-hidden="true" />
+                )}
                 {label}
               </button>
             ))}
@@ -502,10 +526,10 @@ export const SparkNoteMap: React.FC<SparkNoteMapProps> = ({
 
         <div className="jc-sandbox__group">
           <div className="jc-sandbox__label">Traffic</div>
-          <div className="jm-cluster">
+          <div className="jm-tabs__list jc-segment-tabs" role="group" aria-label="Traffic level">
             {(
               [
-                ['solo', '1 user (You)'],
+                ['solo', '1 user'],
                 ['growing', '500 users'],
                 ['viral', '10,000 users'],
               ] as const
@@ -513,8 +537,8 @@ export const SparkNoteMap: React.FC<SparkNoteMapProps> = ({
               <button
                 key={val}
                 type="button"
+                className="jm-tabs__tab"
                 aria-pressed={state.traffic === val}
-                className={`jc-toggle-chip ${state.traffic === val ? 'jc-toggle-chip--on' : ''}`}
                 onClick={() => setState((prev) => ({ ...prev, traffic: val }))}
               >
                 {label}
@@ -526,83 +550,86 @@ export const SparkNoteMap: React.FC<SparkNoteMapProps> = ({
 
       <ArchitectureDiagram spec={spec} />
 
-      <div className="jc-sandbox__metrics">
-        <div className="jc-sandbox__metric">
-          <span className="jm-secondary-text">Estimated cost</span>
-          <strong className="jm-num">{monthlyCost}</strong>
+      <dl className="jm-figures jc-sandbox__figures">
+        <div>
+          <dt>Estimated cost</dt>
+          <dd className="jm-num">{monthlyCost}</dd>
         </div>
-        <div className="jc-sandbox__metric">
-          <span className="jm-secondary-text">Typical page load</span>
-          <strong className="jm-num">
+        <div>
+          <dt>Typical page load</dt>
+          <dd className="jm-num">
             {latencyMs >= 1000 ? `${(latencyMs / 1000).toFixed(1)} s` : `${latencyMs} ms`}
-          </strong>
+          </dd>
         </div>
-        <div className="jc-sandbox__metric">
-          <span className="jm-secondary-text">Architecture health</span>
-          <strong>
+        <div>
+          <dt>Architecture health</dt>
+          <dd>
             {alerts.length === 0 ? (
               <span className="jm-status jm-status--success">Healthy</span>
             ) : (
-              <span className="jm-tag jm-tag--error jm-num">
+              <span className="jm-status jm-status--error jm-num">
                 {alerts.length} {alerts.length === 1 ? 'risk' : 'risks'}
               </span>
             )}
-          </strong>
+          </dd>
         </div>
-      </div>
+      </dl>
 
       {alerts.length === 0 ? (
-        <p className="jm-secondary-text" role="status" style={{ margin: 0, fontSize: 'var(--jm-font-size-md)' }}>
-          Solid architecture for this traffic level. Try turning on AI Summaries, PDF Exports, or switching Traffic to 10,000 users to see what breaks next.
+        <p className="jm-secondary-text jc-prose" role="status">
+          Solid architecture for this traffic level. Try turning on AI Summaries, PDF Exports, or
+          switching Traffic to 10,000 users to see what breaks next.
         </p>
       ) : (
-        <div className="jm-stack jm-stack--tight">
-          {alerts.map((alert) => {
-            const lesson = LESSON_BY_ID.get(alert.chapterId);
-            return (
-              <div
-                key={alert.id}
-                className={`jm-banner ${
-                  alert.severity === 'error' ? 'jm-banner--error' : 'jm-banner--warning'
-                }`}
-                role="alert"
-              >
-                <div className="jc-alert-row">
-                  <div>
-                    <p className="jm-banner__title">{alert.title}</p>
-                    <p style={{ margin: 0 }}>{alert.detail}</p>
-                  </div>
-                  <div className="jm-cluster" style={{ flexShrink: 0 }}>
-                    <button
-                      type="button"
-                      className="jm-button jm-button--secondary"
-                      onClick={() => setState((prev) => alert.applyFix(prev))}
-                      style={{
-                        padding: 'var(--jm-space-1) var(--jm-space-2)',
-                        fontSize: 'var(--jm-font-size-sm)',
-                      }}
-                    >
-                      <Wrench size={13} aria-hidden="true" /> {alert.fixLabel}
-                    </button>
-                    {lesson && (
+        <section aria-labelledby="jc-sandbox-alerts-heading">
+          <h2 id="jc-sandbox-alerts-heading" className="jc-sandbox__alerts-heading">
+            Architectural risks ({alerts.length})
+          </h2>
+          <ul className="jm-list jc-alert-list">
+            {alerts.map((alert) => {
+              const lesson = LESSON_BY_ID.get(alert.chapterId);
+              return (
+                <li key={alert.id} role="alert">
+                  <div className="jc-alert-row">
+                    <div className="jc-alert-row__copy">
+                      <div className="jc-alert-row__head">
+                        <span
+                          className={`jm-status ${
+                            alert.severity === 'error'
+                              ? 'jm-status--error'
+                              : 'jm-status--warning'
+                          }`}
+                        >
+                          {alert.severity === 'error' ? 'Critical' : 'Warning'}
+                        </span>
+                        <span className="jc-alert-row__title">{alert.title}</span>
+                      </div>
+                      <p className="jc-alert-row__detail">{alert.detail}</p>
+                    </div>
+                    <div className="jm-cluster">
                       <button
                         type="button"
-                        className="jm-button jm-button--ghost"
-                        onClick={() => onOpenLesson(lesson)}
-                        style={{
-                          padding: 'var(--jm-space-1) var(--jm-space-2)',
-                          fontSize: 'var(--jm-font-size-sm)',
-                        }}
+                        className="jm-button jm-button--tonal jc-btn-compact"
+                        onClick={() => setState((prev) => alert.applyFix(prev))}
                       >
-                        <BookOpen size={13} aria-hidden="true" /> Chapter {alert.chapterDay}
+                        <Wrench size={13} aria-hidden="true" /> {alert.fixLabel}
                       </button>
-                    )}
+                      {lesson && (
+                        <button
+                          type="button"
+                          className="jm-button jm-button--ghost jc-btn-compact"
+                          onClick={() => onOpenLesson(lesson)}
+                        >
+                          <BookOpen size={13} aria-hidden="true" /> Chapter {alert.chapterDay}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
     </section>
   );

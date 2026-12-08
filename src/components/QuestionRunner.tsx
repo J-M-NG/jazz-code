@@ -159,23 +159,18 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
     else if (question.kind === 'match') handleCheckMatch(question);
   };
 
-  const submitBtnClass = primarySubmit ? 'jm-button' : 'jm-button jm-button--secondary';
+  const submitBtnClass = primarySubmit ? 'jm-button' : 'jm-button jm-button--tonal';
 
   return (
     <div className="jm-stack">
       {!hideTopicTag && (
         <div>
-          <span
-            className="jm-secondary-text"
-            style={{ fontSize: 'var(--jm-font-size-sm)', fontWeight: 'var(--jm-font-weight-medium)' }}
-          >
-            {question.topicTag}
-          </span>
+          <span className="jm-secondary-text jc-topic-label">{question.topicTag}</span>
         </div>
       )}
 
       {question.context && (
-        <p className="jc-analogy" style={{ margin: 0 }}>
+        <p className="jc-analogy">
           {renderInlineCode(question.context, { glossary: false })}
         </p>
       )}
@@ -211,8 +206,9 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                     {renderInlineCode(choice.text, { glossary: false })}
                     {statusLabel && (
                       <span
-                        className={`jm-tag ${isRight ? 'jm-tag--success' : 'jm-tag--error'}`}
-                        style={{ marginLeft: 'var(--jm-space-2)' }}
+                        className={`jm-status ${
+                          isRight ? 'jm-status--success' : 'jm-status--error'
+                        } jc-choice-status`}
                       >
                         {statusLabel}
                       </span>
@@ -238,29 +234,29 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
 
               return (
                 <li key={item.id} className={cls}>
-                  <span className="jm-tag jm-num">{idx + 1}</span>
-                  <span style={{ flex: 1 }}>{renderInlineCode(item.text, { glossary: false })}</span>
+                  <span className="jc-step-num jm-num">{idx + 1}.</span>
+                  <span className="jc-order-text">
+                    {renderInlineCode(item.text, { glossary: false })}
+                  </span>
                   {!submitted && (
-                    <div className="jm-cluster">
+                    <div className="jc-order-controls">
                       <button
                         type="button"
-                        className="jm-button jm-button--secondary"
+                        className="jm-button jm-button--ghost jc-btn-xs"
                         aria-label={`Move step ${idx + 1} up`}
                         disabled={idx === 0}
                         onClick={() => handleMoveOrder(idx, -1)}
-                        style={{ padding: 'var(--jm-space-1) var(--jm-space-2)' }}
                       >
-                        <ArrowUp size={14} />
+                        <ArrowUp size={14} aria-hidden="true" />
                       </button>
                       <button
                         type="button"
-                        className="jm-button jm-button--secondary"
+                        className="jm-button jm-button--ghost jc-btn-xs"
                         aria-label={`Move step ${idx + 1} down`}
                         disabled={idx === orderItems.length - 1}
                         onClick={() => handleMoveOrder(idx, 1)}
-                        style={{ padding: 'var(--jm-space-1) var(--jm-space-2)' }}
                       >
-                        <ArrowDown size={14} />
+                        <ArrowDown size={14} aria-hidden="true" />
                       </button>
                     </div>
                   )}
@@ -287,7 +283,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
           </p>
           <div className="jc-match-grid">
             <div className="jm-stack jm-stack--tight">
-              <strong style={{ fontSize: 'var(--jm-font-size-sm)' }}>Item</strong>
+              <strong className="jc-match-col-heading">Item</strong>
               {question.pairs.map((pair, idx) => {
                 const isActive = activeLeftId === pair.id;
                 const pairedRight = matches[pair.id];
@@ -308,13 +304,13 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                     onClick={() => handleClickLeft(pair.id)}
                   >
                     <span>{renderInlineCode(pair.left, { glossary: false })}</span>
-                    <span className="jm-tag jm-tag--info jm-num">{idx + 1}</span>
+                    <span className="jc-match-num jm-num">{idx + 1}</span>
                   </button>
                 );
               })}
             </div>
             <div className="jm-stack jm-stack--tight">
-              <strong style={{ fontSize: 'var(--jm-font-size-sm)' }}>Match</strong>
+              <strong className="jc-match-col-heading">Match</strong>
               {shuffledRight.map((r) => {
                 const matchedLeftIndex = question.pairs.findIndex(
                   (p) => matches[p.id] === r.id
@@ -337,7 +333,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
                   >
                     <span>{renderInlineCode(r.text, { glossary: false })}</span>
                     {matchedLeft && (
-                      <span className="jm-tag jm-tag--info jm-num">{matchedLeftIndex + 1}</span>
+                      <span className="jc-match-num jm-num">{matchedLeftIndex + 1}</span>
                     )}
                   </button>
                 );
@@ -348,7 +344,7 @@ export const QuestionRunner: React.FC<QuestionRunnerProps> = ({
             <div>
               <button
                 type="button"
-                className="jm-button jm-button--ghost"
+                className="jm-button jm-button--ghost jc-btn-compact"
                 onClick={() => {
                   setMatches({});
                   setActiveLeftId(null);

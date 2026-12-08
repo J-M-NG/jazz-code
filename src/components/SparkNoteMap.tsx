@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, Wrench } from 'lucide-react';
+import { ArrowRight, BookOpen, Wrench } from 'lucide-react';
 import type { DiagramEdge, DiagramNode, DiagramSpec, Lesson } from '../types/curriculum';
 import { LESSON_BY_ID } from '../data/units';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
@@ -541,7 +541,7 @@ export const SparkNoteMap: React.FC<SparkNoteMapProps> = ({
           <span className="jm-secondary-text">Architecture health</span>
           <strong>
             {alerts.length === 0 ? (
-              <span className="jm-tag jm-tag--success">Healthy</span>
+              <span className="jm-status jm-status--success">Healthy</span>
             ) : (
               <span className="jm-tag jm-tag--error jm-num">
                 {alerts.length} {alerts.length === 1 ? 'risk' : 'risks'}
@@ -552,14 +552,9 @@ export const SparkNoteMap: React.FC<SparkNoteMapProps> = ({
       </div>
 
       {alerts.length === 0 ? (
-        <div className="jm-banner jm-banner--success" role="status">
-          <p className="jm-banner__title" style={{ display: 'flex', alignItems: 'center', gap: 'var(--jm-space-2)' }}>
-            <CheckCircle2 size={16} aria-hidden="true" /> Solid architecture for this traffic level
-          </p>
-          <p style={{ margin: 0 }}>
-            Try turning on AI Summaries, PDF Exports, or switching Traffic to 10,000 users to see what breaks next.
-          </p>
-        </div>
+        <p className="jm-secondary-text" role="status" style={{ margin: 0, fontSize: 'var(--jm-font-size-md)' }}>
+          Solid architecture for this traffic level. Try turning on AI Summaries, PDF Exports, or switching Traffic to 10,000 users to see what breaks next.
+        </p>
       ) : (
         <div className="jm-stack jm-stack--tight">
           {alerts.map((alert) => {

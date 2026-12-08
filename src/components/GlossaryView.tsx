@@ -169,7 +169,16 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({
               >
                 <dt className="jc-glossary-entry__term">
                   <span>{item.term}</span>
-                  <span className="jm-tag">Part {item.partNumber}</span>
+                  <span
+                    className="jm-secondary-text jm-num"
+                    style={{
+                      fontFamily: 'var(--jm-font-family)',
+                      fontSize: 'var(--jm-font-size-xs)',
+                      fontWeight: 'var(--jm-font-weight-medium)',
+                    }}
+                  >
+                    Part {item.partNumber}
+                  </span>
                 </dt>
                 <dd className="jc-glossary-entry__body">
                   <p className="jc-glossary-entry__short">{item.shortDefinition}</p>
